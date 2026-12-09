@@ -1,0 +1,886 @@
+// Akıl Oyunları Eğitmen Masası — arayüz
+(function () {
+  "use strict";
+  const $ = (s, k) => (k || document).querySelector(s), $$ = (s, k) => [...(k || document).querySelectorAll(s)];
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // tarayıcı hafızasından oku: bozuk ya da türü beklenmeyen değerde varsayılana dön (uygulama açılmaz hale gelmesin)
+  const oku = (k, v) => { try { const ham = localStorage.getItem("ao." + k); if (ham == null) return v; const x = JSON.parse(ham);
+    if (v !== undefined && v !== null && (Array.isArray(v) ? !Array.isArray(x) : typeof v === "object" ? (x === null || typeof x !== "object" || Array.isArray(x)) : typeof x !== typeof v)) return v; return x; } catch (e) { return v; } };
+  const yaz = (k, v) => { try { localStorage.setItem("ao." + k, JSON.stringify(v)); return true; } catch (e) { bildir("Kaydedilemedi: tarayıcı hafızası dolu olabilir."); return false; } };
+  const bildir = (m) => { const b = $("#bildirim"); b.textContent = m; b.classList.add("goster"); clearTimeout(bildir.t); bildir.t = setTimeout(() => b.classList.remove("goster"), 2600); };
+  const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  const tarihYaz = (s, yil) => { const d = PLAN.tarih(s); return `${d.getDate()} ${AYLAR[d.getMonth()]}${yil ? " " + d.getFullYear() : ""}`; };
+  const KAT = window.OYUN_KAT;
+  // ---------- lisans / demo ----------
+  const L = window.LISANS, U = window.URUN, DEMO = L.DEMO;
+  const demo = () => L.demo();
+  const kilitli = (no) => demo() && +no > DEMO.hafta;
+  const soruSay = () => Object.values(ETKINLIK).flat().reduce((t, k) => t + k.sorular.length, 0).toLocaleString("tr");
+  const kilitKart = (ne) => `<div class="kart kilit-kart"><div class="ust-yazi">Tam sürüm</div><h1>🔒 ${esc(ne || "Bu bölüm tam sürümde açılır")}</h1>
+    <p>Deneme sürümünde yıllık planın ilk ${DEMO.hafta} haftası, her konunun ilk kâğıdı ve her oyunun ilk ${DEMO.dokunKonu} dokunmatik konusu açıktır. Tam sürümde bütün haftalar, ${soruSay()} etkinlik sorusu, sınırsız sınıf ve oyun ekleme açılır.</p>
+    <div class="dugmeler"><a class="dugme ana" href="#lisans">Açma kodu gir</a><a class="dugme" href="#yillik">Yıllık plana dön</a></div></div>`;
+
+  // ---------- veri: ek oyunlar ve ek akışlar (öğretmenin eklediği) ----------
+  function ekleriYukle() {
+    window.EK_OYUNLAR = oku("ekOyunlar", []);
+    const ekA = oku("ekAkis", {}); Object.assign(window.AKIS, ekA);
+    const gun = oku("guncelleme", null); // dağıtılan güncelleme paketi
+    if (gun && gun.oyunlar) gun.oyunlar.forEach((o) => { const i = OYUNLAR.findIndex((x) => x.id === o.id); if (i >= 0) OYUNLAR[i] = { ...OYUNLAR[i], ...o }; else if (!EK_OYUNLAR.some((x) => x.id === o.id)) EK_OYUNLAR.push(o); });
+    if (gun && gun.akis) Object.assign(window.AKIS, gun.akis);
+  }
+  ekleriYukle();
+  const tumOyunlar = () => OYUNLAR.concat(window.EK_OYUNLAR || []);
+  const oyun = (id) => tumOyunlar().find((o) => o.id === id);
+  const gorseller = (o) => (o.gorseller && o.gorseller.length ? o.gorseller : Array.from({ length: o.gorsel || 0 }, (_, i) => `img/oyun/${o.id}-${i + 1}.jpg`));
+  const gorselHTML = (o, sinif) => { const g = gorseller(o); return g.length ? `<img class="${sinif || "oyun-gorsel"}" src="${esc(g[0])}" alt="${esc(o.ad)}" loading="lazy">` : `<div class="gorsel-yok">${esc(o.ad)}<br><small>görsel bekleniyor</small></div>`; };
+  const rozetKat = (k) => `<span class="rozet ${k}">${esc((KAT[k] || {}).kisa || k)}</span>`;
+  const BILGI = { tam: "Bilgi tam", kismi: "Teyit edilmeli", eksik: "Bilgi eksik" };
+  // etkinlik listeleri: önce turnuva oyunları (TAZOF sırası), sonra etkinliği olan öteki oyunlar
+  const etkOyunlari = () => [...new Set(PLAN.TURNUVA_SIRA.concat(tumOyunlar().filter((o) => PLAN.etkL(o)).map((o) => o.id)))].filter((id) => oyun(id));
+
+  // ---------- sınıflar ve ayarlar ----------
+  const VARSAYILAN_SECIM = ["kure", "mangala", "pentago", "equilibrio", "motif", "kulami", "abluka", "reversi", "qbitz", "qbitz-extreme", "qbitz-junior", "qwirkle", "triangle-game", "skippity", "dizios", "look-look", "iq-puzzler-pro", "iq-fit",
+    "kk-sudoku", "kk-apartmanlar", "kk-yildiz", "kk-karalama", "kk-futoshiki", "kk-bolgesel", "kk-kendoku", "kk-islem", "kk-amiral",
+    "kk-cit", "kk-abc", "kk-piramit", "kk-patika", "kk-kakuro", "kk-carpmaca", "kk-pentomino-kk", "kk-colours-kk", "kk-numbers-kk", "kk-metaforms-kk"];
+  const yeniAyar = () => ({ sinifSeviye: "3", mevcut: 24, saat: 2, dk: 40, bicim: "istasyon", model: "ikili", secili: VARSAYILAN_SECIM.slice(), setler: {} });
+  let siniflar = oku("siniflar", []).filter((s) => s && typeof s === "object" && s.id).map((s) => ({ ...s, ad: s.ad || "Sınıfım", ayar: { ...yeniAyar(), ...(s.ayar && typeof s.ayar === "object" ? s.ayar : {}) } }));
+  siniflar.forEach((s) => { if (!Array.isArray(s.ayar.secili)) s.ayar.secili = VARSAYILAN_SECIM.slice(); if (!s.ayar.setler || typeof s.ayar.setler !== "object") s.ayar.setler = {}; if (!Array.isArray(s.veliler)) s.veliler = []; });
+  let aktif = oku("aktif", ""); if (!siniflar.some((s) => s.id === aktif)) aktif = siniflar[0] && siniflar[0].id;
+  const sinif = () => siniflar.find((s) => s.id === aktif) || null;
+  const genel = () => oku("genel", { okul: "", ogretmen: "", bildirim: "" });
+  function sinifSecCiz() { // Öğretmenler Odası'ndaki gibi hap düğmeler: her sınıf bir düğme
+    const el = $("#sinifSec");
+    el.innerHTML = siniflar.length ? siniflar.map((s) => `<button type="button" data-sinif="${esc(s.id)}" aria-pressed="${s.id === aktif}">${esc(s.ad)}</button>`).join("") + `<button type="button" class="yeni" data-sinif="+" title="Yeni sınıf">＋</button>` : "";
+    el.onclick = (e) => { const b = e.target.closest("[data-sinif]"); if (!b) return; if (b.dataset.sinif === "+") { location.hash = "#kurulum/yeni"; return; } aktif = b.dataset.sinif; yaz("aktif", aktif); planOnbellek = null; yonlendir(); };
+  }
+  // Bugün şeridi: tarih, tatil, sınıfın bu haftası
+  function bugunCiz() {
+    const el = $("#bugun"), d = new Date(), bugun = PLAN.iso(d);
+    const tatil = (TAKVIM.tatiller || []).find((t) => bugun >= t.bas && bugun <= t.bit);
+    let h = `<span>Bugün <b>${d.getDate()} ${AYLAR[d.getMonth()]} ${d.getFullYear()}</b></span>${tatil ? `<span class="rozet">${esc(tatil.ad)}</span>` : ""}`;
+    const P = plan(), s = sinif();
+    if (P && s) { const bg = PLAN.iso(new Date()), bh = ((s.ayar.gunler || []).includes(isoGun(bg)) && P.plan.find((x) => x.pzt <= bg && bg <= gunEkle(x.pzt, 6))) || buHafta(P); h += `<span>${esc(s.ad)} · <a href="#hafta/${bh.no}"><b>${bh.no}. hafta</b> — ${esc(bh.ana.ad)}</a> · ${s.ayar.saat} ders saati</span>${bh.kk ? `<span class="rozet">Kâğıt-kalem: ${esc(bh.kk.ad)}</span>` : ""}`; }
+    const B = veliBekleyen(); if (B.length) h += `<a class="rozet veli-uyari" href="#veli">🕗 Veli notu bekliyor: ${B.map((x) => esc(x.ad)).join(", ")}</a>`;
+    el.innerHTML = h;
+  }
+  let planOnbellek = null;
+  function plan() {
+    const s = sinif(); if (!s) return null;
+    const anahtar = JSON.stringify(s.ayar) + (window.EK_OYUNLAR || []).length;
+    if (!planOnbellek || planOnbellek.k !== anahtar) planOnbellek = { k: anahtar, p: PLAN.yillikPlan(s.ayar, TAKVIM) };
+    return planOnbellek.p;
+  }
+  function buHafta(P) {
+    const bugun = PLAN.iso(new Date());
+    return P.plan.find((h) => bugun <= h.cuma) || P.plan[P.plan.length - 1];
+  }
+
+  // ---------- video (Ustasından dinle) ----------
+  const videolar = () => oku("videolar", {});
+  // video adresi: yalnız http(s) ve yerel video dosyası (javascript: gibi adresler reddedilir)
+  function videoAdres(anahtar) { const v = videolar()[anahtar]; if (v) return /^\s*(https?:\/\/|[\w./-]+\.(mp4|webm)$)/i.test(String(v)) ? v : ""; const o = oyun(anahtar); return o && o.video ? `https://youtu.be/${o.video}` : ""; }
+  function ytId(u) { const m = String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : /^[\w-]{11}$/.test(u) ? u : null; }
+  // ---------- taktik animasyonu: video eklenene kadar "Ustasından dinle" yerine ----------
+  // Kareler: başlık → örnek konum → motorla hesaplanmış çözüm (işaretler belirir) → adımlar → usta ipucu. Video eklenince video gösterilir.
+  const akisBirimi = (anahtar) => { for (const [oy, L] of Object.entries(window.AKIS || {})) { const u = (L || []).find((x) => x && x.id === anahtar); if (u) return { oyun: oy, ...u }; } return null; };
+  function animSorulari(u, n) { // kâğıtlar baştan, sunum sondan 3 soru kullanır; animasyon aradan alır
+    const R = []; (u.konular || []).forEach((kid) => { const K = konuBul(u.oyun, kid); if (K) R.push(...K.sorular.slice(-6, -3).filter((q) => q.tahta)); });
+    return R.slice(0, n);
+  }
+  function taktikAnimHTML(anahtar, baslik) {
+    const u = akisBirimi(anahtar), o = u && oyun(u.oyun);
+    if (!u || !o || o.kat !== "turnuva") return "";
+    const K = [], tahta = (t) => `<div class="an-tahtasi">${CIZIM.tahta(t, "100%", true)}</div>`;
+    K.push({ sure: 4, h: `<div class="an-yazi"><div class="an-etiket">${esc(o.ad)} · ${u.tur === "taktik" ? "taktik" : "kural dersi"}</div><h3>${esc(u.ad)}</h3><p>${esc(u.ozet || "")}</p></div>${gorseller(o).length ? `<img class="an-kapak" src="${esc(gorseller(o)[0])}" alt="">` : ""}` });
+    animSorulari(u, 2).forEach((q, i) => {
+      K.push({ sure: 5, h: `<div class="an-yazi"><div class="an-etiket">Örnek ${i + 1} · düşün</div><p class="an-soru">${esc(q.metin)}</p></div>${tahta(q.tahta)}` });
+      K.push({ sure: 6, h: `<div class="an-yazi"><div class="an-etiket">Örnek ${i + 1} · çözüm</div><p class="an-cevap">${esc(q.cevap)}</p></div><div class="an-tahtasi an-coz">${CIZIM.tahta(q.tahtaC || q.tahta, "100%", true)}</div>` });
+    });
+    if ((u.adimlar || []).length) K.push({ sure: Math.min(14, 3 + u.adimlar.length * 2.2), h: `<div class="an-yazi an-genis"><div class="an-etiket">Adım adım</div><ol class="an-adim">${u.adimlar.map((a, i) => `<li style="animation-delay:${0.4 + i * 1.6}s">${esc(a)}</li>`).join("")}</ol></div>` });
+    if (u.ipucu) K.push({ sure: 5, h: `<div class="an-yazi an-genis"><div class="an-etiket">Usta ipucu</div><p class="an-ipucu">${esc(u.ipucu)}</p></div>` });
+    return `<div class="anim" data-anim data-k="0" aria-label="${esc(baslik || u.ad)} animasyonlu anlatım">${K.map((k, i) => `<div class="an-kare${i ? "" : " etkin"}" data-sure="${k.sure}">${k.h}</div>`).join("")}
+      <div class="an-alt"><button type="button" data-an="geri" aria-label="Önceki">‹</button><button type="button" data-an="dur" aria-label="Durdur">❚❚</button><button type="button" data-an="ileri" aria-label="Sonraki">›</button>
+      <span class="an-nokta">${K.map((_, i) => `<i${i ? "" : ' class="etkin"'}></i>`).join("")}</span><span class="an-not">Animasyonlu anlatım · video eklenince yerini alır</span></div></div>`;
+  }
+  // bütün sayfalardaki animasyonları tek saat ilerletir (sayfa değişince eski öğeler zaten kalkar)
+  const animGit = (el, k) => { const L = $$(".an-kare", el); k = (k + L.length) % L.length; el.dataset.k = k; el.dataset.t = Date.now(); L.forEach((x, i) => x.classList.toggle("etkin", i === k)); $$(".an-nokta i", el).forEach((x, i) => x.classList.toggle("etkin", i === k)); };
+  setInterval(() => { $$("[data-anim]").forEach((el) => { if (el.dataset.dur === "1" || !el.offsetParent) return; const k = +el.dataset.k || 0, kare = $$(".an-kare", el)[k], sure = (+(kare && kare.dataset.sure) || 4) * 1000;
+    if (Date.now() - (+el.dataset.t || 0) >= sure) animGit(el, k + 1); }); }, 250);
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-an]"); if (!b) return; const el = b.closest("[data-anim]"); if (!el) return; const k = +el.dataset.k || 0;
+    if (b.dataset.an === "dur") { const d = el.dataset.dur === "1"; el.dataset.dur = d ? "0" : "1"; b.textContent = d ? "❚❚" : "▶"; el.dataset.t = Date.now(); } else animGit(el, k + (b.dataset.an === "ileri" ? 1 : -1)); });
+  function videoHTML(anahtar, baslik) {
+    const u = videoAdres(anahtar);
+    if (!u) { const anim = taktikAnimHTML(anahtar, baslik); if (anim) return anim; }
+    if (!u) return `<div class="video-yok"><div><b>Ustasından dinle</b><br>${esc(baslik || "")}<br><small>Video henüz eklenmedi. <a style="color:#ffd27a" href="#ustasindan/${esc(anahtar)}">Video ekle</a></small></div></div>`;
+    const id = ytId(u);
+    if (id) return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${esc(baslik || "video")}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+    return `<div class="video"><video src="${esc(u)}" controls preload="metadata"></video></div>`;
+  }
+  const videoEtiket = (anahtar) => { const v = videolar()[anahtar]; return v ? "Kendi videonuz" : oyun(anahtar) && oyun(anahtar).video ? "TAZOF kural videosu" : ""; };
+
+  // ---------- yönlendirme ----------
+  const sayfalar = {};
+  function yonlendir() {
+    document.body.classList.remove("menu-acik", "yazdir");
+    const [ad, ...arg] = decodeURIComponent(location.hash.slice(1) || "ana").split("/");
+    const kkKonu = (ad === "kagitlar" && /^kk-/.test(arg[0] || "")) || ad === "kk";
+    $$("#yan a, .daha-liste a").forEach((a) => a.classList.toggle("secili", (a.dataset.s === ad && !kkKonu) || (ad === "hafta" && a.dataset.s === "haftalar") || (ad === "oyun" && a.dataset.s === "oyunlar") || (ad === "kagit" && a.dataset.s === "kagitlar") || (ad === "gunluk" && a.dataset.s === "haftalar") || (kkKonu && a.dataset.s === "kagitkalem")));
+    const daha = $(".daha"); if (daha) daha.open = false;
+    if (ad !== "anlat") { const an = document.getElementById("anlatim"); if (an) an.hidden = true; }
+    sinifSecCiz(); bugunCiz(); $("#sahne").onclick = null; $("#sahne").oninput = null; $("#sahne").onchange = null; const lm = $("#lisansMenu span"); if (lm) lm.textContent = demo() ? "Lisans (deneme)" : "Lisans";
+    document.documentElement.style.setProperty("--ust-h", $("#ust").offsetHeight + "px");
+    const f = sayfalar[ad] || sayfalar.ana;
+    if (!sinif() && !["kurulum", "oyunlar", "oyun", "ekle", "eksikler", "ustasindan", "kagitlar", "kagitkalem", "dokun", "lisans", "anlat", "veli", "hesap"].includes(ad)) { sayfalar.hosgeldin(); return; }
+    f(...arg); $("#sahne").focus({ preventScroll: true }); window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", yonlendir);
+  const sahne = (h) => { $("#sahne").innerHTML = h; };
+
+  // ---------- hoş geldin ----------
+  sayfalar.hosgeldin = () => sahne(`<div class="kart" style="max-width:860px">
+    <div class="ust-yazi">Akıl ve zeka oyunları eğitmenleri için</div><h1>Eğitmen Masası'na hoş geldiniz</h1>
+    <p>Sınıfınızı, haftalık ders saatinizi ve öğreteceğiniz oyunları seçin; yıllık plan, her ders saati için günlük plan, akıllı tahta ders anlatımı, haftada 5 etkinlik kâğıdı ve dokunmatik etkinlikler hazırlansın.</p>
+    <div class="istatistik"><div><b>${OYUNLAR.filter((o) => o.kat === "turnuva").length}</b><span>TAZOF turnuva oyunu</span></div><div><b>${tumOyunlar().length}</b><span>oyun kataloğu</span></div>
+      <div><b>${Object.values(ETKINLIK).flat().reduce((s, k) => s + k.sorular.length, 0).toLocaleString("tr")}</b><span>doğrulanmış etkinlik sorusu</span></div><div><b>${Object.values(AKIS).flat().filter((u) => u.tur === "taktik").length}</b><span>taktik dersi</span></div></div>
+    <div class="dugmeler"><a class="dugme ana" href="#kurulum/yeni">Planımı oluştur</a><a class="dugme" href="#oyunlar">Oyunları incele</a></div></div>`);
+
+  // ---------- plan ayarları (sihirbaz) ----------
+  sayfalar.kurulum = (mod) => {
+    if ((mod === "yeni" || !sinif()) && demo() && siniflar.length >= DEMO.sinif) { sahne(kilitKart(`Deneme sürümünde ${DEMO.sinif} sınıf tanımlanabilir`)); return; }
+    const yeni = mod === "yeni" || !sinif(), s = yeni ? { id: "s" + Date.now().toString(36), ad: "", ayar: yeniAyar() } : JSON.parse(JSON.stringify(sinif()));
+    const A = s.ayar, g = genel(); A.sikistir = A.sikistir || "hayir";
+    const radyo = (ad, deger, baslik, aciklama) => `<label class="secim"><input type="radio" name="${ad}" value="${deger}"${A[ad] === deger ? " checked" : ""}><span><b>${baslik}</b><small>${aciklama}</small></span></label>`;
+    const oyunSatir = (o) => `<label title="${esc(o.amac || "")}"><input type="checkbox" name="oyun" value="${o.id}"${A.secili.includes(o.id) ? " checked" : ""}>${gorseller(o).length ? `<img src="${esc(gorseller(o)[0])}" alt="">` : `<span class="mini-yok">görsel<br>yok</span>`}
+      <span><b>${esc(o.ad)}</b>${o.favori ? ' <span class="rozet" style="background:#fff0c2">favori</span>' : ""}<small>${esc(o.oyuncu)} kişi · ${esc(o.yas)}</small><small class="yas-uyari" data-yas="${esc(o.id)}"></small><small class="saat" data-saat="${o.id}"></small>
+      <small>Set: <input type="number" min="1" max="20" name="set-${o.id}" value="${A.setler[o.id] || 2}" onclick="event.stopPropagation()"></small></span></label>`;
+    const katlar = Object.keys(KAT).map((k) => { const L = tumOyunlar().filter((o) => o.kat === k);
+      return `<div class="kat-baslik">${rozetKat(k)}<h3>${esc(KAT[k].ad)}</h3><button type="button" class="dugme kucuk" data-tum="${k}">Tümü</button><button type="button" class="dugme kucuk" data-hic="${k}">Hiçbiri</button></div><p class="not" style="margin:0 0 8px">${esc(KAT[k].aciklama)}</p><div class="oyun-sec">${L.map(oyunSatir).join("")}</div>`; }).join("");
+    sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${yeni ? "Yeni sınıf" : "Plan ayarları"}</div><h1>${yeni ? "Yıllık planınızı kuralım" : esc(s.ad) + " · plan ayarları"}</h1><p>Seçimlerinize göre yıllık plan, günlük planlar ve etkinlik kâğıtları kendiliğinden hazırlanır. İstediğiniz zaman değiştirebilirsiniz.</p></div></div>
+    <form id="kur" class="kart">
+      <div class="adim-ust"><span class="aktif">1 · Sınıf</span><span class="aktif">2 · Öğretim biçimi</span><span class="aktif">3 · Hafta düzeni</span><span class="aktif">4 · Oyunlar</span></div>
+      <h2>1. Sınıf bilgileri</h2>
+      <div class="form">
+        <label>Sınıf / grup adı<input name="ad" required placeholder="Örn. 3-A ya da Turnuva grubu" value="${esc(s.ad)}"></label>
+        <label>Sınıf düzeyi<select name="sinifSeviye">${["Okul öncesi", "1", "2", "3", "4", "5", "6", "7", "8"].map((x) => `<option value="${x}"${A.sinifSeviye === x ? " selected" : ""}>${x === "Okul öncesi" ? x : x + ". sınıf"}</option>`).join("")}</select></label>
+        <label>Öğrenci sayısı<input name="mevcut" type="number" min="2" max="60" value="${A.mevcut}"></label>
+        <label>Haftalık ders saati<select name="saat">${[1, 2, 3, 4].map((x) => `<option${+A.saat === x ? " selected" : ""}>${x}</option>`).join("")}</select></label>
+        <label>Bir ders kaç dakika?<input name="dk" type="number" min="20" max="90" value="${A.dk}"></label>
+        <label>Okul adı (kâğıtlarda yazar)<input name="okul" value="${esc(g.okul)}"></label>
+        <label>Öğretmen adı (günlük planda)<input name="ogretmen" value="${esc(g.ogretmen)}"></label>
+      </div>
+      <h2 style="margin-top:22px">2. Oyunları nasıl öğreteceksiniz?</h2>
+      <div class="secim-kart">${radyo("bicim", "istasyon", "İstasyon (masa) düzeni", "Sınıf 4 kişilik masalara ayrılır; konu masası öğretmenin yanında, öteki masalarda öğrenilmiş oyunlar ve etkinlikler. Masalar belli aralıklarla döner. Kalabalık sınıf ve az oyun seti için.")}
+        ${radyo("bicim", "tek", "Bütün sınıf aynı oyun (tek tek)", "Herkes eşleşip aynı oyunu oynar. Set yetmezse fazla öğrenciler hakem/gözlemci olur ve rol değiştirilir.")}</div>
+      <h2 style="margin-top:22px">3. Hafta düzeni</h2>
+      <div class="secim-kart">${radyo("model", "ikili", "Her hafta bir turnuva oyunu + bir grup oyunu", "Haftanın ana konusu turnuva oyunu ya da strateji oyunu; yanında 4 kişilik bir grup oyunu. 2 saatte ikinci saat grup oyununa ayrılır.")}
+        ${radyo("model", "tek", "Her hafta tek oyun", "Hafta tek oyuna ayrılır; grup oyunları ayrı haftalara yerleşir. 2+ saatlik derslerde ikinci saate bir taktik daha eklenir, daha çok taktik sığar.")}</div>
+      <h2 style="margin-top:22px">4. Öğreteceğiniz oyunlar</h2>
+      <p class="not">Sıralama: önce turnuva oyunları (her aya iki oyun), sonra iki kişilik strateji oyunları; aralara grup ve tek kişilik oyunlar. "Set" o oyundan kaç takımınız olduğunu gösterir (istasyon ve eşleşme düzeni buna göre kurulur).</p>
+      ${katlar}
+      <div class="uyari">Listede olmayan bir oyun mu öğreteceksiniz? <a href="#ekle">Diğer oyun ekle</a> sayfasından kurallarını ve görsellerini girin; oyun bu listeye gelir ve ders planına dönüşür.</div>
+      <h2 style="margin-top:22px">5. Ders saati yetmezse</h2>
+      <p class="not">Her konu (tanışma, kurallar, her taktik) bir ders saati ister. Seçtikleriniz yılınıza sığmazsa ne yapalım?</p>
+      <div class="secim-kart">${radyo("sikistir", "hayir", "Sıkıştırma", "Her konu kendi ders saatinde işlenir; sığmayan konular yıllık planın altında listelenir.")}
+        ${radyo("sikistir", "taktik", "Yalnız taktikleri sıkıştır", "Aynı oyunun iki taktiği tek ders saatinde işlenir. Tanışma ve kural dersleri tek kalır.")}
+        ${radyo("sikistir", "hepsi", "İki konuyu tek saate sıkıştır", "Sığana kadar konular ikişer birleşir (örneğin tanışma + kurallar). Günlük plan iki konuyu kısaltılmış sürelerle verir.")}</div>
+      <h2 style="margin-top:22px">6. Ders günleri ve veli bilgi notu</h2>
+      <p class="not">Bu grupla hangi günler dersiniz var? O günlerin akşamı saat 20.00'de veli notu hatırlatılır; o günün çalışmaları kendiliğinden listelenir.</p>
+      <div class="gun-sec">${["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"].map((g, i) => `<label><input type="checkbox" name="gun" value="${i + 1}"${(A.gunler || []).includes(i + 1) ? " checked" : ""}><span>${g}</span></label>`).join("")}</div>
+      <div class="form" style="margin-top:12px">
+        <label style="grid-column:1/-1">Veli listesi <small class="not">(her satıra: Öğrenci adı ; Veli adı ; Telefon — Excel'den kopyalayıp yapıştırabilirsiniz)</small><textarea name="veliler" placeholder="Ayşe Yılmaz ; Fatma Yılmaz ; 0532 111 22 33">${esc((s.veliler || []).map((x) => [x.ogrenci, x.veli, x.tel].join(" ; ")).join("\n"))}</textarea></label>
+        <label>WhatsApp veli grubunun adı <small class="not">(isteğe bağlı, hatırlatma için)</small><input name="grupAdi" value="${esc(s.grupAdi || "")}" placeholder="Örn. 4-B Akıl Oyunları Velileri"></label>
+      </div>
+      <div class="saat-ozet" id="saatOzet"><div id="saatOzetIc" style="display:contents"></div><span class="dugmeler" style="margin-left:auto"><button class="dugme ana" type="submit">Planı oluştur</button>${!yeni ? `<button class="dugme" type="button" id="sinifSil">Bu sınıfı sil</button>` : ""}</span></div>
+    </form>`);
+    const f = $("#kur");
+    f.onclick = (e) => { const t = e.target; if (t.dataset.tum || t.dataset.hic) { const k = t.dataset.tum || t.dataset.hic; tumOyunlar().filter((o) => o.kat === k).forEach((o) => { const c = f.querySelector(`input[name=oyun][value="${o.id}"]`); if (c) c.checked = !!t.dataset.tum; }); } };
+    // formdaki seçimlerden ayar (kaydetmeden)
+    const formAyar = () => { const v = new FormData(f), a = { ...A, sinifSeviye: v.get("sinifSeviye"), mevcut: +v.get("mevcut") || 24, saat: +v.get("saat") || 1, dk: +v.get("dk") || 40, bicim: v.get("bicim"), model: v.get("model"), sikistir: v.get("sikistir") || "hayir", secili: v.getAll("oyun"), gunler: v.getAll("gun").map(Number) };
+      a.setler = {}; tumOyunlar().forEach((o) => { const n = +v.get("set-" + o.id); if (n) a.setler[o.id] = n; }); return a; };
+    const haftaDuzeni = (a) => a.model === "ikili" ? (a.saat === 1 ? "haftada 1 saat konu; grup oyunu zaman kalırsa" : a.saat === 2 ? "haftada 1 saat konu + 1 saat grup oyunu" : `haftada 2 saat konu + 1 saat grup oyunu${a.saat > 3 ? " + uygulama" : ""}`)
+      : a.saat === 1 ? "haftada 1 saat konu" : `haftada 2 saat konu${a.saat > 2 ? " + maç ve kâğıt saatleri" : ""}`;
+    // canlı ders saati özeti
+    const ozetCiz = () => { const a = formAyar(); if (!a.secili.length) { $("#saatOzetIc").innerHTML = '<div><b>—</b><span>Oyun seçin</span></div>'; return; }
+      const I = PLAN.ihtiyac(a, TAKVIM);
+      // yaş uyarısı: sınıf düzeyinin yaşı (1. sınıf ≈ 6-7) oyunun önerilen yaşından küçükse
+      const sinifYas = parseInt(a.sinifSeviye, 10) ? parseInt(a.sinifSeviye, 10) + 6 : 5;
+      $$("[data-yas]", f).forEach((el) => { const o = oyun(el.dataset.yas), y = parseInt(String((o || {}).yas || ""), 10); el.textContent = y && sinifYas < y ? `⚠ önerilen yaş ${o.yas}` : ""; });
+      $$("[data-saat]", f).forEach((el) => { const o = oyun(el.dataset.saat), n = PLAN.oyunSaati(o, a); el.textContent = o.kat === "kagit" ? "haftanın ilk dersinde 5-10 dk ısınma" : o.kat === "grup" && a.model === "ikili" ? "grup oyunu saatinde" : `${n} ders saati`; });
+      const durum = I.sigmayan.length ? `<div class="kirmizi"><b>${I.sigmayan.length} konu sığmıyor</b><span>${a.sikistir === "hayir" ? `${I.eksik} ders saati eksik` : `sıkıştırmayla ${I.birlesen} ders birleşti, yine de sığmıyor`}</span></div>`
+        : `<div class="yesil"><b>Hepsi sığıyor</b><span>${I.birlesen ? `${I.birlesen} ders ikişer birleşti (sıkıştırma)` : `${I.konuYeri - I.konu} saat tekrar ve maça kalıyor`}</span></div>`;
+      $("#saatOzetIc").innerHTML = `<div><b>${I.ihtiyac} saat</b><span>gerekli: ${I.konu} konu + ${I.ozel} turnuva/kapanış</span></div><div><b>${I.kapasite} saat</b><span>yılınızda: ${I.hafta} hafta, ${haftaDuzeni(a)}</span></div>${durum}`; };
+    f.addEventListener("change", ozetCiz); f.addEventListener("click", (e) => { if (e.target.dataset.tum || e.target.dataset.hic) ozetCiz(); }); ozetCiz();
+    // saat yetmezse sorulan pencere
+    const pencere = (html) => { const d = document.createElement("div"); d.className = "pencere-arka"; d.innerHTML = `<div class="pencere" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(d);
+      const esc_ = (e) => { if (e.key === "Escape") kapat(); }, kapat = () => { d.remove(); document.removeEventListener("keydown", esc_); window.removeEventListener("hashchange", kapat); };
+      document.addEventListener("keydown", esc_); window.addEventListener("hashchange", kapat); d.onclick = (e) => { if (e.target === d) kapat(); }; return { d, kapat }; };
+    const secenek = (id, baslik, aciklama, ana) => `<button type="button" class="secenek${ana ? " ana" : ""}" data-s="${id}"><b>${baslik}</b><small>${aciklama}</small></button>`;
+    const kaydet = (a) => {
+      s.ad = (new FormData(f).get("ad") || "").trim() || "Sınıfım"; Object.assign(A, a);
+      s.veliler = veliListesiOku(new FormData(f).get("veliler")); s.grupAdi = (new FormData(f).get("grupAdi") || "").trim();
+      yaz("genel", { ...genel(), okul: new FormData(f).get("okul") || "", ogretmen: new FormData(f).get("ogretmen") || "" });
+      const i = siniflar.findIndex((x) => x.id === s.id); if (i >= 0) siniflar[i] = s; else siniflar.push(s);
+      aktif = s.id; yaz("siniflar", siniflar); yaz("aktif", aktif); planOnbellek = null; bildir("Plan hazırlandı."); location.hash = "#yillik"; };
+    const sor = (a) => {
+      const I = PLAN.ihtiyac(a, TAKVIM), H = PLAN.ihtiyac({ ...a, sikistir: "hepsi" }, TAKVIM), Tk = PLAN.ihtiyac({ ...a, sikistir: "taktik" }, TAKVIM);
+      const sonuc = (X) => (X.sigmayan.length ? `${X.birlesen} ders birleşir, ${X.sigmayan.length} konu yine sığmaz.` : `${X.birlesen} ders birleşir, bütün konular sığar.`);
+      const liste = I.sigmayan.map((u) => `${esc((oyun(u.oyun) || {}).ad || "")}: ${esc(u.ad)}`).join("<br>");
+      const P = pencere(`<div class="ust-yazi">Ders saati yetmiyor</div><h2>${a.sikistir === "hayir" ? "İki konuyu tek ders saatine sıkıştırayım mı?" : "Sıkıştırınca da hepsi sığmıyor"}</h2>
+        <p>Seçtiğiniz oyunlar <b>${I.konu} konu dersi</b> istiyor; sizin düzeninizde (${esc(haftaDuzeni(a))}) yıl boyunca <b>${I.konuYeri} konu saati</b> var. ${a.sikistir === "hayir" ? `<b>${I.eksik} saat eksik.</b>` : `Sıkıştırmayla ${I.birlesen} ders birleşti; <b>${I.sigmayan.length} konu</b> hâlâ dışarıda.`}</p>
+        ${a.sikistir !== "hepsi" ? secenek("hepsi", "Evet, iki konuyu tek saate sıkıştır", "Tanışma + kurallar, iki taktik gibi konular bir derste işlenir. " + sonuc(H), true) : ""}
+        ${a.sikistir === "hayir" ? secenek("taktik", "Yalnız taktikleri sıkıştır", "Tanışma ve kural dersleri tek kalır; aynı oyunun iki taktiği bir derste. " + sonuc(Tk)) : ""}
+        ${secenek("kaydet", "Hayır, sığmayanlar listede kalsın", `Plan böyle kaydedilir; sığmayan ${I.sigmayan.length} konu yıllık planın altında görünür.`)}
+        ${secenek("geri", "Geri dön, oyun çıkarayım", "Ayarlara dönersiniz; alttaki özet her seçimde güncellenir.")}
+        <details style="margin-top:10px"><summary>Sığmayan konular (${I.sigmayan.length})</summary><div class="liste">${liste}</div></details>`);
+      P.d.onclick = (e) => { const b = e.target.closest("[data-s]"); if (e.target === P.d) { P.kapat(); return; } if (!b) return; P.kapat(); const k = b.dataset.s;
+        if (k === "geri") { const ilk = f.querySelector(".kat-baslik"); if (ilk) ilk.scrollIntoView({ behavior: "smooth" }); return; }
+        if (k === "kaydet") { kaydet(a); return; }
+        const r = f.querySelector(`input[name=sikistir][value="${k}"]`); if (r) r.checked = true; ozetCiz();
+        const b2 = { ...a, sikistir: k }; if (PLAN.ihtiyac(b2, TAKVIM).sigmayan.length) sor(b2); else kaydet(b2); };
+      const ilkSecenek = P.d.querySelector(".secenek"); if (ilkSecenek) ilkSecenek.focus(); };
+    f.onsubmit = (e) => {
+      e.preventDefault(); const a = formAyar();
+      if (!a.secili.some((id) => (oyun(id) || {}).kat === "turnuva")) { bildir("En az bir turnuva oyunu seçin."); return; }
+      if (PLAN.ihtiyac(a, TAKVIM).sigmayan.length) { sor(a); return; }
+      kaydet(a);
+    };
+    const sil = $("#sinifSil"); if (sil) sil.onclick = () => { if (!confirm(`${s.ad} sınıfının planı silinsin mi?`)) return; siniflar = siniflar.filter((x) => x.id !== s.id); aktif = siniflar[0] && siniflar[0].id; yaz("siniflar", siniflar); yaz("aktif", aktif); planOnbellek = null; location.hash = "#ana"; };
+  };
+
+  // ---------- ana sayfa: bu hafta ----------
+  const birimOyun = (u) => (u && u.oyun ? oyun(u.oyun) : null);
+  function birimKarti(u, kucuk) {
+    const o = birimOyun(u);
+    return `<div class="${kucuk ? "" : "hafta-kart"}">${!kucuk && o ? gorselHTML(o) : ""}<div>
+      <div class="dugmeler" style="gap:6px;margin-bottom:6px">${o ? rozetKat(o.kat) : '<span class="rozet turnuva">Turnuva</span>'}<span class="rozet">${esc(u.asama || "")}</span>${u.tur === "taktik" ? '<span class="rozet" style="background:#fff0c2">Taktik</span>' : ""}</div>
+      <h2>${esc(u.ad)}</h2><p>${esc(u.ozet || "")}</p>
+      ${(u.adimlar || []).length && !kucuk ? `<ol class="adimlar">${u.adimlar.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
+      ${u.ipucu && !kucuk ? `<div class="bilgi-kutu"><b>Usta ipucu:</b> ${esc(u.ipucu)}</div>` : ""}</div></div>`;
+  }
+  sayfalar.ana = () => {
+    const P = plan(), h = buHafta(P), s = sinif(), sonraki = P.plan.filter((x) => x.no > h.no).slice(0, 4);
+    const eksik = tumOyunlar().filter((o) => s.ayar.secili.includes(o.id) && o.bilgi !== "tam");
+    sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${esc(s.ad)} · ${h.no}. hafta · ${tarihYaz(h.pzt)} – ${tarihYaz(h.cuma, 1)}</div><h1>Bu hafta</h1>${h.notlar.length ? `<p>${h.notlar.map(esc).join(" · ")}</p>` : ""}</div>
+      <div class="dugmeler"><a class="dugme ana" href="#sunum/${h.no}">▶ Ders anlatımı</a><a class="dugme" href="#hafta/${h.no}">Günlük plan</a><a class="dugme" href="#kagit/${h.no}">5 kâğıdı yazdır</a><a class="dugme" href="#dokun/h/${h.no}">Dokunmatik</a></div></div>
+      <div class="iki"><div class="kart">${birimKarti(h.ana)}</div>
+      <div style="display:grid;gap:14px;align-content:start">
+        ${h.ikinci ? `<div class="kart"><div class="ust-yazi">Haftanın ikinci oyunu</div>${birimKarti(h.ikinci, true)}</div>` : ""}
+        ${h.ek ? `<div class="kart"><div class="ust-yazi">Ek ders saati taktiği</div>${birimKarti(h.ek, true)}</div>` : ""}
+        <div class="kart"><div class="ust-yazi">Ustasından dinle</div>${videoHTML(h.ana.id || h.ana.oyun, h.ana.ad)}</div>
+        <div class="kart"><div class="ust-yazi">Sıradaki haftalar</div>${sonraki.map((x) => `<p style="margin:6px 0"><a href="#hafta/${x.no}">${x.no}. hafta · ${tarihYaz(x.pzt)}</a><br><small class="not">${esc(x.ana.ad)}</small></p>`).join("")}</div>
+      </div></div>
+      ${eksik.length ? `<div class="uyari"><b>${eksik.length} oyunun bilgisi eksik ya da teyit bekliyor:</b> ${eksik.map((o) => esc(o.ad)).join(", ")}. <a href="#eksikler">Listeyi gör</a></div>` : ""}`);
+  };
+
+  // ---------- yıllık plan ----------
+  const kazanimlar = (u) => { const o = birimOyun(u); if (!o) return []; if (u.tur === "taktik") return [`${u.ad.split(":")[0]} taktiğini oyunda uygular.`, ...(o.kazanim || []).slice(-1)]; return (o.kazanim || []).slice(0, 2); };
+  // hafta kartı (Öğretmenler Odası düzeni)
+  function haftaKarti(h, bu) {
+    const a = h.ana, o = birimOyun(a), gecti = h.no < bu.no, kl = kilitli(h.no);
+    const rozet = [];
+    if (a.tur === "turnuva" || a.tur === "kapanis") rozet.push(`<span class="rozet turnuva">${a.tur === "kapanis" ? "Kapanış" : "Turnuva"}</span>`);
+    else { if (a.asama && !a.sikistirilmis) rozet.push(`<span class="rozet">${esc(a.asama)}</span>`); if (a.tur === "taktik") rozet.push('<span class="rozet" style="background:#fff0c2">Taktik</span>'); }
+    if (a.sikistirilmis || (h.ek && h.ek.sikistirilmis)) rozet.push('<span class="rozet sik">2 konu · 1 saat</span>');
+    if (h.kk) rozet.push(`<span class="rozet kk">✎ Kâğıt-kalem: ${esc(h.kk.ad)}${h.kk.yeni ? " (yeni)" : ""}</span>`);
+    h.notlar.forEach((n) => rozet.push(`<span class="rozet tatil">${esc(n)}</span>`));
+    return `<a class="hk${h.no === bu.no ? " simdi" : gecti ? " gecti" : ""}${kl ? " kilitli" : ""}" href="#hafta/${h.no}">
+      <div class="hk-ust"><span class="hk-no">${kl ? "🔒 " : ""}${h.no}. HAFTA</span><span>${tarihYaz(h.pzt)} – ${tarihYaz(h.cuma)} · ${sinif().ayar.saat} ders saati</span></div>
+      ${o ? `<div class="hk-oyun">${rozetKat(o.kat)}${esc(o.ad)}</div>` : ""}<div class="hk-ad">${esc(a.ad)}</div>
+      ${h.ek ? `<div class="hk-ek">+ ${esc(h.ek.ad)}</div>` : ""}${h.ikinci ? `<div class="hk-ek">Grup: ${esc(h.ikinci.ad)}</div>` : ""}
+      <div class="hk-alt">${rozet.join("")}</div></a>`;
+  }
+  sayfalar.yillik = (gorunum) => {
+    if (gorunum !== "tablo") {
+      const P = plan(), s = sinif(), bu = buHafta(P), I = P.saat, aylar = [];
+      P.plan.forEach((h) => { const d = PLAN.tarih(h.pzt), k = d.getFullYear() * 12 + d.getMonth(); let b = aylar.find((x) => x.k === k); if (!b) aylar.push((b = { k, ad: `${AYLAR[d.getMonth()]} ${d.getFullYear()}`, L: [] })); b.L.push(h); });
+      sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${esc(s.ad)} · ${s.ayar.model === "ikili" ? "turnuva + grup oyunu" : "her hafta tek oyun"} · ${s.ayar.bicim === "istasyon" ? "istasyon düzeni" : "bütün sınıf aynı oyun"}</div><h1>${esc(s.ad)} yıllık planı 2026-2027</h1>
+        <p>${P.ozet.hafta} hafta. Haftaya tıklayın: günlük plan, ders anlatımı, etkinlik kâğıtları ve dokunmatik etkinlikler açılır.</p></div>
+        <div class="dugmeler"><a class="dugme ana" href="#hafta/${bu.no}">Bu haftaya git →</a><button class="dugme" id="ypYazdir">Yıllık planı yazdır</button><a class="dugme" href="#yillik/tablo">Tablo görünümü</a></div></div>
+        <div class="saat-serit"><div><b>${I.ihtiyac}</b><span>ders saati gerekli (${I.konu} konu + ${I.ozel} turnuva/kapanış)</span></div><div><b>${I.kapasite}</b><span>ders saatine yerleşiyor</span></div>
+          ${I.birlesen ? `<div><b>${I.birlesen}</b><span>sıkıştırılmış ders (2 konu · 1 saat)</span></div>` : ""}<div class="${P.sigmayan.length ? "eksik" : ""}"><b>${P.sigmayan.length}</b><span>konu sığmadı</span></div><a class="dugme kucuk" href="#kurulum">Saat ve oyun ayarları</a></div>
+        ${P.sigmayan.length ? `<details class="uyari"><summary><b>${P.sigmayan.length} konu bu yıla sığmadı.</b> Görmek için açın.</summary><p>${P.sigmayan.map((u) => `${esc((oyun(u.oyun) || {}).ad)}: ${esc(u.ad)}`).join(" · ")}</p><p class="not">Sığdırmak için Plan ayarları → "Ders saati yetmezse" bölümünden iki konuyu tek saate sıkıştırabilir, haftalık ders saatini artırabilir ya da bazı oyunların seçimini kaldırabilirsiniz. Bu konular oyun sayfalarında hazır durur.</p></details>` : ""}
+        ${aylar.map((b) => `<section class="ay-blok"><h2>${b.ad}</h2><div class="haftalar">${b.L.map((h) => haftaKarti(h, bu)).join("")}</div></section>`).join("")}`);
+      $("#ypYazdir").onclick = () => yazdir(yillikBaski(P, s), true);
+      return;
+    }
+    const P = plan(), s = sinif(), bu = buHafta(P); let ay = -1;
+    const satir = (h) => { const d = PLAN.tarih(h.pzt), a = h.ana, o = birimOyun(a); let r = "";
+      if (d.getMonth() !== ay) { ay = d.getMonth(); r += `<tr class="ay"><td colspan="6">${AYLAR[ay]} ${d.getFullYear()}</td></tr>`; }
+      return r + `<tr class="${h.no === bu.no ? "bu" : ""}${kilitli(h.no) ? " kilitli" : ""}"><td><a href="#hafta/${h.no}">${kilitli(h.no) ? "🔒 " : ""}${h.no}. hafta</a><br><small class="not">${tarihYaz(h.pzt)} – ${tarihYaz(h.cuma)}</small>${h.notlar.length ? `<br><small style="color:#9b2c1c">${h.notlar.map(esc).join("; ")}</small>` : ""}</td>
+        <td>${o ? rozetKat(o.kat) + "<br><b>" + esc(o.ad) + "</b>" : '<span class="rozet turnuva">Turnuva</span>'}</td>
+        <td><b>${esc(a.ad)}</b><br><small class="not">${esc(a.asama || "")}</small>${h.kk ? `<br><small style="color:#9a6510">✎ Kâğıt-kalem: ${esc(h.kk.ad)}${h.kk.yeni ? " (yeni)" : ""}</small>` : ""}</td>
+        <td><small>${kazanimlar(a).map(esc).join("<br>")}</small></td>
+        <td><small>${h.ikinci ? esc(h.ikinci.ad) : ""}${h.ek ? (h.ikinci ? "<br>" : "") + "Ek saat: " + esc(h.ek.ad) : ""}</small></td>
+        <td><small>${h.kagitlar.map((k, i) => `${i + 1}. ${esc((oyun(k.oyun) || {}).ad)} · ${esc(k.ad)}`).join("<br>")}</small></td></tr>`; };
+    sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${esc(s.ad)} · ${P.ozet.hafta} hafta · ${s.ayar.saat} saat/hafta · ${s.ayar.model === "ikili" ? "turnuva + grup oyunu" : "her hafta tek oyun"} · ${s.ayar.bicim === "istasyon" ? "istasyon düzeni" : "bütün sınıf aynı oyun"}</div><h1>Yıllık plan 2026-2027</h1>
+      <p>Önce turnuva oyunları (her aya iki oyun), sonra iki kişilik strateji oyunları; taktikler yıl boyunca yayıldı. Dönem sonlarında sınıf turnuvası.</p></div>
+      <div class="dugmeler"><button class="dugme ana" id="ypYazdir">Yazdır (A4 yatay)</button><a class="dugme" href="#yillik">Kart görünümü</a><a class="dugme" href="#kurulum">Ayarları değiştir</a></div></div>
+      <div class="istatistik"><div><b>${P.ozet.turnuva}</b><span>turnuva oyunu</span></div><div><b>${P.ozet.strateji}</b><span>strateji oyunu</span></div><div><b>${P.ozet.grup}</b><span>grup oyunu</span></div><div><b>${P.ozet.tek}</b><span>tek kişilik oyun</span></div><div><b>${P.plan.filter((h) => h.ana.tur === "taktik").length + P.plan.filter((h) => h.ek).length}</b><span>taktik dersi</span></div><div><b>${P.plan.reduce((t, h) => t + h.kagitlar.length, 0)}</b><span>etkinlik kâğıdı</span></div></div>
+      ${P.sigmayan.length ? `<details class="uyari"><summary><b>${P.sigmayan.length} taktik dersi bu yıla sığmadı.</b> Görmek için açın.</summary><p>${P.sigmayan.map((u) => `${esc((oyun(u.oyun) || {}).ad)}: ${esc(u.ad)}`).join(" · ")}</p><p class="not">Daha çok taktik sığdırmak için: haftalık ders saatini artırın, "Her hafta tek oyun" düzenini seçin (2+ saatte ikinci saate taktik eklenir) ya da az kullandığınız strateji/tek kişilik oyunların seçimini kaldırın. Bu taktikler oyun sayfalarında hazır durur.</p></details>` : ""}
+      <div style="overflow:auto"><table class="tablo"><thead><tr><th>Hafta</th><th>Oyun</th><th>Konu / taktik</th><th>Kazanımlar</th><th>${s.ayar.model === "ikili" ? "Grup oyunu" : "Ek saat"}</th><th>Etkinlik kâğıtları (5)</th></tr></thead><tbody>${P.plan.map(satir).join("")}</tbody></table></div>`);
+    $("#ypYazdir").onclick = () => yazdir(yillikBaski(P, s), true);
+  };
+  function yillikBaski(P, s) {
+    const g = genel(), satirlar = P.plan.map((h) => { const a = h.ana, o = birimOyun(a); return `<tr><td>${h.no}</td><td>${tarihYaz(h.pzt)}<br>${tarihYaz(h.cuma)}</td><td>${o ? esc(o.ad) : "Turnuva"}</td><td>${esc(a.ad)}</td><td>${kazanimlar(a).map(esc).join("<br>")}</td><td>${h.ikinci ? esc(h.ikinci.ad) : ""}${h.ek ? esc(h.ek.ad) : ""}</td><td>${h.kagitlar.map((k) => esc(k.ad)).join(", ")}</td><td>${h.notlar.map(esc).join("; ")}</td></tr>`; });
+    const sayfa = [], N = 15; for (let i = 0; i < satirlar.length; i += N) sayfa.push(satirlar.slice(i, i + N));
+    return sayfa.map((L, i) => `<div class="a4 yatay"><div class="k-ust"><b>${esc(g.okul || "")} · AKIL VE ZEKA OYUNLARI YILLIK PLANI 2026-2027</b><span>${esc(s.ad)} · ${s.ayar.saat} saat/hafta · Sayfa ${i + 1}/${sayfa.length}</span></div>
+      <table class="yp"><tr><th>Hf.</th><th>Tarih</th><th>Oyun</th><th>Konu / taktik</th><th>Kazanımlar</th><th>${s.ayar.model === "ikili" ? "Grup oyunu" : "Ek saat"}</th><th>Etkinlik kâğıtları</th><th>Not</th></tr>${L.join("")}</table>
+      ${i === sayfa.length - 1 ? `<p style="margin-top:6mm;font-size:9pt">Öğretmen: ${esc(g.ogretmen || "..............................")} &nbsp;&nbsp;&nbsp; Okul müdürü: ..............................</p>` : ""}</div>`).join("");
+  }
+
+  // ---------- haftalar listesi ----------
+  sayfalar.haftalar = () => {
+    const P = plan(), bu = buHafta(P);
+    sahne(`<div class="sayfa-ust"><div><h1>Günlük planlar</h1><p>Bir haftayı açın: her ders saatinin planı, istasyon düzeni, etkinlik kâğıtları ve ders anlatımı orada.</p></div></div>
+      <div class="izgara">${P.plan.map((h) => { const o = birimOyun(h.ana); return `<a class="kart" style="text-decoration:none;color:inherit${h.no === bu.no ? ";border-color:var(--altin);box-shadow:0 0 0 2px #f3dca4" : ""}" href="#hafta/${h.no}">
+        <div class="ust-yazi">${h.no}. hafta · ${tarihYaz(h.pzt)}</div><h3 style="margin:6px 0">${esc(h.ana.ad)}</h3><div class="dugmeler" style="gap:6px">${o ? rozetKat(o.kat) : ""}<span class="rozet">${esc(h.ana.asama || "")}</span>${h.ikinci ? `<span class="rozet grup">+ ${esc(h.ikinci.ad.split(":")[0].replace(" ile tanışma", ""))}</span>` : ""}</div></a>`; }).join("")}</div>`);
+  };
+
+  // ---------- hafta sayfası ----------
+  sayfalar.hafta = (no, saat) => {
+    const P = plan(), s = sinif(), h = P.plan.find((x) => x.no === +no) || buHafta(P), A = s.ayar, sn = Math.min(+saat || 1, A.saat);
+    if (kilitli(h.no)) { sahne(kilitKart(`${h.no}. hafta tam sürümde açılır`)); return; }
+    const ogrenilen = [...new Set(P.plan.filter((x) => x.no < h.no && x.ana.oyun).map((x) => x.ana.oyun))].reverse();
+    const d = PLAN.duzen(h, A, ogrenilen), gp = PLAN.gunlukPlan(h, sn, A), o = birimOyun(h.ana);
+    const tazof = o && o.tazof && window.TAZOF_KURAL[o.tazof];
+    sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${h.no}. hafta · ${tarihYaz(h.pzt)} – ${tarihYaz(h.cuma, 1)}${h.notlar.length ? " · " + h.notlar.map(esc).join("; ") : ""}</div><h1>${esc(h.ana.ad)}</h1></div>
+      <div class="dugmeler">${h.no > 1 ? `<a class="dugme" href="#hafta/${h.no - 1}">‹ Önceki</a>` : ""}${h.no < P.plan.length ? `<a class="dugme" href="#hafta/${h.no + 1}">Sonraki ›</a>` : ""}</div></div>
+      <div class="dugmeler" style="margin-bottom:16px"><a class="dugme ana" href="#sunum/${h.no}">▶ Ders anlatımı (akıllı tahta)</a><a class="dugme" href="#gunluk/${h.no}/${sn}">Günlük planı yazdır</a><a class="dugme" href="#gunluk/${h.no}/hepsi">Bütün saatleri yazdır</a><a class="dugme" href="#kagit/${h.no}">Kâğıtları yazdır</a><a class="dugme" href="#kagit/${h.no}/cevap">Cevap anahtarı</a><a class="dugme" href="#dokun/h/${h.no}">Dokunmatik etkinlik</a>${h.ana.oyun ? `<a class="dugme" href="#anlat/${h.ana.oyun}">◩ Tahtada anlat</a>` : ""}</div>
+      <div class="iki"><div>
+        <div class="kart">${birimKarti(h.ana)}${h.ana.soru ? `<p><b>Tartışma sorusu:</b> ${esc(h.ana.soru)}</p>` : ""}</div>
+        <div class="kart" style="margin-top:14px"><h2>Günlük plan</h2>
+          <div class="sekme">${Array.from({ length: A.saat }, (_, i) => `<a class="dugme kucuk${i + 1 === sn ? " ana" : ""}" href="#hafta/${h.no}/${i + 1}">${i + 1}. ders saati</a>`).join("")}</div>
+          ${gp.bolumler.map((b) => `<div class="bolum"><h4><span>${esc(b.ad)}</span>${b.dk ? `<span class="rozet">${b.dk} dk</span>` : ""}</h4><ul>${b.maddeler.map((m) => `<li>${esc(m)}</li>`).join("")}</ul></div>`).join("")}
+        </div></div>
+      <div style="display:grid;gap:14px;align-content:start">
+        <div class="kart"><h3>${d.tur === "istasyon" ? "İstasyon düzeni" : "Eşleşme düzeni"}</h3><div class="duzen">${d.satirlar.map((x) => `<div><small>Masa</small><b>${esc(x.masa)}</b>${esc(x.oyun)}<br><small class="not">${esc(x.tur || "")} · ${x.kisi} öğrenci</small></div>`).join("")}</div><p class="not">${esc(d.not)}</p></div>
+        ${h.kk ? `<div class="kart" style="border-left:5px solid #c47f17"><div class="ust-yazi">Kâğıt-kalem ısınması · ${Math.max(5, Math.min(10, Math.round((A.dk || 40) * 0.22)))} dk</div><h3 style="margin:4px 0">${esc(h.kk.ad)} ${h.kk.yeni ? '<span class="rozet" style="background:#fff0c2">yeni tür</span>' : '<span class="rozet">tekrar</span>'}</h3><p class="not">${esc(h.kk.kural)}</p>
+          ${(h.kkKagit || []).length ? `<p>${h.kkKagit.map((k, i) => `${i + 1}. sayfa: ${esc(k.ad)}`).join(" · ")}</p><div class="dugmeler"><a class="dugme kucuk" href="#kk/${h.no}">${h.kkKagit.length} sayfayı yazdır</a><a class="dugme kucuk" href="#kk/${h.no}/cevap">Cevaplar</a><a class="dugme kucuk" href="#dokun/k/${h.kkKagit[0].oyun}/${h.kkKagit[0].konu}">☝ Dokunmatik</a></div>` : '<p class="not">Bu türün etkinlik sayfası hazırlanıyor.</p>'}</div>` : ""}
+        <div class="kart"><h3>Bu haftanın 5 etkinlik kâğıdı</h3>${h.kagitNot ? `<p class="not">${esc(h.kagitNot)}</p>` : ""}
+          <div class="kagit-liste">${h.kagitlar.map((k, i) => `<div><span><b>${i + 1}.</b> ${esc((oyun(k.oyun) || {}).ad)} · ${esc(k.ad)}${k.tekrar ? ' <span class="rozet">tekrar</span>' : ""}</span><a class="dugme kucuk" href="#kagit/${h.no}/ogrenci/${i}">Yazdır</a></div>`).join("") || '<p class="not">Bu hafta kâğıt yok (turnuva/kapanış haftası).</p>'}</div></div>
+        ${h.ikinci ? `<div class="kart"><div class="ust-yazi">Haftanın ikinci oyunu</div>${birimKarti(h.ikinci, true)}<a class="dugme kucuk" href="#oyun/${h.ikinci.oyun}">Oyun sayfası</a></div>` : ""}
+        ${h.ek ? `<div class="kart"><div class="ust-yazi">Ek saat taktiği</div>${birimKarti(h.ek, true)}</div>` : ""}
+        <div class="kart"><div class="ust-yazi">Ustasından dinle</div>${videoHTML(h.ana.id || h.ana.oyun, h.ana.ad)}</div>
+        ${tazof ? `<details class="kart"><summary>TAZOF ${esc(o.tazof)} kuralları (rev. ${esc(tazof.revizyon)})</summary><ol class="kural-liste">${tazof.maddeler.map(([n, t]) => `<li value="${n}">${esc(t)}</li>`).join("")}</ol></details>` : ""}
+      </div></div>`);
+  };
+
+  // ---------- günlük plan baskısı ----------
+  function gunlukBaski(h, sn, s) {
+    const A = s.ayar, gp = PLAN.gunlukPlan(h, sn, A), u = gp.odak, o = birimOyun(u) || {}, g = genel();
+    const arac = [o.ad ? `${o.ad} oyun setleri (${A.setler[o.id] || 2} takım)` : "Turnuva oyun setleri", "Akıllı tahta (Eğitmen Masası ders anlatımı)", gp.kagitlar.length ? `Etkinlik kâğıtları: ${gp.kagitlar.map((k) => k.ad).join(", ")}` : "", "Gözlem formu, kum saati / süre ölçer"].filter(Boolean);
+    return `<div class="a4"><div class="k-ust"><b>${esc(g.okul || "")} · AKIL VE ZEKA OYUNLARI GÜNLÜK DERS PLANI</b><span>${h.no}. hafta · ${sn}. ders saati</span></div>
+      <table class="gp">
+        <tr><th>Sınıf / grup</th><td>${esc(s.ad)} (${esc(A.sinifSeviye)}${/^\d/.test(A.sinifSeviye) ? ". sınıf" : ""}) · ${A.mevcut} öğrenci</td></tr>
+        <tr><th>Tarih / süre</th><td>${tarihYaz(h.pzt)} – ${tarihYaz(h.cuma, 1)} · ${A.dk} dakika</td></tr>
+        <tr><th>Oyun / konu</th><td><b>${esc(o.ad || "Turnuva")}</b> · ${esc(u.ad)}</td></tr>
+        <tr><th>Kazanımlar</th><td>${kazanimlar(u).map((k) => "• " + esc(k)).join("<br>") || "• Öğrendiği oyunları kurallarına uygun oynar."}</td></tr>
+        <tr><th>Beceri alanları</th><td>${(o.beceri || ["DB", "DZ"]).map((b) => BECERI[b]).join(", ")}</td></tr>
+        <tr><th>Yöntem ve teknikler</th><td>Gösterip yaptırma, soru-cevap, ${A.bicim === "istasyon" ? "istasyon tekniği" : "eşli çalışma"}, oyunla öğrenme, akran hakemliği</td></tr>
+        <tr><th>Araç-gereç</th><td>${arac.map(esc).join("; ")}</td></tr>
+        <tr><th>Öğrenme-öğretme süreci</th><td>${gp.bolumler.map((b) => `<b>${esc(b.ad)}${b.dk ? ` (${b.dk} dk)` : ""}</b><br>${b.maddeler.map((m) => "– " + esc(m)).join("<br>")}`).join("<br>")}</td></tr>
+        <tr><th>Ölçme-değerlendirme</th><td>Gözlem (kurala uyma, centilmenlik, strateji kullanımı); ${gp.kagitlar.length ? gp.kagitlar.map((k) => esc(k.ad)).join(", ") + " etkinlik kâğıdı" : "maç sonuç tablosu"}; çıkış kartı.</td></tr>
+        <tr><th>Farklılaştırma</th><td>Erken bitirenler: bir sonraki kâğıt ya da tek kişilik oyun (IQ Puzzler Pro, IQ Fit). Desteğe ihtiyacı olanlar: öğretmenle konu masasında oynar, kural kartı kullanır.</td></tr>
+        <tr><th>Ustasından dinle</th><td>${videoAdres(u.id || u.oyun) ? esc(videoAdres(u.id || u.oyun)) : "Video eklenmedi"}</td></tr>
+      </table>
+      <div style="display:flex;justify-content:space-between;margin-top:10mm;font-size:10pt"><span>Ders öğretmeni: ${esc(g.ogretmen || "..............................")}</span><span>Okul müdürü: ..............................</span></div>
+      <div class="k-alt"><span>Eğitmen Masası</span><span>${esc(o.ad || "")}</span></div></div>`;
+  }
+  sayfalar.gunluk = (no, sn) => {
+    const P = plan(), s = sinif(), h = P.plan.find((x) => x.no === +no) || buHafta(P);
+    if (kilitli(h.no)) { sahne(kilitKart()); return; }
+    const saatler = sn === "hepsi" ? Array.from({ length: s.ayar.saat }, (_, i) => i + 1) : [+sn || 1];
+    onizle(saatler.map((x) => gunlukBaski(h, x, s)).join(""), `#hafta/${h.no}`, `${h.no}. hafta günlük plan`);
+  };
+
+  // ---------- etkinlik kâğıtları ----------
+  const konuBul = (oyunId, kid) => PLAN.konuBul(oyunId, kid);
+  const kkMi = (id) => (oyun(id) || {}).kat === "kagit", sayfaBasi = (id) => (kkMi(id) ? PLAN.kkSB(id) : 6);
+  function kagitSorulari(k) { const K = konuBul(k.oyun, k.konu), L = K.sorular, R = []; for (let i = 0; i < sayfaBasi(k.oyun); i++) R.push(L[(k.bas + i) % L.length]); return { K, R }; }
+  function karekodHTML() { // telefon uygulaması yönlendirmesi (kâğıt-kalem sayfaları)
+    const A = (U && U.uygulama) || {};
+    return `<div class="k-qr">${A.karekod ? `<img src="${esc(A.karekod)}" alt="karekod">` : `<div class="k-qr-bos">KAREKOD</div>`}<div><b>Daha fazlası için telefonundan okut!</b><br>${esc(A.ad || "Akıl Oyunları uygulaması")}: aynı türde yüzlerce bulmaca${A.adres ? `<br><small>${esc(A.adres)}</small>` : ""}</div></div>`;
+  }
+  // baskı rengi: renkli ya da siyah-beyaz (öğretmenin son seçimi hatırlanır)
+  const baskiRenkli = () => oku("baskiRenk", "renkli") !== "sb";
+  const KAT_RENK = { turnuva: "#b5452f", strateji: "#2f6db5", grup: "#2f8f5b", tek: "#8a5cc2", kagit: "#c47f17" };
+  // kâğıt-kalem türlerinin rengi ve simgesi
+  const KK_STIL = { "kk-sudoku": ["#1f6fb2", "9"], "kk-apartmanlar": ["#6d4c9f", "▥"], "kk-yildiz": ["#d08700", "★"], "kk-karalama": ["#2b2b2b", "▦"], "kk-futoshiki": ["#c0392b", "<"], "kk-bolgesel": ["#16867a", "▚"],
+    "kk-kendoku": ["#8e44ad", "+"], "kk-islem": ["#d35400", "×"], "kk-amiral": ["#1b5e8c", "⚓"], "kk-cit": ["#b03a2e", "⬚"], "kk-abc": ["#2e7d32", "A"], "kk-piramit": ["#b8860b", "▲"], "kk-patika": ["#37474f", "↻"],
+    "kk-kakuro": ["#5d4037", "◩"], "kk-carpmaca": ["#00897b", "×"], "kk-pentomino-kk": ["#e65100", "✚"], "kk-colours-kk": ["#c2185b", "●"], "kk-numbers-kk": ["#3949ab", "#"], "kk-metaforms-kk": ["#00838f", "◆"] };
+  function kkOrnek(k) { // "Nasıl çözülür?": türün ilkokul düzeyindeki ilk bulmacasının çözülmüş hali (kart türlerinde yok)
+    const L = PLAN.etkL(oyun(k.oyun)) || [], q = L[0] && L[0].sorular[0]; if (!q || !q.tahtaC || q.tahta.kart) return "";
+    return CIZIM.tahta(q.tahtaC, "40mm", baskiRenkli());
+  }
+  function kagitHTML(k, cevap, ust) {
+    const { K, R } = kagitSorulari(k), o = oyun(k.oyun), g = genel(), tahtaliMi = R.some((q) => q.tahta);
+    const renk = baskiRenkli(), kk = kkMi(k.oyun), st = kk ? KK_STIL[k.oyun] || ["#c47f17", "✎"] : null, ana = kk ? st[0] : KAT_RENK[o.kat] || "#1f4e79";
+    const dz = K.duzey || (String(K.id).match(/-(i|o56|o78)$/) || [])[1], yildiz = { i: "★☆☆", o56: "★★☆", o78: "★★★" }[dz] || "";
+    const sure = R.length * ({ i: 3, o56: 4, o78: 5 }[dz] || 4), ornek = kk && !cevap ? kkOrnek(k) : "";
+    const boy = (q) => (q.tahta && q.tahta.tur === "kk" ? (q.tahta.kart ? "176mm" : q.tahta.piramit ? "74mm" : q.tahta.parcalar ? "84mm" : q.tahta.islem ? "62mm" : q.tahta.nono ? "84mm" : q.tahta.n >= 9 ? "80mm" : "70mm") : q.tahta && q.tahta.tur === "mos" ? (q.tahta.ikili ? "62mm" : "86mm") : q.tahta && q.tahta.tur === "mo" ? (q.tahta.parca ? "26mm" : "40mm") : q.tahta && q.tahta.tur === "m" ? "84mm" : q.tahta && q.tahta.tur === "e" ? "62mm" : q.tahta && q.tahta.tur === "q" ? "43mm" : "45mm");
+    const kutu = (q, j) => `<div class="k-soru${q.tahta && q.tahta.tur === "kk" && q.tahta.kart ? " genis" : ""}"><div class="m"><b>${j + 1})</b> ${esc(q.metin)}</div>${q.tahta ? CIZIM.tahta(cevap ? q.tahtaC || q.tahta : q.tahta, boy(q), renk) : ""}<div class="c">${cevap ? `<b>${esc(q.cevap)}</b>` : esc(String(q.alt || "Cevap: ....................").replace(/^Cevap: (?=A\) )/, "Doğru şıkkı işaretle: "))}</div></div>`;
+    const kkBaslik = `<div class="kk-bant"><span class="kk-simge">${st ? st[1] : ""}</span><div class="kk-bant-yazi"><h1>${esc(o.ad.replace(" (kâğıt)", "").toLocaleUpperCase("tr"))}${cevap ? " · CEVAP ANAHTARI" : ""}</h1><small>${esc(K.ad.split(" · ")[1] || "")} · Zorluk ${yildiz} · Hedef süre ${sure} dk</small>
+      ${cevap ? "" : `<p><b>Nasıl çözülür?</b> ${esc(K.yonerge)}${k.oyun === "kk-colours-kk" ? " Harfler: K kırmızı, T turuncu, S sarı, Y yeşil, M mavi, L lacivert, P pembe, G gri, B bordo." : ""}</p>`}</div>${ornek ? `<div class="kk-ornek">${ornek}<small>Çözülmüş örnek</small></div>` : ""}</div>`;
+    return `<div class="a4 kagit${renk ? " renkli" : ""}" style="--tur:${ana}"><div class="k-ust"><b>${esc(g.okul || "Akıl ve Zeka Oyunları")}</b><span>${esc(ust || "")}</span></div>
+      ${kk ? kkBaslik : `<h1>${esc(o.ad.toLocaleUpperCase("tr"))} · ${esc(K.ad)}${cevap ? " · CEVAP ANAHTARI" : ""}</h1>`}
+      ${cevap ? "" : `<div class="k-ad"><span>Ad Soyad:</span><span style="flex:.5">Sınıf:</span><span style="flex:.4">No:</span></div>`}
+      ${kk ? "" : `<p class="k-yon">${esc(K.yonerge)}${k.oyun === "kure" ? " M yazan siyah taş mor, T yazan beyaz taş turuncudur." : ""}${k.oyun === "kulami" ? " K yazan bilye kırmızıdır; kalın halkalı iki bilye pullu (son konan) bilyelerdir." : ""}${k.oyun === "abluka" ? " Çarpılı kareler engel taşıdır." : ""}</p>`}
+      ${k.oyun === "equilibrio" && R.some((q) => q.tahta) ? CIZIM.eqGosterge(renk) : ""}
+      <div class="k-sorular${tahtaliMi ? "" : " tek"}">${R.map(kutu).join("")}</div>
+      ${kkMi(k.oyun) && !cevap && U && U.uygulama && (U.uygulama.karekod || U.uygulama.adres) ? karekodHTML() : ""}
+      <div class="k-alt"><span>Eğitmen Masası · ${kk ? esc(K.ad) : `${esc(o.ad)} · ${esc(K.ad)}`}</span><span>${kkMi(k.oyun) ? "Bulmacalar özgündür; tek çözümleri bağımsız çözücüyle doğrulandı" : "Cevaplar oyun motoruyla hesaplanmıştır"}</span></div></div>`;
+  }
+  // haftalık kâğıt-kalem sayfaları (en çok 2)
+  sayfalar.kk = (no, tur) => {
+    const P = plan(), h = P.plan.find((x) => x.no === +no) || buHafta(P), cevap = tur === "cevap";
+    if (kilitli(h.no)) { sahne(kilitKart()); return; }
+    if (!(h.kkKagit || []).length) { sahne(`<div class="kart"><h1>Bu hafta kâğıt-kalem sayfası yok</h1><a class="dugme" href="#hafta/${h.no}">Haftaya dön</a></div>`); return; }
+    onizle(h.kkKagit.map((k, i) => kagitHTML(k, cevap, `${h.no}. hafta · Kâğıt-kalem ${i + 1}/${h.kkKagit.length}`)).join(""), `#hafta/${h.no}`, `${h.no}. hafta kâğıt-kalem`, cevap ? `#kk/${h.no}` : `#kk/${h.no}/cevap`, cevap ? "Öğrenci sayfaları" : "Cevap anahtarı");
+  };
+  sayfalar.kagit = (no, tur, tek) => {
+    const P = plan(), h = P.plan.find((x) => x.no === +no) || buHafta(P), cevap = tur === "cevap";
+    if (kilitli(h.no)) { sahne(kilitKart()); return; }
+    const L = tek !== undefined ? [h.kagitlar[+tek]] : h.kagitlar;
+    if (!L.length || !L[0]) { sahne(`<div class="kart"><h1>Bu hafta kâğıt yok</h1><p>${h.no}. hafta turnuva ya da kapanış haftası.</p><a class="dugme" href="#hafta/${h.no}">Haftaya dön</a></div>`); return; }
+    const html = L.map((k) => kagitHTML(k, cevap, `${h.no}. hafta · Kâğıt ${h.kagitlar.indexOf(k) + 1}/5`)).join("");
+    onizle(html, `#hafta/${h.no}`, `${h.no}. hafta ${cevap ? "cevap anahtarı" : "etkinlik kâğıtları"}`, cevap ? `#kagit/${h.no}` : `#kagit/${h.no}/cevap${tek !== undefined ? "/" + tek : ""}`, cevap ? "Öğrenci kâğıtları" : "Cevap anahtarı");
+  };
+  sayfalar.kagitlar = (oyunId, kid) => {
+    if (oyunId && kid) { // banka: bir konunun bütün soruları kâğıt kâğıt
+      const K = konuBul(oyunId, kid); if (!K) return sayfalar.kagitlar();
+      const sb = sayfaBasi(oyunId), n = demo() ? DEMO.bankaKagit : Math.ceil(K.sorular.length / sb), cevap = location.hash.endsWith("/cevap");
+      onizle(Array.from({ length: n }, (_, i) => kagitHTML({ oyun: oyunId, konu: kid, bas: i * sb }, cevap, `Kâğıt ${i + 1}/${n}`)).join(""), kkMi(oyunId) ? "#kagitkalem" : "#kagitlar",`${oyun(oyunId).ad} · ${K.ad}`, cevap ? `#kagitlar/${oyunId}/${kid}` : `#kagitlar/${oyunId}/${kid}/cevap`, cevap ? "Öğrenci kâğıtları" : "Cevap anahtarı");
+      return;
+    }
+    const P = plan() || { plan: [] }, bu = P.plan.length ? buHafta(P) : {};
+    sahne(`<div class="sayfa-ust"><div><h1>Etkinlik kâğıtları</h1><p>Her hafta 5 kâğıt × 6 soru. Turnuva oyunu haftasında o haftanın konusu; etkinlik hazırlanamayan oyun haftalarında öğrenilen turnuva oyunlarının taktikleri. Bütün cevaplar oyun motorlarıyla hesaplandı.</p></div></div>
+      ${P.plan.length ? "" : `<div class="uyari">Haftalık kâğıtlar için önce <a href="#kurulum/yeni">planınızı kurun</a>. Soru bankası planı beklemeden kullanılabilir.</div>`}<div class="kart${P.plan.length ? "" : " gizli"}"><h2>Haftalara göre</h2><table class="tablo"><tr><th>Hafta</th><th>Konu</th><th>Kâğıtlar</th><th></th></tr>${P.plan.filter((h) => h.kagitlar.length).map((h) => `<tr class="${h.no === bu.no ? "bu" : ""}"><td>${h.no}. hafta<br><small class="not">${tarihYaz(h.pzt)}</small></td><td>${esc(h.ana.ad)}</td><td><small>${h.kagitlar.map((k) => esc(k.ad)).join(" · ")}</small></td><td><a class="dugme kucuk" href="#kagit/${h.no}">Yazdır</a> <a class="dugme kucuk" href="#kagit/${h.no}/cevap">Cevaplar</a></td></tr>`).join("")}</table></div>
+      <div class="kart" style="margin-top:16px"><h2>Soru bankası (konulara göre)</h2><p class="not">Bir konunun bütün sorularını kâğıt kâğıt yazdırabilirsiniz (ödev, turnuva hazırlığı, kulüp). Kâğıt-kalem bulmacaları üst menüdeki <a href="#kagitkalem">Kâğıt-Kalem</a> bölümünde.</p>
+      ${etkOyunlari().filter((id) => !kkMi(id)).map((id) => { const o = oyun(id), L = PLAN.etkL(o); if (!L) return `<p><b>${esc(o.ad)}:</b> <span class="not">etkinlik hazırlanamadı (${esc(o.eksik ? "bilgi bekleniyor" : "")})</span></p>`;
+        return `<h3 style="margin-top:14px">${esc(o.ad)}</h3><div class="dugmeler">${L.map((k) => `<a class="dugme kucuk" href="#kagitlar/${id}/${k.id}">${esc(k.ad)} <span class="rozet">${k.sorular.length}</span></a>`).join("")}</div>`; }).join("")}</div>`);
+  };
+
+  // ---------- kâğıt-kalem bölümü: türler, seviyeler, haftalık sayfalar ----------
+  sayfalar.kagitkalem = () => {
+    const P = plan(), bu = P && P.plan.length ? buHafta(P) : null, secili = sinif() ? sinif().ayar.secili : [];
+    const turler = PLAN.KK_SIRA.map(oyun).filter(Boolean);
+    sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">Oyuncu Beyinler türleri · ${turler.length} tür</div><h1>Kâğıt-kalem bulmacaları</h1>
+      <p>Her türde ilkokul, ortaokul 5-6 ve ortaokul 7-8 seviyesi var. Bulmacalar özgündür; her birinin tek çözümü bağımsız bir çözücüyle doğrulandı. Derslerde 5-10 dakikalık ısınma olarak kullanılır.</p></div>
+      ${bu && bu.kkKagit && bu.kkKagit.length ? `<div class="dugmeler"><a class="dugme ana" href="#kk/${bu.no}">Bu haftanın sayfaları (${bu.kkKagit.length})</a><a class="dugme" href="#kk/${bu.no}/cevap">Cevaplar</a></div>` : ""}</div>
+      <div class="izgara">${turler.map((o) => { const L = PLAN.etkL(o) || []; return `<div class="kart"><div class="dugmeler" style="gap:6px;justify-content:space-between"><h3 style="margin:0">${esc(o.ad.replace(" (kâğıt)", ""))}</h3>${secili.includes(o.id) ? '<span class="rozet tam">planda</span>' : '<span class="rozet">planda yok</span>'}</div>
+        <p class="not" style="min-height:3.2em">${esc(o.amac)}</p><div class="dugmeler">${L.map((k) => `<a class="dugme kucuk" href="#kagitlar/${o.id}/${k.id}">${esc(k.ad.split(" · ")[1] || k.ad)} <span class="rozet">${k.sorular.length}</span></a>`).join("")}</div>
+        ${L.length ? `<p style="margin:8px 0 0"><a href="#dokun/k/${o.id}/${L[0].id}">☝ Dokunmatik etkinlik</a></p>` : ""}</div>`; }).join("")}</div>`);
+  };
+
+  // ---------- veli bilgi notu ----------
+  // Veli listesi: her satır "Öğrenci ; Veli ; Telefon" (sekme ya da virgül de olur). Telefonlar yalnız bu cihazda saklanır.
+  function veliListesiOku(metin) {
+    return String(metin || "").split(/\r?\n/).map((l) => l.split(/[;\t]/.test(l) ? /[;\t]/ : /,/).map((x) => x.trim())).filter((p) => p[0])
+      .map((p) => ({ ogrenci: p[0], veli: p[1] || "", tel: p[2] || "" }))
+      // kimlik öğrenci adından: listeye satır eklenince öteki öğrencilerin notları ve gönderim kaydı kaymasın; aynı adlılara sıra eki
+      .map((v, i, L) => { const k = "v_" + v.ogrenci.toLocaleLowerCase("tr").replace(/[^a-zçğıöşü0-9]/g, ""), n = L.slice(0, i).filter((x) => x.ogrenci.toLocaleLowerCase("tr") === v.ogrenci.toLocaleLowerCase("tr")).length; return { id: n ? `${k}_${n + 1}` : k, ...v }; });
+  }
+  const telNo = (t) => { let d = String(t || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.startsWith("900")) d = "90" + d.slice(3); if (d.startsWith("0")) d = "90" + d.slice(1); if (d.length === 10 && d.startsWith("5")) d = "90" + d; return d.length >= 11 ? d : ""; };
+  const GUN_AD = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+  const isoGun = (s) => { const d = PLAN.tarih(s); return ((d.getDay() + 6) % 7) + 1; };
+  const gunEkle = (s, n) => { const d = PLAN.tarih(s); d.setDate(d.getDate() + n); return PLAN.iso(d); };
+  const veliGecmis = () => oku("veliGecmis", []);
+  const veliGonderildi = (gun, sid) => veliGecmis().some((x) => x && x.gun === gun && x.sinif === sid && (x.grup || (x.kisi || []).length));
+  // o gün dersi olan gruplar (ders günü seçilmemiş gruplar her gün listelenir)
+  const gununSiniflari = (gun) => siniflar.filter((s) => !(s.ayar.gunler || []).length || s.ayar.gunler.includes(isoGun(gun)));
+  // bir grubun o günkü dersi: haftası, kaçıncı ders saati, günlük planı
+  function gununDersi(s, gun) {
+    const P = PLAN.yillikPlan(s.ayar, TAKVIM), h = P.plan.find((x) => x.pzt <= gun && gun <= gunEkle(x.pzt, 6));
+    const tatil = (TAKVIM.tatiller || []).find((t) => !t.bilgi && !t.yarim && gun >= t.bas && gun <= t.bit);
+    if (!h) return { yok: "Bu tarih okul takviminde ders haftası değil." };
+    // haftanın ders saatleri ders günlerine sırayla dağılır; gün sayısı saatten azsa bir güne birden çok saat düşer (blok ders)
+    const G = (s.ayar.gunler || []).slice().sort((a, b) => a - b), sira = G.indexOf(isoGun(gun)), saat = Math.max(1, s.ayar.saat || 1);
+    const saatler = sira < 0 ? [1] : Array.from({ length: saat }, (_, i) => i + 1).filter((x) => (x - 1) % G.length === sira);
+    if (!saatler.length) saatler.push(1);
+    const gps = saatler.map((n) => PLAN.gunlukPlan(h, n, s.ayar));
+    return { h, saatNo: saatler[0], saatler, tatil, gp: gps[0], gps };
+  }
+  // veliye anlaşılır dille yapılan çalışmalar (seçilebilir maddeler)
+  function veliMaddeleri(s, D) {
+    const { h } = D, gps = D.gps || [D.gp], gp = gps[0], a = gp.odak || h.ana, o = birimOyun(a), M = [];
+    const kk = (gps.find((x) => x.kk) || {}).kk, odaklar = [...new Set(gps.map((x) => x.odak || h.ana))], kagitlar = gps.flatMap((x) => x.kagitlar || []);
+    const konuAd = (u) => { const oy = birimOyun(u); const ad = String(u.ad || "").replace(/ \(tekrar ve turnuva maçları\)$/, ""); return oy && !ad.toLocaleLowerCase("tr").includes(oy.ad.toLocaleLowerCase("tr")) ? `${oy.ad}: ${ad}` : ad; };
+    // veliye sade dil: taktik/kural/tanışma cümle olarak; öğretmene konu özeti alt satırda
+    const cumle = (u) => { const oy = birimOyun(u), oa = oy ? oy.ad : "", ad = String(u.ad || "").replace(/ \(tekrar ve turnuva maçları\)$/, "").replace(new RegExp("^" + oa.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "( ile tanışma)?:? ?", "i"), "").trim();
+      if (/tekrar ve turnuva maçları/.test(u.ad || "")) return `${oa} oyununda öğrendiklerimizi tekrar ettik ve maçlar yaptık`;
+      if (u.tur === "taktik") return `${oa} oyununda yeni bir taktik öğrendik: “${ad}”`;
+      if (u.asama === "Tanışma" || /ile tanışma/.test(u.ad || "")) return `${oa} oyunuyla tanıştık${ad ? ` (${ad})` : ""}`;
+      if (u.tur === "kural" || u.asama === "Kurallar") return `${oa} oyununun kurallarını öğrendik${ad ? ` (${ad})` : ""}`;
+      return konuAd(u); };
+    if (h.ana.tur === "turnuva" || h.ana.tur === "kapanis") {
+      M.push({ id: "turnuva", metin: h.ana.tur === "kapanis" ? "Yılın ödül töreni ve serbest oyun saati" : `${h.ana.ad}: resmî turnuva kurallarıyla maçlar yaptık, öğrencilerimiz hakemlik de yaptı`, sec: true });
+    } else {
+      if (kk) M.push({ id: "kk", metin: `Isınma bulmacası: ${kk.ad}${kk.yeni ? " (yeni bir bulmaca türü öğrendik)" : ""}`, sec: true });
+      odaklar.filter((u) => u !== h.ikinci).flatMap((u) => u.birlesik || [u]).forEach((u, i) => M.push({ id: "konu" + i, metin: cumle(u), alt: u.ozet || "", sec: true }));
+      if (h.ikinci) M.push({ id: "grup", metin: `4 kişilik grup oyunu: ${birimOyun(h.ikinci) ? birimOyun(h.ikinci).ad : h.ikinci.ad}`, sec: odaklar.includes(h.ikinci) });
+      M.push({ id: "mac", metin: s.ayar.bicim === "istasyon" ? "Küçük gruplar hâlinde arkadaşlarıyla maçlar yaptılar" : "Sınıfça ikişerli maçlar yaptılar", sec: true });
+      if (kagitlar.length) M.push({ id: "kagit", metin: `${kagitlar.length} etkinlik kâğıdı çözdük (${[...new Set(kagitlar.map((k) => (oyun(k.oyun) || {}).ad))].join(", ")})`, sec: true });
+      M.push({ id: "dokun", metin: "Akıllı tahtada dokunarak soru çözdük", sec: false });
+      M.push({ id: "video", metin: "Usta bir oyuncunun videosunu izleyip konuştuk", sec: false });
+    }
+    const ev = ["Çocuğunuzdan bugün öğrendiği kuralı ya da taktiği size anlatmasını isteyin."];
+    if (o && o.kat !== "kagit") ev.push(o.id === "mangala" ? "Evde Mangala yoksa bir yumurta kolisi ve 48 fasulyeyle birlikte oynayabilirsiniz." : `${o.ad} evinizde varsa birlikte oynayabilirsiniz.`);
+    const A = (U && U.uygulama) || {}; if (kk && A.adres) ev.push(`${kk.ad} bulmacalarına çocuğunuz telefon uygulamamızdan devam edebilir: ${A.adres}`);
+    return { M, ev };
+  }
+  function veliMesaji(s, gun, secilen, ekstra, ev, kisi) {
+    const g = genel(), d = PLAN.tarih(gun), satir = [];
+    satir.push(`*${g.okul ? g.okul + " · " : ""}Akıl ve Zeka Oyunları*`, `*${s.ad} · ${d.getDate()} ${AYLAR[d.getMonth()]} ${GUN_AD[isoGun(gun) - 1]}*`, "");
+    satir.push(kisi && kisi.veli ? `Sayın ${kisi.veli},` : "Sayın velilerimiz,");
+    satir.push(kisi ? `${kisi.ogrenci} ile bugünkü akıl oyunları dersimizde yaptıklarımız:` : "Bugünkü akıl oyunları dersimizde yaptıklarımız:");
+    secilen.forEach((m) => satir.push(`✅ ${m}`));
+    ekstra.forEach((m) => satir.push(`➕ ${m}`));
+    if (kisi && kisi.not) satir.push("", `📝 ${kisi.not}`);
+    if (ev.length) satir.push("", "🏠 *Evde:* " + ev.join(" "));
+    satir.push("", "Saygılarımla,", g.imza || g.ogretmen || "Akıl Oyunları öğretmeni");
+    return satir.join("\n");
+  }
+  sayfalar.veli = (gunArg, sidArg) => {
+    const gun = /^\d{4}-\d{2}-\d{2}$/.test(gunArg || "") ? gunArg : PLAN.iso(new Date());
+    if (!siniflar.length) { sahne(`<div class="kart"><h1>Veli bilgi notu</h1><p>Önce bir grup kurun; ders günlerini ve veli listesini Plan ayarlarından girin.</p><a class="dugme ana" href="#kurulum/yeni">Grup kur</a></div>`); return; }
+    const L = gununSiniflari(gun), s = siniflar.find((x) => x.id === sidArg) || L.find((x) => x.id === aktif) || L[0] || sinif() || siniflar[0], D = gununDersi(s, gun), g = genel();
+    const ust = `<div class="sayfa-ust"><div><div class="ust-yazi">Veli bilgi notu · her akşam 20.00</div><h1>${PLAN.tarih(gun).getDate()} ${AYLAR[PLAN.tarih(gun).getMonth()]} ${GUN_AD[isoGun(gun) - 1]}</h1><p>O gün dersi olan grubu seçin, yapılanları işaretleyin, ekstrayı ekleyin; mesaj hazırlanır, WhatsApp'tan gruba ya da tek tek velilere gönderilir.</p></div>
+      <div class="dugmeler"><a class="dugme" href="#veli/${gunEkle(gun, -1)}">‹ Önceki gün</a><a class="dugme" href="#veli">Bugün</a><a class="dugme" href="#veli/${gunEkle(gun, 1)}">Sonraki gün ›</a></div></div>
+      <div class="veli-gruplar">${(L.length ? L : siniflar).map((x) => `<a class="veli-grup${x.id === s.id ? " secili" : ""}" href="#veli/${gun}/${x.id}"><b>${esc(x.ad)}</b><small>${veliGonderildi(gun, x.id) ? "✓ gönderildi" : (x.ayar.gunler || []).length ? "bugün dersi var" : "ders günü girilmemiş"}</small></a>`).join("")}
+        ${!L.length ? `<span class="not">Bugün ders günü olan grup yok; bütün gruplar gösteriliyor.</span>` : ""}</div>`;
+    if (D.yok) { sahne(ust + `<div class="uyari">${esc(D.yok)}</div>`); return; }
+    if (kilitli(D.h.no)) { sahne(ust + kilitKart(`${D.h.no}. haftanın veli notu tam sürümde açılır`)); return; }
+    const { M, ev } = veliMaddeleri(s, D), veliler = s.veliler || [], taslak = oku("veliTaslak", {}), tk = gun + "/" + s.id, T = taslak[tk] || {};
+    sahne(ust + `${D.tatil ? `<div class="uyari">Bu gün takvimde tatil: ${esc(D.tatil.ad)}. Yine de not hazırlayabilirsiniz.</div>` : ""}
+      <div class="veli-alan"><div style="display:grid;gap:14px;align-content:start">
+        <div class="kart"><div class="ust-yazi">${D.h.no}. hafta · ${D.saatler.length > 1 ? D.saatler.join(" ve ") + ". ders saatleri" : D.saatNo + ". ders saati"}</div><h2 style="margin:4px 0 10px">Bugün neler yapıldı?</h2>
+          <div class="veli-madde">${M.map((m) => `<label><input type="checkbox" data-m="${m.id}"${(T.sec ? T.sec.includes(m.id) : m.sec) ? " checked" : ""}><span><b>${esc(m.metin)}</b>${m.alt ? `<small>${esc(m.alt)}</small>` : ""}</span></label>`).join("")}</div>
+          <label class="veli-ek">Ekstra yapılanlar <small class="not">(her satır bir madde; örn. "Okul turnuvası için deneme maçı yaptık")</small><textarea id="veliEkstra" rows="3">${esc(T.ekstra || "")}</textarea></label>
+          <div class="veli-madde"><label><input type="checkbox" id="veliEv"${T.ev === false ? "" : " checked"}><span><b>Evde öneri ekle</b><small>${esc(ev.join(" "))}</small></span></label></div></div>
+        <div class="kart"><h3 style="margin:0 0 8px">Öğrenciye özel not <small class="not">(isteğe bağlı; yazılan öğrencinin velisine kişisel mesaj gider)</small></h3>
+          ${veliler.length ? `<div class="veli-liste">${veliler.map((v) => `<div class="veli-satir" data-v="${esc(v.id)}"><span><b>${esc(v.ogrenci)}</b><small>${esc(v.veli || "veli adı yok")}${v.tel ? "" : " · telefon yok"}</small></span><input placeholder="Örn. Bugün turnuvada 3 maç kazandı" value="${esc((T.ozel || {})[v.id] || "")}"><button class="dugme kucuk" data-kisi="${esc(v.id)}"${telNo(v.tel) ? "" : " disabled"}>WhatsApp</button></div>`).join("")}</div>
+            <div class="dugmeler" style="margin-top:10px"><button class="dugme" id="siradaki">Sıradaki veliye gönder</button><span class="not" id="siraDurum"></span></div>`
+          : `<p class="not">Veli listesi yok. <a href="#kurulum">Plan ayarları → 6. Ders günleri ve veli bilgi notu</a> bölümünden öğrenci, veli ve telefonları yapıştırın.</p>`}</div>
+        <details class="kart"><summary>Öğretmen bilgileri (mesajın altında)</summary><div class="form" style="margin-top:10px"><label>Öğretmen adı<input id="vOgretmen" value="${esc(g.ogretmen || "")}"></label><label>Okul / kurum<input id="vOkul" value="${esc(g.okul || "")}"></label><label style="grid-column:1/-1">İmza satırı<input id="vImza" value="${esc(g.imza || "")}" placeholder="Örn. Ali Bakla · Akıl ve Zeka Oyunları Öğretmeni"></label></div></details>
+      </div>
+      <div class="kart veli-onizleme"><div class="ust-yazi">Gruba gidecek mesaj · düzenleyebilirsiniz</div>
+        <textarea id="veliMetin" rows="16"></textarea>
+        <div class="dugmeler"><button class="dugme ana" id="gruba">WhatsApp grubuna gönder${s.grupAdi ? ` · ${esc(s.grupAdi)}` : ""}</button><button class="dugme" id="kopya">Kopyala</button><button class="dugme" id="bildirimIzin">20.00 hatırlatmasını aç</button></div>
+        <p class="not">WhatsApp açılır ve mesaj hazır gelir; grubu siz seçip gönderirsiniz (WhatsApp, uygulamaların gruba kendiliğinden yazmasına izin vermez). Telefon numaraları yalnız bu cihazda saklanır.</p>
+        ${veliGecmis().filter((x) => x.sinif === s.id).slice(-5).reverse().map((x) => `<p class="not" style="margin:4px 0">✓ ${x.gun} · ${x.grup ? "gruba" : ""}${x.kisi ? `${x.grup ? " + " : ""}${x.kisi.length} veliye` : ""} gönderildi</p>`).join("")}</div></div>`);
+    const secilen = () => M.filter((m) => $(`[data-m="${m.id}"]`).checked).map((m) => m.metin);
+    const ekstra = () => $("#veliEkstra").value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+    const evMetin = () => ($("#veliEv").checked ? ev : []);
+    const ozelNot = (id) => { const el = $(`.veli-satir[data-v="${CSS.escape(id)}"] input`); return el ? el.value.trim() : ""; };
+    let elleDuzenlendi = false;
+    const guncelle = () => { if (!elleDuzenlendi) $("#veliMetin").value = veliMesaji(s, gun, secilen(), ekstra(), evMetin());
+      const t = oku("veliTaslak", {}); t[tk] = { sec: M.filter((m) => $(`[data-m="${m.id}"]`).checked).map((m) => m.id), ekstra: $("#veliEkstra").value, ev: $("#veliEv").checked, ozel: Object.fromEntries(veliler.map((v) => [v.id, ozelNot(v.id)]).filter(([, x]) => x)) }; yaz("veliTaslak", t); };
+    $("#sahne").oninput = (e) => { if (e.target.id === "veliMetin") { elleDuzenlendi = true; return; } if (["vOgretmen", "vOkul", "vImza"].includes(e.target.id)) yaz("genel", { ...genel(), ogretmen: $("#vOgretmen").value, okul: $("#vOkul").value, imza: $("#vImza").value }); guncelle(); };
+    $("#sahne").onchange = (e) => { if (e.target.id !== "veliMetin") guncelle(); }; guncelle();
+    const kaydetGecmis = (alan, deger) => { const G = veliGecmis(); let x = G.find((y) => y.gun === gun && y.sinif === s.id); if (!x) G.push((x = { gun, sinif: s.id, grup: false, kisi: [] })); if (alan === "grup") x.grup = true; else if (!x.kisi.includes(deger)) x.kisi.push(deger); x.metin = $("#veliMetin").value; yaz("veliGecmis", G.slice(-400)); };
+    const wa = (no, metin) => { const u = `https://wa.me/${no}?text=${encodeURIComponent(metin)}`; let w = null; try { w = window.open(u, "_blank"); } catch (e) {}
+      if (!w) { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); } };
+    $("#gruba").onclick = async () => { const metin = $("#veliMetin").value;
+      try { if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ text: metin }); kaydetGecmis("grup"); bildir("Gönderim ekranı açıldı."); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      wa("", metin); kaydetGecmis("grup"); bildir(s.grupAdi ? `WhatsApp açıldı: "${s.grupAdi}" grubunu seçin.` : "WhatsApp açıldı: veli grubunu seçin."); };
+    const kisiyeGonder = (v) => { const metin = veliMesaji(s, gun, secilen(), ekstra(), evMetin(), { ...v, not: ozelNot(v.id) }); wa(telNo(v.tel), metin); kaydetGecmis("kisi", v.id); };
+    let durum = () => {};
+    $$("[data-kisi]").forEach((b) => { b.onclick = () => { const v = veliler.find((x) => x.id === b.dataset.kisi); kisiyeGonder(v); b.textContent = "✓ Gönderildi"; durum(); }; });
+    const sira = $("#siradaki"); if (sira) { const gonderilecek = () => veliler.filter((v) => telNo(v.tel) && !((veliGecmis().find((y) => y.gun === gun && y.sinif === s.id) || {}).kisi || []).includes(v.id));
+      durum = () => { const k = gonderilecek().length; $("#siraDurum").textContent = k ? `${veliler.filter((v) => telNo(v.tel)).length - k}/${veliler.filter((v) => telNo(v.tel)).length} veliye gönderildi` : "Bütün velilere gönderildi"; }; durum();
+      sira.onclick = () => { const v = gonderilecek()[0]; if (!v) { bildir("Bütün velilere gönderildi."); return; } kisiyeGonder(v); const b = $(`[data-kisi="${CSS.escape(v.id)}"]`); if (b) b.textContent = "✓ Gönderildi"; durum(); }; }
+    $("#kopya").onclick = () => { const m = $("#veliMetin"); (navigator.clipboard ? navigator.clipboard.writeText(m.value) : Promise.reject()).then(() => bildir("Mesaj kopyalandı."), () => { m.select(); document.execCommand("copy"); bildir("Mesaj kopyalandı."); }); };
+    $("#bildirimIzin").onclick = () => { if (!("Notification" in window)) { bildir("Bu cihaz bildirim desteklemiyor; uygulama açıkken üst şeritte hatırlatılır."); return; } Notification.requestPermission().then((p) => bildir(p === "granted" ? "20.00 hatırlatması açık (uygulama açıkken)." : "Bildirim izni verilmedi; üst şeritte hatırlatılır.")); };
+  };
+  // 20.00 hatırlatması: uygulama açıkken saat 20.00'den sonra o günün gönderilmemiş notları
+  function veliBekleyen() { const gun = PLAN.iso(new Date()); return new Date().getHours() >= 20 ? gununSiniflari(gun).filter((s) => (s.ayar.gunler || []).length && !veliGonderildi(gun, s.id)) : []; }
+  let veliHatirlatildi = "";
+  setInterval(() => { const B = veliBekleyen(), gun = PLAN.iso(new Date()); if (!B.length || veliHatirlatildi === gun) return; veliHatirlatildi = gun; bugunCiz();
+    try { if ("Notification" in window && Notification.permission === "granted") { const n = new Notification("Veli bilgi notu", { body: `Saat 20.00: ${B.map((s) => s.ad).join(", ")} için bugünkü notu gönderin.` }); n.onclick = () => { window.focus(); location.hash = "#veli"; }; } } catch (e) {} }, 60000);
+
+  // ---------- baskı önizleme ----------
+  function onizle(html, geri, baslik, digerAdres, digerAd) {
+    sahne(`${demo() ? '<div class="uyari">Deneme sürümü: baskılarda DEMO filigranı bulunur. <a href="#lisans">Açma kodu gir</a></div>' : ""}<div class="onizleme-ust"><a class="dugme" href="${geri}">‹ Geri</a><button class="dugme ana" id="yazdirBtn">Yazdır / PDF</button>${html.includes("a4 kagit") ? `<span class="baski-sec" role="group" aria-label="Baskı rengi"><button type="button" data-renk="renkli" aria-pressed="${baskiRenkli()}">Renkli</button><button type="button" data-renk="sb" aria-pressed="${!baskiRenkli()}">Siyah-beyaz</button></span>` : ""}${digerAdres ? `<a class="dugme" href="${digerAdres}">${esc(digerAd)}</a>` : ""}<span class="not" style="align-self:center">${esc(baslik)} · Yazdırırken "Arka plan grafikleri" açık olsun.</span></div><div id="onizleme">${html}</div>`);
+    $("#yazdirBtn").onclick = () => yazdir(html, html.includes("a4 yatay"));
+    $$(".baski-sec button").forEach((b) => { b.onclick = () => { yaz("baskiRenk", b.dataset.renk); yonlendir(); }; });
+  }
+  function yazdir(html, yatay) {
+    $("#baski").innerHTML = html; $("#baski").classList.toggle("demo", demo());
+    let st = $("#sayfaYonu"); if (!st) { st = document.createElement("style"); st.id = "sayfaYonu"; document.head.appendChild(st); }
+    st.textContent = `@media print { @page { size: A4 ${yatay ? "landscape" : "portrait"}; margin: 0 } }`;
+    document.body.classList.add("yazdir"); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove("yazdir"), 300); }, 80);
+  }
+
+  // ---------- ders anlatımı (akıllı tahta sunumu) ----------
+  let slaytlar = [], si = 0;
+  function birlikteSorular(u, n) { // kâğıtlarla çakışmasın diye bankanın sonundan
+    const R = []; (u.konular || []).forEach((kid) => { const K = konuBul(u.oyun, kid); if (K) R.push(...K.sorular.slice(-3).reverse().map((q) => ({ q, K }))); });
+    const T = R.filter((x) => x.q.tahta); return (T.length >= n ? T : R).slice(0, n);
+  }
+  function sunumHazirla(h) {
+    const u = h.ana, o = birimOyun(u), S = [];
+    const sl = (html, iki) => S.push(`<div class="sl${iki ? " sl-iki" : ""}">${html}</div>`);
+    sl(`<div>${o ? `<div class="etiket">${esc(KAT[o.kat].ad)} · ${h.no}. hafta</div>` : `<div class="etiket">${h.no}. hafta</div>`}<h1>${esc(u.ad)}</h1><h2>${esc(u.ozet || "")}</h2></div>${o && gorseller(o).length ? `<img class="kapak" src="${esc(gorseller(o)[0])}" alt="">` : ""}`, true);
+    if (u.tur === "turnuva" || u.tur === "kapanis") { sl(`<div><div class="etiket">Turnuva</div><h1>${esc(u.ad)}</h1><ul>${["Kurallar TAZOF kurallarıdır.", "Her masada bir öğrenci hakem.", "Kazanan 1, berabere 0,5, kaybeden 0 puan.", "Centilmenlik puanı da var: tokalaş, rakibine teşekkür et."].map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`); return S; }
+    if (h.kk) { const k0 = (h.kkKagit || [])[0], K = k0 && konuBul(k0.oyun, k0.konu), q = K && K.sorular[K.sorular.length - 1];
+      sl(`<div><div class="etiket">Isınma · kâğıt-kalem${h.kk.yeni ? " · yeni tür" : ""}</div><h1>${esc(h.kk.ad)}</h1><p>${esc(h.kk.kural)}</p>${q ? `<details><summary>Cevabı göster</summary><p><b>${esc(q.cevap)}</b></p></details>` : ""}</div>${q && q.tahta ? `<div class="tahta-kutu" data-cevap="${q.tahtaC ? 1 : 0}">${CIZIM.tahta(q.tahta, "100%", true)}</div>` : ""}`, !!(q && q.tahta)); }
+    if (u.soru) sl(`<div><div class="etiket">Düşünelim</div><h1>${esc(u.soru)}</h1></div>`);
+    if (o && u.tur === "kural" && u === (PLAN.akis(o)[0] || {}) ) sl(`<div><div class="etiket">Oyunun amacı</div><h1>${esc(o.amac)}</h1><p><b>Malzeme:</b> ${esc(o.malzeme)}</p><p><b>Oyuncu:</b> ${esc(o.oyuncu)} · <b>Yaş:</b> ${esc(o.yas)}</p></div>`);
+    const ornek = birlikteSorular(u, 3);
+    (u.adimlar || []).forEach((a, i) => { const x = ornek[i % Math.max(1, ornek.length)];
+      sl(`<div><div class="etiket">Adım ${i + 1} / ${u.adimlar.length}</div><h1>${esc(a)}</h1></div>${x && x.q.tahta && i < 2 ? `<div class="tahta-kutu">${CIZIM.tahta(x.q.tahta, "100%", true)}</div>` : ""}`, x && x.q.tahta && i < 2); });
+    if (o && o.tazof && u.tur === "kural" && window.TAZOF_KURAL[o.tazof]) { const M = TAZOF_KURAL[o.tazof].maddeler.filter(([, t]) => !/İsviçre|alfabetik|Centilmenlik|itiraz|Görme engelli|saha dışına|oyun sahası dışına/i.test(t)).slice(0, 7);
+      sl(`<div><div class="etiket">TAZOF ${esc(o.tazof)} kuralları</div><ol style="font-size:clamp(.95rem,1.5vw,1.3rem)">${M.map(([n, t]) => `<li value="${n}" style="font-size:inherit">${esc(t.length > 230 ? t.slice(0, 230) + "…" : t)}</li>`).join("")}</ol></div>`); }
+    ornek.forEach((x, i) => sl(`<div><div class="etiket">Birlikte yapalım · ${i + 1}/${ornek.length}</div><h2>${esc(x.q.metin)}</h2><details><summary>Cevabı göster</summary><p><b>${esc(x.q.cevap)}</b></p></details></div>${x.q.tahta ? `<div class="tahta-kutu" data-cevap="${x.q.tahtaC ? 1 : 0}">${CIZIM.tahta(x.q.tahta, "100%", true)}</div>` : ""}`, !!x.q.tahta));
+    sl(`<div><div class="etiket">Ustasından dinle</div><h2>${esc(u.ad)}</h2>${videoHTML(u.id || u.oyun, u.ad)}</div>`);
+    if (u.ipucu) sl(`<div><div class="etiket">Usta ipucu</div><h1>${esc(u.ipucu)}</h1></div>`);
+    if (h.ikinci && h.ikinci.asama !== "Ek saat taktiği") { const g = birimOyun(h.ikinci); sl(`<div><div class="etiket">Haftanın grup oyunu</div><h1>${esc(h.ikinci.ad)}</h1><p>${esc(g ? g.amac : "")}</p>${g ? `<ol>${(g.oynanis || []).slice(0, 4).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}</div>${g && gorseller(g).length ? `<img class="kapak" src="${esc(gorseller(g)[0])}" alt="">` : ""}`, true); }
+    sl(`<div><div class="etiket">Şimdi sıra sende</div><h1>${u.tur === "taktik" ? "Maçlarda bu taktiği kullan, fırsatı görünce elini kaldır!" : "Eşleş ve oyna!"}</h1>${h.kagitlar.length ? `<p>Sonra etkinlik kâğıtları: ${h.kagitlar.slice(0, 2).map((k) => esc(k.ad)).join(", ")}</p>` : ""}</div>`);
+    return S;
+  }
+  sayfalar.sunum = (no) => {
+    const P = plan(), h = P.plan.find((x) => x.no === +no) || buHafta(P);
+    if (kilitli(h.no)) { $("#slayt").hidden = true; sahne(kilitKart()); return; }
+    slaytlar = sunumHazirla(h); si = 0; const el = $("#slayt"); el.hidden = false;
+    const ciz = () => { el.innerHTML = slaytlar[si] + `<div class="sl-alt"><button class="dugme" data-sl="kapat">✕ Kapat</button><span>${si + 1} / ${slaytlar.length}</span><span class="dugmeler"><button class="dugme" data-sl="geri">‹ Geri</button><button class="dugme ana" data-sl="ileri">İleri ›</button></span></div>`;
+      $$("details", el).forEach((d) => d.addEventListener("toggle", () => { const t = $(".tahta-kutu", el); const qs = slaytlar[si]; if (t && d.open && t.dataset.cevap === "1") { const x = birlikteSorular(h.ana, 3).find((y) => qs.includes(esc(y.q.metin))); if (x) t.innerHTML = CIZIM.tahta(x.q.tahtaC, "100%", true); } })); };
+    const kapat = () => { el.hidden = true; document.removeEventListener("keydown", tus); history.length > 1 ? history.back() : (location.hash = "#hafta/" + h.no); };
+    const tus = (e) => { if (el.hidden) { document.removeEventListener("keydown", tus); return; } if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { if (si < slaytlar.length - 1) { si++; ciz(); } e.preventDefault(); } if (e.key === "ArrowLeft" || e.key === "PageUp") { if (si) { si--; ciz(); } } if (e.key === "Escape") kapat(); };
+    el.onclick = (e) => { const d = e.target.dataset.sl; if (d === "ileri" && si < slaytlar.length - 1) { si++; ciz(); } if (d === "geri" && si) { si--; ciz(); } if (d === "kapat") kapat(); };
+    if (sunumTusu) document.removeEventListener("keydown", sunumTusu); sunumTusu = tus; // önceki sunumun dinleyicisi kalmasın
+    document.addEventListener("keydown", tus); ciz();
+    sayfalar.hafta(h.no);
+  };
+  let sunumTusu = null;
+  window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#sunum")) { $("#slayt").hidden = true; if (sunumTusu) { document.removeEventListener("keydown", sunumTusu); sunumTusu = null; } } });
+
+  // ---------- dokunmatik etkinlik ----------
+  const dkDurum = () => oku("dokun", {});
+  sayfalar.dokun = (tur, a, b) => {
+    const P = sinif() ? plan() : null;
+    if (tur === "h" && P) { const h = P.plan.find((x) => x.no === +a) || buHafta(P);
+      if (kilitli(h.no)) { sahne(kilitKart()); return; }
+      const L = []; [h.ana, h.ek].filter(Boolean).forEach((u) => (u.konular || []).forEach((kid) => { const K = konuBul(u.oyun, kid); if (K) L.push(...K.sorular.slice(-8, -3).map((q) => ({ ...q, _oyun: u.oyun, _konu: K.ad }))); }));
+      if (!L.length) h.kagitlar.forEach((k) => { const K = konuBul(k.oyun, k.konu); if (K) L.push(...K.sorular.slice(-5, -3).map((q) => ({ ...q, _oyun: k.oyun, _konu: K.ad }))); });
+      return dokunCoz(L, `${h.no}. hafta · ${h.ana.ad}`, `#hafta/${h.no}`, "h" + h.no); }
+    if (tur === "k" && demo() && (PLAN.etkL(oyun(a)) || []).findIndex((k) => k.id === b) >= DEMO.dokunKonu) { sahne(kilitKart()); return; }
+    if (tur === "k") { const K = konuBul(a, b); if (K) return dokunCoz(K.sorular.map((q) => ({ ...q, _oyun: a, _konu: K.ad })), `${oyun(a).ad} · ${K.ad}`, "#dokun", a + "/" + b, K.yonerge); }
+    const D = dkDurum(), bu = P && buHafta(P);
+    sahne(`<div class="sayfa-ust"><div><h1>Dokunmatik etkinlik</h1><p>Kâğıt gerekmez: öğrenci akıllı tahtaya gelir, karelere dokunur ya da seçeneği seçer, "Doğru mu?" ile kontrol eder.</p></div></div>
+      ${bu ? `<div class="dugmeler" style="margin-bottom:16px"><a class="dugme ana" href="#dokun/h/${bu.no}">Bu haftanın soruları (${bu.no}. hafta)</a></div>` : ""}
+      ${etkOyunlari().map((id) => { const o = oyun(id), L = PLAN.etkL(o); if (!L) return "";
+        return `<h2 style="margin-top:18px">${esc(o.ad)}</h2><div class="dk-izgara">${L.map((k) => { const d = D[id + "/" + k.id]; return `<a class="dk-kart${d && d.bitti ? " bitti" : ""}" href="#dokun/k/${id}/${k.id}"><b>${esc(k.id.toUpperCase())}</b><span>${esc(k.ad)}</span><small class="not">${k.sorular.length} soru${d && d.bitti ? ` · ✓ ${d.bitti}` : d && d.i ? ` · ${d.i + 1}. soruda kaldı` : ""}</small></a>`; }).join("")}</div>`; }).join("")}`);
+  };
+  function dokunCoz(Q, baslik, geri, kayit, yonerge) {
+    if (!Q.length) { sahne(`<div class="kart"><h1>Soru bulunamadı</h1><a class="dugme" href="${geri}">Geri</a></div>`); return; }
+    const D = dkDurum(); let i = Math.min((D[kayit] && D[kayit].i) || 0, Q.length - 1), ilk = 0, denendi = false;
+    const sakla = (bitti) => { const x = dkDurum(); x[kayit] = bitti ? { bitti } : { i }; yaz("dokun", x); };
+    function ciz() {
+      const q = Q[i], A = q.do || {}; denendi = false;
+      sahne(`<div class="dk-ust"><a class="dugme" href="${geri}">‹ Geri</a><b>${esc(baslik)}</b><span>Soru ${i + 1} / ${Q.length} ${i ? `<button class="dugme kucuk" data-d="basa">Başa dön</button>` : ""}</span></div>
+        <div class="dk-alan">${q.tahta ? `<div class="dk-tahta">${q._oyun === "equilibrio" ? "" : ""}${CIZIM.tahta({ ...q.tahta, dokun: !!A.kare }, "100%", true)}</div>` : `<div class="kart"><h2>${esc(q._konu || "")}</h2></div>`}
+        <div class="dk-yan"><div class="not">${esc((oyun(q._oyun) || {}).ad || "")} · ${esc(q._konu || "")}</div><h2>${esc(q.metin.replace("Halka çiz.", "").replace("Çarpı koy.", "Taşlara dokun."))}</h2>${yonerge && i === 0 ? `<p class="not">${esc(yonerge)}</p>` : ""}
+          ${A.kare ? `<p class="not">${A.kare.length ? "Tahtada doğru karelere dokun." : "Böyle bir kare yoksa hiçbir yere dokunma, Doğru mu?'ya bas."}</p>` : ""}
+          ${(A.alanlar || []).map((a, j) => `<div class="dk-grup" data-g="${j}">${A.alanlar.length > 1 || A.kare ? `<small>${esc(a.ad)}</small>` : ""}<div class="dugmeler">${a.secenek.map((x) => `<button class="dugme" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`).join("")}
+          <div class="dk-sonuc"></div><p class="dk-cv" hidden><b>${esc(q.cevap)}</b></p>
+          <div class="dugmeler"><button class="dugme ana" data-d="kontrol">Doğru mu?</button><button class="dugme" data-d="cevap">Cevabı göster</button><button class="dugme" data-d="temizle">Temizle</button><button class="dugme" data-d="sonraki">Sonraki ›</button></div></div></div>`);
+    }
+    const sonuc = (m, c) => { const s = $(".dk-sonuc"); s.textContent = m; s.className = "dk-sonuc " + c; };
+    function kontrol() {
+      const q = Q[i], A = q.do || {}; let tamam = true;
+      if (A.kare) { const sec = $$(".dk-k.sec").map((b) => b.dataset.k); $$(".dk-k.sec").forEach((b) => b.classList.toggle("yanlis", !A.kare.includes(b.dataset.k))); if (sec.length !== A.kare.length || sec.some((x) => !A.kare.includes(x))) tamam = false; }
+      for (const [j, a] of (A.alanlar || []).entries()) { const b = $(`[data-g="${j}"] .ana`); if (!b) return sonuc("Önce cevabını seç.", "kotu"); if (b.dataset.v !== a.dogru) tamam = false; }
+      if (tamam) { if (!denendi) ilk++; denendi = true; $$(".dk-k.sec").forEach((b) => { b.classList.remove("sec"); b.classList.add("dogru"); }); sonuc("✓ Doğru!", "iyi"); }
+      else { denendi = true; sonuc("✗ Tekrar dene.", "kotu"); }
+    }
+    function goster() {
+      const q = Q[i], A = q.do || {}; denendi = true; $(".dk-cv").hidden = false;
+      if (q.tahtaC && $(".dk-tahta")) $(".dk-tahta").innerHTML = CIZIM.tahta(q.tahtaC, "100%", true);
+      (A.alanlar || []).forEach((a, j) => $$(`[data-g="${j}"] button`).forEach((b) => b.classList.toggle("ana", b.dataset.v === a.dogru)));
+    }
+    ciz();
+    $("#sahne").onclick = (e) => {
+      if (!location.hash.startsWith("#dokun/")) { $("#sahne").onclick = null; return; }
+      const t = e.target, d = t.dataset.d;
+      if (t.classList && t.classList.contains("dk-k")) { t.classList.remove("yanlis", "dogru"); t.classList.toggle("sec"); sonuc("", ""); return; }
+      if (t.dataset.v !== undefined) { $$("button", t.parentNode).forEach((b) => b.classList.toggle("ana", b === t)); sonuc("", ""); return; }
+      if (d === "kontrol") kontrol(); if (d === "cevap") goster(); if (d === "temizle") ciz();
+      if (d === "basa") { i = 0; sakla(); ciz(); }
+      if (d === "sonraki") { if (++i < Q.length) { sakla(); ciz(); } else { sakla(`${ilk}/${Q.length}`); sahne(`<div class="kart" style="text-align:center;max-width:640px;margin:8vh auto"><h1>Aferin!</h1><p style="font-size:1.3rem">${Q.length} sorunun ${ilk} tanesini ilk denemede bildiniz.</p><a class="dugme ana" href="${geri}">Bitir</a></div>`); } }
+    };
+  }
+
+  // ---------- oyunlar ----------
+  sayfalar.oyunlar = (kat) => {
+    const L = tumOyunlar().filter((o) => !kat || o.kat === kat);
+    sahne(`<div class="sayfa-ust"><div><h1>Oyunlar ve taktikler</h1><p>Her oyunun kuralları, ders akışı, taktikleri, etkinlik konuları ve usta videoları.</p></div><a class="dugme" href="#ekle">＋ Diğer oyun ekle</a></div>
+      <div class="filtre"><a class="dugme kucuk${!kat ? " ana" : ""}" href="#oyunlar">Tümü (${tumOyunlar().length})</a>${Object.keys(KAT).map((k) => `<a class="dugme kucuk${kat === k ? " ana" : ""}" href="#oyunlar/${k}">${esc(KAT[k].kisa)} (${tumOyunlar().filter((o) => o.kat === k).length})</a>`).join("")}</div>
+      <div class="izgara">${L.map((o) => `<a class="kart oyun-kart" href="#oyun/${o.id}"><div class="gorsel">${gorseller(o).length ? `<img src="${esc(gorseller(o)[0])}" alt="" loading="lazy">` : `<span class="not">görsel bekleniyor</span>`}</div>
+        <div class="icerik"><div class="dugmeler" style="gap:6px">${rozetKat(o.kat)}<span class="rozet ${o.bilgi}">${BILGI[o.bilgi]}</span>${o.favori ? '<span class="rozet" style="background:#fff0c2">favori</span>' : ""}${o.ek ? '<span class="rozet">eklendi</span>' : ""}</div><h3>${esc(o.ad)}</h3><p>${esc(o.oyuncu)} kişi · ${esc(o.yas)} · ${PLAN.akis(o).filter((u) => u.tur === "taktik").length} taktik${PLAN.etkL(o) ? ` · ${PLAN.etkL(o).reduce((s, k) => s + k.sorular.length, 0)} etkinlik sorusu` : ""}</p></div></a>`).join("")}</div>`);
+  };
+  // Kulami puan hesaplayıcı (fotoğraftan): js/kulami-hesap.js
+  sayfalar.hesap = () => { if (window.KULAMI_HESAP) window.KULAMI_HESAP.ciz($("#sahne")); else sahne('<div class="uyari">Hesaplayıcı yüklenemedi.</div>'); };
+  sayfalar.oyun = (id) => {
+    const o = oyun(id); if (!o) return sayfalar.oyunlar();
+    const A = PLAN.akis(o), tz = o.tazof && window.TAZOF_KURAL[o.tazof], E = PLAN.etkL(o);
+    const g = gorseller(o);
+    sahne(`<div class="sayfa-ust"><a class="dugme" href="#oyunlar">‹ Oyunlar</a><a class="dugme ana" href="#anlat/${o.id}">◩ Tahtada anlat</a>${o.id === "kulami" ? '<a class="dugme ana" href="#hesap/kulami">📷 Puan hesapla</a>' : ""}</div>
+      <div class="oyun-ust"><div>${gorselHTML(o)}${g.length > 1 ? `<div class="galeri">${g.map((x) => `<img src="${esc(x)}" alt="" onclick="this.closest('.oyun-ust').querySelector('.oyun-gorsel').src=this.src">`).join("")}</div>` : ""}</div>
+      <div><div class="dugmeler" style="gap:6px">${rozetKat(o.kat)}<span class="rozet ${o.bilgi}">${BILGI[o.bilgi]}</span>${(o.beceri || []).map((b) => `<span class="rozet">${BECERI[b]}</span>`).join("")}</div>
+        <h1 style="margin-top:8px">${esc(o.ad)}</h1><p style="font-size:1.08rem">${esc(o.amac)}</p>
+        <table class="tablo" style="max-width:640px"><tr><th>Oyuncu</th><td>${esc(o.oyuncu)}</td><th>Yaş</th><td>${esc(o.yas)}</td></tr><tr><th>Süre</th><td>${o.sure || "-"} dk</td><th>Malzeme</th><td>${esc(o.malzeme)}</td></tr></table>
+        ${o.eksik ? `<div class="uyari"><b>Eksik bilgi:</b> ${esc(o.eksik)}</div>` : ""}${o.not ? `<div class="bilgi-kutu"><b>Öğretmen notu:</b> ${esc(o.not)}</div>` : ""}</div></div>
+      <div class="iki" style="margin-top:18px"><div>
+        <div class="kart"><h2>Nasıl oynanır?</h2><ol class="kural-liste">${(o.oynanis || []).map((x) => `<li>${esc(x)}</li>`).join("") || "<li>Kurallar bekleniyor.</li>"}</ol>
+          <h3>Kazanımlar</h3><ul>${(o.kazanim || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <h2 style="margin-top:20px">Ders akışı ve taktikler</h2><div class="akis">${A.map((u, i) => { const ornek = (u.konular || []).map((k) => konuBul(o.id, k)).filter(Boolean);
+          const q = ornek[0] && ornek[0].sorular.find((x) => x.tahta);
+          return `<div class="kart"><h3><span class="rozet${u.tur === "taktik" ? "" : " grup"}">${u.tur === "taktik" ? "Taktik" : "Kural"} ${i + 1}</span>${esc(u.ad)}</h3><p>${esc(u.ozet)}</p>
+            <details><summary>Anlatım adımları, usta ipucu ve örnek</summary><ol class="adimlar">${(u.adimlar || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>${u.ipucu ? `<p><b>Usta ipucu:</b> ${esc(u.ipucu)}</p>` : ""}${u.soru ? `<p><b>Soru:</b> ${esc(u.soru)}</p>` : ""}
+            ${q ? `<div style="max-width:320px">${CIZIM.tahta(q.tahta, "100%", true)}<p class="not">${esc(q.metin)}<br><b>${esc(q.cevap)}</b></p></div>` : ""}
+            <div class="dugmeler">${ornek.map((k) => `<a class="dugme kucuk" href="#dokun/k/${o.id}/${k.id}">☝ ${esc(k.ad)}</a><a class="dugme kucuk" href="#kagitlar/${o.id}/${k.id}">✎ Kâğıt</a>`).join("")}<a class="dugme kucuk" href="#ustasindan/${esc(u.id)}">▶ Video ${videolar()[u.id] ? "✓" : "ekle"}</a></div></details></div>`; }).join("")}</div>
+      </div><div style="display:grid;gap:14px;align-content:start">
+        <div class="kart"><div class="ust-yazi">Ustasından dinle</div>${videoHTML(o.id, o.ad)}<p class="not">${esc(videoEtiket(o.id))}</p><a class="dugme kucuk" href="#ustasindan/${o.id}">Video değiştir</a></div>
+        ${E ? `<div class="kart"><h3>Etkinlik konuları</h3><p class="not">${E.reduce((s, k) => s + k.sorular.length, 0)} soru; cevaplar oyun motoruyla hesaplandı.</p>${E.map((k) => `<p style="margin:4px 0"><a href="#kagitlar/${o.id}/${k.id}">${esc(k.ad)}</a> <span class="rozet">${k.sorular.length}</span></p>`).join("")}</div>` : o.kat === "turnuva" ? `<div class="uyari">Bu oyun için etkinlik kâğıdı henüz hazırlanamadı. Bilgi gelince eklenecek; plan bu haftalarda öteki turnuva oyunlarının taktikleriyle devam eder.</div>` : ""}
+        ${tz ? `<details class="kart" open><summary>TAZOF ${esc(o.tazof)} turnuva kuralları (rev. ${esc(tz.revizyon)})</summary><ol class="kural-liste">${tz.maddeler.map(([n, t]) => `<li value="${n}">${esc(t)}</li>`).join("")}</ol><a href="${esc(tz.pdf)}" target="_blank" rel="noopener">Resmî PDF</a></details>` : ""}
+      </div></div>`);
+  };
+
+  // ---------- ustasından dinle (video yönetimi) ----------
+  sayfalar.ustasindan = (odak) => {
+    const V = videolar();
+    const satir = (anahtar, baslik, alt) => `<div class="kagit-liste" style="margin:6px 0"><div style="flex-wrap:wrap" id="v-${esc(anahtar)}"><span style="flex:1;min-width:220px"><b>${esc(baslik)}</b><br><small class="not">${esc(alt || "")}${V[anahtar] ? " · kendi videonuz" : videoAdres(anahtar) ? " · TAZOF kural videosu" : ""}</small></span>
+      <input class="alan" style="flex:2;min-width:260px" data-v="${esc(anahtar)}" placeholder="YouTube bağlantısı ya da video/dosya.mp4" value="${esc(V[anahtar] || "")}">
+      <button class="dugme kucuk" data-kaydet="${esc(anahtar)}">Kaydet</button>${videoAdres(anahtar) ? `<a class="dugme kucuk" href="${esc(ytId(videoAdres(anahtar)) ? "https://youtu.be/" + ytId(videoAdres(anahtar)) : videoAdres(anahtar))}" target="_blank" rel="noopener">İzle</a>` : ""}</div></div>`;
+    sahne(`<div class="sayfa-ust"><div><h1>Ustasından dinle</h1><p>Her oyuna ve her taktiğe usta videosu bağlayın. Videoyu YouTube'a yükleyip bağlantısını yapıştırın ya da dosyayı <code>video/</code> klasörüne koyup adını yazın (ör. <code>video/pentago-t6.mp4</code>). Videolar ders anlatımında ve hafta sayfasında görünür.</p></div>
+      <div class="dugmeler"><button class="dugme" id="vDisa">Video listesini dışa aktar</button><label class="dugme">İçe aktar<input type="file" accept=".json" id="vIce" hidden></label></div></div>
+      ${tumOyunlar().filter((o) => PLAN.akis(o).length).map((o) => `<div class="kart" style="margin-bottom:12px"><h2>${esc(o.ad)}</h2>${satir(o.id, "Oyunun tanıtımı ve kuralları", "")}${PLAN.akis(o).map((u) => satir(u.id, u.ad, u.tur === "taktik" ? "Taktik" : "Kural dersi")).join("")}</div>`).join("")}`);
+    $("#sahne").onclick = (e) => { const k = e.target.dataset.kaydet; if (!k) return; const v = videolar(), x = $(`input[data-v="${k}"]`).value.trim(); if (x) v[k] = x; else delete v[k]; yaz("videolar", v); bildir(x ? "Video kaydedildi." : "Video kaldırıldı."); };
+    $("#vDisa").onclick = () => indir("ustasindan-dinle-videolar.json", JSON.stringify(videolar(), null, 1));
+    $("#vIce").onchange = (e) => dosyaOku(e.target.files[0], (t) => { try { const v = JSON.parse(t); yaz("videolar", { ...videolar(), ...v }); bildir("Videolar eklendi."); sayfalar.ustasindan(); } catch (er) { bildir("Dosya okunamadı."); } });
+    if (odak) { const el = document.getElementById("v-" + odak); if (el) { el.scrollIntoView({ block: "center" }); el.style.outline = "3px solid var(--altin)"; } }
+  };
+  const indir = (ad, metin, tur) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([metin], { type: tur || "application/json" })); a.download = ad; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  const dosyaOku = (f, cb) => { if (!f) return; const r = new FileReader(); r.onload = () => cb(r.result); r.readAsText(f); };
+
+  // ---------- diğer oyun ekle ----------
+  function gorselKucult(dosya) { return new Promise((ok) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", 0.78)); }; im.src = r.result; }; r.readAsDataURL(dosya); }); }
+  const slug = (s) => s.toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  function dersPlaninaCevir(o, kurallar, taktikler) { // kurallar ve taktik satırlarından ders akışı üretir
+    const yarim = Math.ceil(kurallar.length / 2), U = [];
+    U.push({ id: o.id + "-u1", tur: "kural", ad: `${o.ad} ile tanışma`, konular: [], ozet: o.amac, adimlar: [`Oyunu ve malzemeyi tanıt: ${o.malzeme || "kutu içeriği"}.`, ...kurallar.slice(0, yarim)], ipucu: "İlk derste kuralları gösterip yaptırın; öğrenciler kuralları yüksek sesle söyleyerek oynasın.", soru: "Bu oyunda kazanmak için ne yapmak gerekir?" });
+    if (kurallar.length > 2) U.push({ id: o.id + "-u2", tur: "kural", ad: `${o.ad}: kuralları uygulama`, konular: [], ozet: "Kalan kuralları öğrenip eşleşmeli maçlarda uygulayalım.", adimlar: [...kurallar.slice(yarim), "Eşleşmeli maçlar; bir öğrenci hakem."], ipucu: "", soru: "Hangi kural en çok karıştırıldı?" });
+    taktikler.forEach((t, i) => { const [ad, ...acik] = t.split(/[:–-]\s*/); U.push({ id: `${o.id}-t${i + 1}`, tur: "taktik", ad: ad.trim(), konular: [], ozet: (acik.join(" - ") || ad).trim(), adimlar: ["Taktiği tahtada örnek bir konumla göster.", "Öğrencilerle birlikte uygula.", "Maçlarda taktik fırsatını gözle."], ipucu: "", soru: "Bu taktiği ne zaman kullanırsın?" }); });
+    return U;
+  }
+  sayfalar.ekle = (duzenleId) => {
+    const eski = duzenleId ? (window.EK_OYUNLAR || []).find((x) => x.id === duzenleId) : null, ekA = oku("ekAkis", {});
+    const kv = eski ? { ...eski, kurallar: (eski.oynanis || []).join("\n"), taktikler: (ekA[eski.id] || []).filter((u) => u.tur === "taktik").map((u) => `${u.ad}: ${u.ozet}`).join("\n") } : {};
+    sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">Listede olmayan oyunlar için</div><h1>Diğer oyun ekle</h1><p>Oyunun kurallarını ve görsellerini girin: oyun kataloğa ve plan sihirbazına gelir, kurallardan ders akışı (tanışma, uygulama, taktikler), günlük plan ve ders anlatımı üretilir. Etkinlik kâğıdı hazırlanamayan oyunlarda o haftalar turnuva oyunlarının taktik etkinlikleriyle devam eder.</p></div></div>
+      <form id="ekleF" class="kart"><div class="form">
+        <label>Oyunun adı<input name="ad" required value="${esc(kv.ad || "")}"></label>
+        <label>Kategori<select name="kat">${Object.keys(KAT).map((k) => `<option value="${k}"${kv.kat === k ? " selected" : ""}>${esc(KAT[k].ad)}</option>`).join("")}</select></label>
+        <label>Oyuncu sayısı<input name="oyuncu" placeholder="2 ya da 2-4" value="${esc(kv.oyuncu || "2")}"></label>
+        <label>Yaş<input name="yas" placeholder="7+" value="${esc(kv.yas || "")}"></label>
+        <label>Bir maç kaç dakika?<input name="sure" type="number" value="${esc(kv.sure || 15)}"></label>
+      </div>
+      <div class="form" style="grid-template-columns:1fr;margin-top:14px">
+        <label>Oyunun amacı<input name="amac" required value="${esc(kv.amac || "")}" placeholder="Örn. Rakibin bütün taşlarını almak"></label>
+        <label>Malzeme / kutu içeriği<input name="malzeme" value="${esc(kv.malzeme || "")}"></label>
+        <label>Kurallar (her satıra bir kural)<textarea name="kurallar" required placeholder="Oyuna siyah başlar.&#10;Sırası gelen ...">${esc(kv.kurallar || "")}</textarea></label>
+        <label>Taktikler (isteğe bağlı, her satıra bir taktik: "Ad: açıklama")<textarea name="taktikler" placeholder="Merkezi tut: Ortadaki kareler daha çok seçenek verir.">${esc(kv.taktikler || "")}</textarea></label>
+        <label>Kazanımlar (isteğe bağlı, her satıra bir)<textarea name="kazanim" style="min-height:70px">${esc((kv.kazanim || []).join("\n"))}</textarea></label>
+        <label>Görseller (kutu, tahta, parçalar)<input type="file" name="gorsel" accept="image/*" multiple></label>
+        <label>Usta videosu (YouTube bağlantısı, isteğe bağlı)<input name="video" value="${esc(videolar()[kv.id] || "")}"></label>
+      </div>
+      <div class="dugmeler" style="margin-top:14px"><button class="dugme ana" type="submit">Kaydet ve ders planına çevir</button></div></form>
+      <div id="ekSonuc"></div>
+      <div class="kart" style="margin-top:16px"><h2>Eklenen oyunlar</h2>${(window.EK_OYUNLAR || []).length ? (window.EK_OYUNLAR || []).map((x) => `<div class="kagit-liste" style="margin:6px 0"><div><span><b>${esc(x.ad)}</b> ${rozetKat(x.kat)}</span><span class="dugmeler"><a class="dugme kucuk" href="#oyun/${x.id}">Aç</a><a class="dugme kucuk" href="#ekle/${x.id}">Düzenle</a><button class="dugme kucuk" data-bildir="${x.id}">Bize bildir</button><button class="dugme kucuk" data-sil="${x.id}">Sil</button></span></div></div>`).join("") : '<p class="not">Henüz eklenen oyun yok.</p>'}
+        <h3 style="margin-top:16px">Güncelleme paketi</h3><p class="not">Uygulamayı hazırlayan ekip yeni oyun bilgilerini ya da düzeltmeleri bir paket (.json) olarak gönderebilir. Paketi buradan yükleyin.</p><label class="dugme">Güncelleme paketi yükle<input type="file" accept=".json" id="paketYukle" hidden></label></div>`);
+    $("#ekleF").onsubmit = async (e) => {
+      e.preventDefault(); if (!eski && demo() && (window.EK_OYUNLAR || []).length >= DEMO.ekOyun) { $("#ekSonuc").innerHTML = kilitKart(`Deneme sürümünde ${DEMO.ekOyun} oyun eklenebilir`); return; }
+      const v = new FormData(e.target), ad = v.get("ad").trim(), id = eski ? eski.id : "ek-" + slug(ad) + "-" + Date.now().toString(36).slice(-4);
+      const satir = (k) => String(v.get(k) || "").split(/\r?\n/).map((x) => x.replace(/^\s*[\d.)\-•*]+\s*/, "").trim()).filter(Boolean);
+      const dosyalar = [...e.target.gorsel.files]; const yeniG = []; for (const f of dosyalar.slice(0, 4)) yeniG.push(await gorselKucult(f));
+      const o = { id, ad, kat: v.get("kat"), oyuncu: v.get("oyuncu"), yas: v.get("yas"), sure: +v.get("sure") || 15, amac: v.get("amac"), malzeme: v.get("malzeme"), oynanis: satir("kurallar"), kazanim: satir("kazanim").length ? satir("kazanim") : [`${ad} oyununun kurallarını açıklar ve uygular.`, "Rakibinin hamlelerini dikkate alarak hamle yapar."],
+        beceri: ["DB", "GA"], bilgi: "kismi", gorseller: yeniG.length ? yeniG : (eski && eski.gorseller) || [], ek: true, video: null, not: "Öğretmen tarafından eklendi.", eksik: yeniG.length || (eski && eski.gorseller && eski.gorseller.length) ? "" : "Görsel eklenmedi." };
+      const U = dersPlaninaCevir(o, o.oynanis, satir("taktikler"));
+      const L = (window.EK_OYUNLAR || []).filter((x) => x.id !== id); L.push(o);
+      const ekA2 = oku("ekAkis", {}); ekA2[id] = U;
+      if (!yaz("ekOyunlar", L)) return; yaz("ekAkis", ekA2);
+      const vd = videolar(); if (v.get("video")) { vd[id] = v.get("video"); yaz("videolar", vd); }
+      ekleriYukle(); planOnbellek = null;
+      $("#ekSonuc").innerHTML = `<div class="kart" style="margin-top:16px;border-color:var(--yesil)"><h2>✓ ${esc(ad)} ders planına çevrildi</h2><p>${U.length} ders oluştu: ${U.map((u) => esc(u.ad)).join(" · ")}.</p>
+        <p class="not">Plan sihirbazında "${esc(KAT[o.kat].ad)}" altında görünür; seçerseniz yıllık plana yerleşir. Etkinlik kâğıdı ve dokunmatik soru üretmek için oyunun kural motoru gerekir; isterseniz bilgileri bize gönderin, oyunu güncelleyelim.</p>
+        <div class="dugmeler"><a class="dugme ana" href="#oyun/${id}">Oyun sayfası</a><a class="dugme" href="#kurulum">Plana ekle</a><button class="dugme" data-bildir="${id}">Bize bildir</button></div></div>`;
+      bildir("Oyun eklendi.");
+    };
+    $("#sahne").onclick = (e) => {
+      const b = e.target.dataset.bildir, s = e.target.dataset.sil;
+      if (b) bizeBildir(b);
+      if (s && confirm("Bu oyun silinsin mi?")) { yaz("ekOyunlar", (window.EK_OYUNLAR || []).filter((x) => x.id !== s)); const a = oku("ekAkis", {}); delete a[s]; yaz("ekAkis", a); location.reload(); }
+    };
+    $("#paketYukle").onchange = (e) => dosyaOku(e.target.files[0], (t) => { try { const p = JSON.parse(t); if (!p.oyunlar && !p.akis) throw 0; yaz("guncelleme", p); bildir("Güncelleme paketi yüklendi."); setTimeout(() => location.reload(), 600); } catch (er) { bildir("Geçerli bir güncelleme paketi değil."); } });
+  };
+  function bizeBildir(id) {
+    const o = oyun(id), U = (oku("ekAkis", {})[id]) || PLAN.akis(o), g = genel();
+    const paket = { tur: "oyun-bildirimi", tarih: new Date().toISOString(), okul: g.okul || "", oyun: o, akis: U };
+    indir(`oyun-bildirimi-${o.id}.json`, JSON.stringify(paket, null, 1));
+    const metin = `Merhaba, Eğitmen Masası'na "${o.ad}" oyununu ekledim. Etkinlik kâğıdı ve dokunmatik etkinlik için oyunu güncelleyebilir misiniz?\nKategori: ${KAT[o.kat].ad}\nOyuncu: ${o.oyuncu} · Yaş: ${o.yas}\nAmaç: ${o.amac}\nKurallar:\n${(o.oynanis || []).map((k, i) => `${i + 1}. ${k}`).join("\n")}\n\n(Görseller ve ders akışı ekteki "oyun-bildirimi-${o.id}.json" dosyasındadır.)`;
+    const adres = g.bildirim || "";
+    $("#ekSonuc").innerHTML = `<div class="kart" style="margin-top:16px"><h2>Bize bildir</h2><p>Bildirim dosyası indirildi. Aşağıdaki metinle birlikte gönderin:</p><textarea class="alan" style="min-height:180px" readonly>${esc(metin)}</textarea>
+      <div class="dugmeler" style="margin-top:8px"><a class="dugme ana" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(metin)}">WhatsApp ile gönder</a><a class="dugme" href="mailto:${esc(adres)}?subject=${encodeURIComponent("Yeni oyun: " + o.ad)}&body=${encodeURIComponent(metin)}">E-posta ile gönder</a><button class="dugme" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.closest('.kart').querySelector('textarea').value)">Metni kopyala</button></div></div>`;
+    $("#ekSonuc").scrollIntoView({ behavior: "smooth" });
+  }
+
+  // ---------- anlatım tahtası ----------
+  const ANL_AD = { izgara: "Sürükle-bırak tahta", mangala: "Kuyuya dokun, taşlar kurala göre dağılır", hex: "Altıgen taşlar serbest", sekil: "Döndürülebilir parçalar", genel: "Genel tahta (renkli taşlar)" };
+  sayfalar.anlat = (id) => {
+    if (id) { const o = oyun(id); if (!o) return sayfalar.anlat(); window.ANLATIM_GERI = "#oyun/" + id; sayfalar.oyun(id); window.ANLATIM.ac(id); return; }
+    const L = tumOyunlar().filter((o) => ANLATIM.destek(o.id) !== "genel"), G2 = tumOyunlar().filter((o) => ANLATIM.destek(o.id) === "genel");
+    sahne(`<div class="sayfa-ust"><div><h1>Anlatım tahtası</h1><p>Akıllı tahtada oyunu anlatın: taşları kutudan sürükleyip bırakın, kalemle çizin, ok çekin, konumu kaydedin. Etkinlik sorularındaki konumlar "Örnek konum" ile tahtaya gelir.</p></div></div>
+      <div class="izgara">${L.map((o) => `<a class="kart oyun-kart" href="#anlat/${o.id}"><div class="gorsel">${gorseller(o).length ? `<img src="${esc(gorseller(o)[0])}" alt="" loading="lazy">` : `<span class="not">${esc(o.ad)}</span>`}</div><div class="icerik"><h3>${esc(o.ad)}</h3><p>${esc(ANL_AD[ANLATIM.destek(o.id)])}</p></div></a>`).join("")}</div>
+      <h2 style="margin-top:22px">Öteki oyunlar · genel tahta</h2><p class="not">Bu oyunların kendi anlatım tahtası, görselleri ve parça ölçüleri gelince hazırlanacak. Şimdilik genel tahtada renkli taşlarla anlatabilirsiniz.</p>
+      <div class="dugmeler">${G2.map((o) => `<a class="dugme kucuk" href="#anlat/${o.id}">${esc(o.ad)}</a>`).join("")}</div>`);
+  };
+
+  // ---------- lisans ----------
+  sayfalar.lisans = () => {
+    const tamMi = L.tam(), ck = L.cihazKodu(), S = U.satis || {}, PLAT = { tahta: "Akıllı tahta / bilgisayar", telefon: "Telefon / tablet", web: "Web (deneme)" };
+    const istekMetni = `Merhaba, ${U.ad} tam sürüm açma kodu istiyorum.\nCihaz kodu: ${ck}\nPlatform: ${PLAT[U.platform] || U.platform}\nAd soyad:\nOkul:`;
+    const iletisim = [S.ad && `<b>${esc(S.ad)}</b>`, S.telefon && `Telefon: ${esc(S.telefon)}`, S.eposta && `E-posta: ${esc(S.eposta)}`, S.web && `<a href="${esc(S.web)}" target="_blank" rel="noopener">${esc(S.web)}</a>`, S.fiyatNotu && esc(S.fiyatNotu)].filter(Boolean);
+    sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${esc(U.ad)} · sürüm ${esc(U.surum)} · ${esc(PLAT[U.platform] || U.platform)}</div><h1>Lisans</h1></div></div>
+      <div class="iki"><div class="kart">${tamMi ? `<h2>✓ Tam sürüm etkin</h2><p>Bu cihazda bütün bölümler açık. Cihaz kodu: <b>${esc(ck)}</b></p>` : `
+        <h2>Deneme sürümü</h2><p>Tam sürümü açmak için aşağıdaki <b>cihaz kodunu</b> satıcıya gönderin; size bu cihaza özel 10 karakterlik açma kodu verilir.</p>
+        <div class="cihaz-kodu">${esc(ck.replace(/(.{4})/, "$1 "))}</div>
+        <div class="dugmeler" style="margin-top:10px">${S.telefon ? `<a class="dugme ana" target="_blank" rel="noopener" href="https://wa.me/${esc(telNo(S.telefon))}?text=${encodeURIComponent(istekMetni)}">WhatsApp ile kod iste</a>` : ""}${S.eposta ? `<a class="dugme" href="mailto:${esc(S.eposta)}?subject=${encodeURIComponent("Eğitmen Masası açma kodu")}&body=${encodeURIComponent(istekMetni)}">E-postayla kod iste</a>` : ""}<button class="dugme" type="button" id="ckKopya">Cihaz kodunu kopyala</button></div>
+        <form id="kodF" class="form" style="grid-template-columns:1fr auto;align-items:end;margin-top:14px"><label>Açma kodu<input name="kod" autocomplete="off" placeholder="XXXXX-XXXXX" style="font:700 1.2rem Consolas,monospace;letter-spacing:.08em"></label><button class="dugme ana" type="submit">Etkinleştir</button></form>
+        <p class="not">Kod yalnız bu cihazda ve bu platformda (${esc(PLAT[U.platform] || U.platform)}) çalışır.</p>`}</div>
+      <div class="kart"><h3>Tam sürümde</h3><ul><li>Bütün yıl: haftaların günlük planları, ders anlatımları ve kâğıtları</li><li>${soruSay()} doğrulanmış etkinlik sorusu, cevap anahtarlarıyla</li><li>Bütün dokunmatik etkinlikler</li><li>Sınırsız sınıf ve oyun ekleme</li><li>Filigransız baskı</li></ul>
+        ${iletisim.length ? `<h3>Satış ve destek</h3><p>${iletisim.join("<br>")}</p>` : ""}</div></div>`);
+    const kp = $("#ckKopya"); if (kp) kp.onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(ck) : Promise.reject()).then(() => bildir("Cihaz kodu kopyalandı: " + ck), () => bildir("Cihaz kodu: " + ck)); };
+    const f = $("#kodF"); if (f) f.onsubmit = (e) => { e.preventDefault(); if (L.kodGir(new FormData(f).get("kod"))) { bildir("Tam sürüm açıldı. Teşekkürler!"); planOnbellek = null; yonlendir(); } else bildir("Kod bu cihaz için geçerli değil. Cihaz kodunu kontrol edin."); };
+  };
+
+  // ---------- eksik bilgiler ----------
+  sayfalar.eksikler = () => {
+    const L = tumOyunlar().filter((o) => o.bilgi !== "tam" || !gorseller(o).length);
+    const genelEksik = [
+      ["Kulami", "TAZOF Kulami kurallarındaki zorunlu 8×8 tabla dizilimi (madde 4, PDF'te resim) ve puanlama maddesi. Şimdilik standart 17 tablalık geçerli bir dizilim ve standart puanlama kullanılıyor."],
+      ["Motif", "Parça şekilleri ve sayısı, tabla ızgarası, örnek şekil kartları. Gelince Motif etkinlik kâğıtları ve dokunmatik etkinlikler üretilecek."],
+      ["Pentago ve Küre", "TAZOF kural videosu bağlantısı yok; 'Ustasından dinle' sayfasından kendi videolarınızı ekleyin."],
+    ];
+    const metin = ["EĞİTMEN MASASI · EKSİK BİLGİ LİSTESİ", "", ...genelEksik.map(([a, b]) => `- ${a}: ${b}`), "", ...L.map((o) => `- ${o.ad} (${KAT[o.kat].kisa}): ${o.eksik || (!gorseller(o).length ? "Görsel yok." : "Bilgi teyit edilmeli.")}`)].join("\n");
+    sahne(`<div class="sayfa-ust"><div><h1>Eksik bilgiler</h1><p>Kuralına, kutu içeriğine ya da görseline ulaşılamayan oyunlar. Bilgiler tamamlandıkça oyunlar güncellenir.</p></div><button class="dugme" id="eksikKopya">Listeyi kopyala</button></div>
+      <div class="kart"><h2>Öncelikli</h2><ul>${genelEksik.map(([a, b]) => `<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join("")}</ul></div>
+      <div class="izgara" style="margin-top:14px">${L.map((o) => `<a class="kart" href="#oyun/${o.id}" style="text-decoration:none;color:inherit"><div class="dugmeler" style="gap:6px">${rozetKat(o.kat)}<span class="rozet ${o.bilgi}">${BILGI[o.bilgi]}</span>${!gorseller(o).length ? '<span class="rozet eksik">görsel yok</span>' : ""}</div><h3 style="margin:6px 0">${esc(o.ad)}</h3><p class="not">${esc(o.eksik || (!gorseller(o).length ? "Görsel yok." : "Bilgi teyit edilmeli."))}</p></a>`).join("")}</div>`);
+    $("#eksikKopya").onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(metin) : Promise.reject()).then(() => bildir("Liste kopyalandı."), () => indir("eksik-bilgiler.txt", metin, "text/plain")); };
+  };
+
+  // tam ekran (akıllı tahta)
+  $("#tamEkran").onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { bildir("Tam ekran bu tarayıcıda açılamadı."); } };
+  window.addEventListener("resize", () => document.documentElement.style.setProperty("--ust-h", $("#ust").offsetHeight + "px"));
+  document.addEventListener("click", (e) => { const d = $(".daha"); if (d && d.open && !d.contains(e.target)) d.open = false; });
+
+  yonlendir();
+})();

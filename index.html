@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akıl Oyunları Eğitmen Masası</title>
+<meta name="description" content="Akıl ve zeka oyunları eğitmenleri için yıllık plan, günlük plan, ders anlatımı, etkinlik kâğıtları ve dokunmatik etkinlikler.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%23c8553d%22/%3E%3Cpath d=%22M8 3l5 5-5 5-5-5z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="ust" id="ust">
+  <a class="marka" href="#ana"><span class="logo">◆</span><span><b>Eğitmen Masası</b><small>Akıl ve Zeka Oyunları</small></span></a>
+  <div class="sinif-sec" id="sinifSec"></div>
+  <nav class="menu" id="yan" aria-label="Bölümler">
+    <a href="#yillik" data-s="yillik">Yıllık Plan</a>
+    <a href="#ana" data-s="ana">Bu Hafta</a>
+    <a href="#veli" data-s="veli">Veli Notu</a>
+    <a href="#haftalar" data-s="haftalar">Günlük Planlar</a>
+    <a href="#kagitlar" data-s="kagitlar">Etkinlik Kâğıtları</a>
+    <a href="#kagitkalem" data-s="kagitkalem">Kâğıt-Kalem</a>
+    <a href="#dokun" data-s="dokun">Dokunarak Etkinlik</a>
+    <a href="#anlat" data-s="anlat">Anlatım Tahtası</a>
+    <a href="#oyunlar" data-s="oyunlar">Oyunlar ve Taktikler</a>
+    <a href="#ustasindan" data-s="ustasindan">Ustasından Dinle</a>
+  </nav>
+  <div class="ust-sag">
+    <details class="daha"><summary class="ikon" title="Diğer bölümler">⋯</summary><div class="daha-liste">
+      <a href="#kurulum" data-s="kurulum">Plan ayarları</a><a href="#hesap/kulami" data-s="hesap">Kulami puan hesaplayıcı</a><a href="#ekle" data-s="ekle">Diğer oyun ekle</a><a href="#eksikler" data-s="eksikler">Eksik bilgiler</a><a href="#lisans" data-s="lisans" id="lisansMenu"><span>Lisans</span></a></div></details>
+    <a class="ikon" href="#kurulum" title="Plan ayarları">⚙</a>
+    <button class="ikon" type="button" id="tamEkran" title="Tam ekran">⛶</button>
+  </div>
+</header>
+<div class="bugun-serit" id="bugun"></div>
+<main id="sahne" tabindex="-1"></main>
+<div id="slayt" hidden></div>
+<div id="baski"></div>
+<div id="bildirim" role="status" aria-live="polite"></div>
+<script src="veri/urun.js"></script>
+<script src="js/lisans.js"></script>
+<script src="veri/takvim.js"></script>
+<script src="veri/oyunlar.js"></script>
+<script src="veri/tazof-kurallar.js"></script>
+<script src="veri/taktikler.js"></script>
+<script src="veri/etkinlik.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/cizim.js"></script>
+<script src="js/anlatim.js"></script>
+<script src="js/kulami-hesap.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+// Oyun tahtası çizimleri (SVG). t.tur: p Pentago · k Küre · m Mangala · a Abluka · q Kulami · e Equilibrio · p3 tek Pentago tablası
+// renk: true ekran (renkli), false baskı (siyah-beyaz, toner az). t.dokun: dokunmatik kareler (data-k="C4").
+(function (G) {
+  "use strict";
+  const HARF = "ABCDEFGH";
+  // ---------- Equilibrio ----------
+  const EQ_P = { kup: [1, 1, "#f6c445"], prizma: [1, 2, "#5fa8e8"], yamuk: [2, 1, "#7cc576"], silindir: [1, 2, "#e8736b"], ucgen: [2, 1, "#b38be0"], kopru: [2, 1, "#f2a65a"], yarim: [2, 1, "#6dd3c7"] };
+  const EQ_AD = { kup: "Küp", prizma: "Kare prizma", yamuk: "Dik yamuk", silindir: "Silindir", ucgen: "Üçgen prizma", kopru: "Köprü", yarim: "Yarım silindir" };
+  function eqParca(tur, x, y, u, renk) {
+    const [w, h, rk] = EQ_P[tur], W = w * u, H = h * u, s = `fill="${renk ? rk : "#fff"}" stroke="#222" stroke-width="1.6"`;
+    if (tur === "kup" || tur === "prizma") return `<rect x="${x}" y="${y - H}" width="${W}" height="${H}" rx="2" ${s}/>` + (tur === "prizma" ? `<path d="M${x} ${y - H / 2}h${W}" stroke="#222" stroke-dasharray="3 3"/>` : "");
+    if (tur === "yamuk") return `<path d="M${x} ${y}H${x + W}V${y - H}H${x + W / 2}Z" ${s}/>`;
+    if (tur === "silindir") return `<path d="M${x} ${y - H + 5}V${y - 5}A${W / 2} 5 0 0 0 ${x + W} ${y - 5}V${y - H + 5}" ${s}/><ellipse cx="${x + W / 2}" cy="${y - H + 5}" rx="${W / 2}" ry="5" ${s}/>`;
+    if (tur === "ucgen") return `<path d="M${x} ${y}H${x + W}L${x + W / 2} ${y - H}Z" ${s}/>`;
+    if (tur === "kopru") return `<path d="M${x} ${y}V${y - H}H${x + W}V${y}H${x + W * 0.72}A${W * 0.22} ${H * 0.55} 0 0 0 ${x + W * 0.28} ${y}Z" ${s}/>`;
+    return `<path d="M${x} ${y}A${W / 2} ${H} 0 0 1 ${x + W} ${y}Z" ${s}/>`;
+  }
+  function eqTahta(t, boy, renk) {
+    const u = 26, ara = 12; let h = "", gen = 0, yuk = 0;
+    if (t.dizi) {
+      let x = 8, y = 2 * u + 22, satirGen = 0; const sat = 9.5 * u;
+      t.dizi.forEach(([tur, yil]) => { const w = EQ_P[tur][0] * u; if (x + w > sat) { x = 8; y += 2 * u + 26; } h += eqParca(tur, x, y, u, renk); if (yil) h += `<text x="${x + w / 2}" y="${y - EQ_P[tur][1] * u - 5}" text-anchor="middle" font-size="18" fill="${renk ? "#c62828" : "#000"}">★</text>`; x += w + ara; satirGen = Math.max(satirGen, x); });
+      gen = satirGen + 4; yuk = y + 6;
+    } else {
+      const hmax = Math.max(...t.yapi.map((s) => s.reduce((a, p) => a + EQ_P[p][1], 0))), zem = hmax * u + 14; let x = 14;
+      t.yapi.forEach((s) => { const cw = Math.max(...s.map((p) => EQ_P[p][0])) * u; let y = zem;
+        s.forEach((p) => { const w = EQ_P[p][0] * u; h += eqParca(p, x + (cw - w) / 2, y, u, renk); y -= EQ_P[p][1] * u; }); x += cw + 22; });
+      gen = x; yuk = zem + 10; h += `<path d="M4 ${zem + 1}H${gen}" stroke="#222" stroke-width="2.5"/>`;
+    }
+    return `<svg viewBox="0 0 ${gen} ${yuk}" style="width:${boy};max-height:60vh;display:block;margin:auto">${h}</svg>`;
+  }
+  const eqGosterge = (renk) => `<div class="eq-gos">${Object.keys(EQ_P).map((k) => `<span>${eqTahta({ tur: "e", dizi: [[k]] }, "auto", renk)}<small>${EQ_AD[k]}</small></span>`).join("")}</div>`;
+
+  // ---------- ızgara oyunları (Pentago, Küre, Abluka, Kulami) ----------
+  const KULAMI = ["AABBBCCD", "AABBBCCD", "EFFGGCCD", "EFFHHHII", "JJJHHHKK", "LLMNNOKK", "LLMNNOPP", "LLQQQOPP"];
+  function izgara(t, boy, renk) {
+    const n = t.s.length, K = 24, ara = t.tur === "p" ? 5 : 0, sol = t.tur === "p3" ? 0 : 15, G = n * K + ara;
+    const X = (c) => sol + c * K + (c >= n / 2 && ara ? ara : 0) + K / 2, Y = (r) => sol + r * K + (r >= n / 2 && ara ? ara : 0) + K / 2;
+    let h = "";
+    const tas = (x, y, ch) => {
+      const R = K * 0.36;
+      if (ch === "X") return renk ? `<rect x="${x - K * 0.4}" y="${y - K * 0.4}" width="${K * 0.8}" height="${K * 0.8}" rx="3" fill="#d6332b" stroke="#7a1410"/>` : `<rect x="${x - K * 0.4}" y="${y - K * 0.4}" width="${K * 0.8}" height="${K * 0.8}" rx="2" fill="#fff" stroke="#000" stroke-width="1.4"/><path d="M${x - 7} ${y - 7}L${x + 7} ${y + 7}M${x + 7} ${y - 7}L${x - 7} ${y + 7}" stroke="#000" stroke-width="1.6"/>`;
+      const renkler = renk ? { S: ["#151515", "#000"], B: [t.tur === "a" ? "#f1e8d0" : "#fbfbf7", "#333"], M: ["#7B3FD1", "#3d1a75"], T: ["#FF8A1F", "#8a4204"], K: ["#d62828", "#6e0d0d"] } : { S: ["#111", "#000"], B: ["#fff", "#000"], M: ["#111", "#000"], T: ["#fff", "#000"], K: ["#fff", "#000"] };
+      const [f, k] = renkler[ch] || ["#ccc", "#333"];
+      if (t.tur === "a" && renk && (ch === "S" || ch === "B")) return `<rect x="${x - K * 0.36}" y="${y - K * 0.36}" width="${K * 0.72}" height="${K * 0.72}" rx="${K * 0.13}" fill="${f}" stroke="${k}" stroke-width="1.4"/><rect x="${x - K * 0.26}" y="${y - K * 0.27}" width="${K * 0.4}" height="${K * 0.13}" rx="2" fill="#fff" opacity="${ch === "B" ? 0.6 : 0.18}"/>`;
+      let s = `<circle cx="${x}" cy="${y}" r="${R}" fill="${f}" stroke="${k}" stroke-width="1.4"/>`;
+      if (renk && (ch === "S" || ch === "B" || ch === "K" || ch === "M" || ch === "T")) s += `<circle cx="${x - R * 0.35}" cy="${y - R * 0.35}" r="${R * 0.28}" fill="#fff" opacity="${ch === "B" ? 0.9 : 0.28}"/>`;
+      if (!renk && (ch === "M" || ch === "T" || ch === "K")) s += `<text x="${x}" y="${y + 4.2}" text-anchor="middle" font-size="12" font-weight="700" fill="${ch === "M" ? "#fff" : "#000"}">${ch}</text>`;
+      return s;
+    };
+    if (t.tur === "k" || t.tur === "a") {
+      h += `<rect x="${sol}" y="${sol}" width="${G}" height="${G}" fill="${renk ? (t.tur === "k" ? "#e9f3f4" : "#4f5357") : "#fff"}"/>`;
+      if (t.tur === "k") h += `<rect x="${sol}" y="${sol}" width="${G}" height="${K}" fill="${renk ? "#ffd8b0" : "#ddd"}"/><rect x="${sol}" y="${sol + 6 * K}" width="${G}" height="${K}" fill="${renk ? "#dcc8f5" : "#ddd"}"/>`;
+      for (let i = 0; i <= n; i++) h += `<path d="M${sol + i * K} ${sol}V${sol + G}M${sol} ${sol + i * K}H${sol + G}" stroke="${renk && t.tur === "a" ? "#2f3235" : "#555"}" stroke-width="${i % n ? (renk && t.tur === "a" ? 1.6 : 0.7) : 1.6}"/>`;
+      if (t.tur === "k") t.s.forEach((s, r) => [...s].forEach((_, c) => { h += `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.38}" fill="none" stroke="${renk ? "#9fc3c7" : "#bbb"}"/>`; }));
+    } else if (t.tur === "q") {
+      h += `<rect x="${sol}" y="${sol}" width="${G}" height="${G}" fill="${renk ? "#e8d3ad" : "#fff"}" rx="3"/>`;
+      // tabla sınırları: komşu hücre başka tablaysa kalın çizgi
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const x = sol + c * K, y = sol + r * K, a = KULAMI[r][c];
+        if (renk) h += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${K - 3}" height="${K - 3}" fill="${["#ead2a4", "#d9bb86", "#e2c592", "#cfae78"][+"20100120223102103"["ABCDEFGHIJKLMNOPQ".indexOf(a)]]}"/>`;
+        if (c === n - 1 || KULAMI[r][c + 1] !== a) h += `<path d="M${x + K} ${y}V${y + K}" stroke="#3a2a12" stroke-width="2.6"/>`;
+        if (r === n - 1 || KULAMI[r + 1][c] !== a) h += `<path d="M${x} ${y + K}H${x + K}" stroke="#3a2a12" stroke-width="2.6"/>`;
+        if (c === 0) h += `<path d="M${x} ${y}V${y + K}" stroke="#3a2a12" stroke-width="2.6"/>`;
+        if (r === 0) h += `<path d="M${x} ${y}H${x + K}" stroke="#3a2a12" stroke-width="2.6"/>`;
+        h += `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.3}" fill="${renk ? "#b8955c" : "#fff"}" stroke="${renk ? "#8a6a38" : "#999"}"/>`;
+      }
+    } else {
+      for (const [a, b] of n === 6 ? [[0, 0], [0, 3], [3, 0], [3, 3]] : [[0, 0]]) h += `<rect x="${X(b) - K / 2 + 0.8}" y="${Y(a) - K / 2 + 0.8}" width="${3 * K - 1.6}" height="${3 * K - 1.6}" rx="6" fill="${renk ? "#c92a2a" : "#fff"}" stroke="${renk ? "#8d1414" : "#000"}" stroke-width="1.6"/>`;
+      t.s.forEach((s, r) => [...s].forEach((_, c) => { h += `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.38}" fill="${renk ? "#a51e1e" : "none"}" stroke="${renk ? "#7d1010" : "#aaa"}"/>`; }));
+    }
+    t.s.forEach((s, r) => [...s].forEach((ch, c) => { if (ch !== ".") h += tas(X(c), Y(r), ch); }));
+    (t.pul || []).forEach(([r, c]) => { h += `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.46}" fill="none" stroke="${renk ? "#1f6feb" : "#000"}" stroke-width="2.6"/>`; });
+    const isr = renk ? "#0b8a3e" : "#000";
+    (t.m || []).forEach(([r, c, k]) => { const x = X(c), y = Y(r), ch = t.s[r][c], dolu = "SMX".includes(ch) || (ch === "K" && renk);
+      if (k === "o") h += `<circle cx="${x}" cy="${y}" r="${K * 0.45}" fill="none" stroke="#fff" stroke-width="4.5"/><circle cx="${x}" cy="${y}" r="${K * 0.45}" fill="none" stroke="${isr}" stroke-width="2.6"/>`;
+      if (k === "n") h += `<circle cx="${x}" cy="${y}" r="${K * 0.46}" fill="none" stroke="#000" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+      if (k === "*" || k === "y") h += `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="17" fill="${dolu ? "#fff" : renk ? "#e8590c" : "#000"}" stroke="${dolu ? "#000" : "none"}" stroke-width="0.5">★</text>`;
+      if (k === "x") h += `<path d="M${x - 9} ${y - 9}L${x + 9} ${y + 9}M${x + 9} ${y - 9}L${x - 9} ${y + 9}" stroke="#fff" stroke-width="6"/><path d="M${x - 9} ${y - 9}L${x + 9} ${y + 9}M${x + 9} ${y - 9}L${x - 9} ${y + 9}" stroke="${renk ? "#c92a2a" : "#000"}" stroke-width="3"/>`; });
+    if (sol) for (let i = 0; i < n; i++) h += `<text x="${X(i)}" y="10" text-anchor="middle" font-size="10" font-weight="700" fill="#333">${HARF[i]}</text><text x="6" y="${Y(i) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#333">${i + 1}</text>`;
+    if (t.dokun) t.s.forEach((s, r) => [...s].forEach((_, c) => { h += `<rect class="dk-k" data-k="${HARF[c] + (r + 1)}" x="${X(c) - K / 2}" y="${Y(r) - K / 2}" width="${K}" height="${K}" rx="4"/>`; }));
+    return `<svg viewBox="0 0 ${sol + G + 2} ${sol + G + 2}" style="width:${boy};display:block;margin:auto" role="img" aria-label="oyun tahtası">${h}</svg>`;
+  }
+
+  // ---------- Mangala ----------
+  // b: 14 dizin (0-5 alt sıra A-F, 6 senin hazinen sağda, 7-12 üst sıra sağdan sola, 13 rakip hazinesi solda)
+  function mangala(t, boy, renk) {
+    const P = 44, ara = 6, HZ = 48, ust0 = 18, gen = HZ * 2 + 6 * P + 7 * ara + 12, govde = 2 * P + 3 * ara + 10, yuk = ust0 + govde + 34, x0 = 6 + HZ + ara;
+    let h = `<rect x="2" y="${ust0}" width="${gen - 4}" height="${govde}" rx="22" fill="${renk ? "#7a2e1e" : "#fff"}" stroke="${renk ? "#4a170c" : "#000"}" stroke-width="2"/>`;
+    const isaret = {}; (t.m || []).forEach(([i, k]) => { isaret[i] = k; });
+    const kuyu = (i, x, y, w, hh) => {
+      const n = t.b[i], cx = x + w / 2, cy = y + hh / 2;
+      let s = `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${Math.min(w, hh) / 2.3}" fill="${renk ? "#f3e2c4" : "#fff"}" stroke="${renk ? "#3a1208" : "#000"}" stroke-width="1.4"/>`;
+      const L = Math.min(n, 12);
+      for (let j = 0; j < L; j++) { const a = (j / Math.max(1, L)) * Math.PI * 2 + 0.4, rr = L <= 1 ? 0 : Math.min(w, hh) * (j % 2 ? 0.26 : 0.33); s += `<circle cx="${cx + Math.cos(a) * rr}" cy="${cy + Math.sin(a) * rr * (hh > w ? 1.6 : 1)}" r="3.6" fill="${renk ? ["#2c6e49", "#1d4e89", "#9c2c2c", "#c48a00"][j % 4] : "#bbb"}" opacity="0.85"/>`; }
+      s += `<text x="${cx}" y="${cy + 7}" text-anchor="middle" font-size="20" font-weight="800" fill="#000" stroke="#fff" stroke-width="3" paint-order="stroke">${n}</text>`;
+      const k = isaret[i];
+      if (k === "o") s += `<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${hh + 6}" rx="${Math.min(w, hh) / 2}" fill="none" stroke="${renk ? "#22c55e" : "#000"}" stroke-width="3.5"/>`;
+      if (k === "*") s += `<text x="${x + w - 4}" y="${y + 13}" text-anchor="middle" font-size="16" fill="${renk ? "#ffb703" : "#000"}" stroke="#000" stroke-width="0.6">★</text>`;
+      if (k === "x") s += `<path d="M${x + 4} ${y + 4}L${x + w - 4} ${y + hh - 4}M${x + w - 4} ${y + 4}L${x + 4} ${y + hh - 4}" stroke="${renk ? "#c92a2a" : "#000"}" stroke-width="3"/>`;
+      return s;
+    };
+    const ust = ust0 + ara + 4, alt = ust + P + ara + 2, etk = (x, y, m, b) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${b ? 12 : 10}" font-weight="${b ? 700 : 400}" fill="#222">${m}</text>`;
+    for (let j = 0; j < 6; j++) { const x = x0 + j * (P + ara); h += kuyu(12 - j, x, ust, P, P) + kuyu(j, x, alt, P, P) + etk(x + P / 2, ust0 - 5, "abcdef"[j], 1) + etk(x + P / 2, ust0 + govde + 14, "ABCDEF"[j], 1); }
+    const hx1 = 8, hx2 = x0 + 6 * (P + ara);
+    h += kuyu(13, hx1, ust, HZ - 4, 2 * P + ara) + kuyu(6, hx2, ust, HZ - 4, 2 * P + ara);
+    h += etk(hx1 + (HZ - 4) / 2, ust0 + govde + 14, "Rakip h.", 0) + etk(hx2 + (HZ - 4) / 2, ust0 + govde + 14, "Hazinen", 1);
+    h += `<text x="${gen / 2}" y="${yuk - 3}" text-anchor="middle" font-size="10" fill="#555">Alt sıra (A-F) senin · üst sıra (a-f) rakibin · taşlar sağa doğru dağıtılır →</text>`;
+    return `<svg viewBox="0 0 ${gen} ${yuk}" style="width:${boy};display:block;margin:auto" role="img" aria-label="Mangala tahtası">${h}</svg>`;
+  }
+
+  // ---------- Motif ----------
+  // s: satırlar; "." boş, "#" dolu, "1" ◣ sol alt, "2" ◤ sol üst, "3" ◥ sağ üst, "4" ◢ sağ alt. kart: siyah motif; tabla: renkli parçalar.
+  const MO_UCGEN = { 1: (x, y, k) => `M${x} ${y}V${y + k}H${x + k}Z`, 2: (x, y, k) => `M${x} ${y}H${x + k}L${x} ${y + k}Z`, 3: (x, y, k) => `M${x} ${y}H${x + k}V${y + k}Z`, 4: (x, y, k) => `M${x + k} ${y}V${y + k}H${x}Z` };
+  function motifIzgara(s, x0, y0, K, dolgu, cizgi) {
+    let h = "";
+    s.forEach((sat, r) => [...sat].forEach((ch, c) => { const x = x0 + c * K, y = y0 + r * K;
+      if (ch === "#") h += `<rect x="${x}" y="${y}" width="${K}" height="${K}" fill="${dolgu}"/>`;
+      else if (MO_UCGEN[ch]) h += `<path d="${MO_UCGEN[ch](x, y, K)}" fill="${dolgu}"/>`;
+      if (cizgi) h += `<rect x="${x}" y="${y}" width="${K}" height="${K}" fill="none" stroke="${cizgi}" stroke-width=".6"/>`; }));
+    return h;
+  }
+  function motifTek(s, x0, y0, K, kart, renk, etiket) {
+    const W = s[0].length * K, H = s.length * K, cer = kart ? 5 : 8;
+    let h = `<rect x="${x0 - cer}" y="${y0 - cer}" width="${W + 2 * cer}" height="${H + 2 * cer}" rx="${kart ? 4 : 6}" fill="${kart ? (renk ? "#d9c99a" : "#fff") : renk ? "#e3b878" : "#fff"}" stroke="#333" stroke-width="1.2"/>`;
+    h += `<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#fff" stroke="#333" stroke-width=".8"/>`;
+    const dolgu = kart ? "#111" : renk ? "#e4472e" : "url(#mo-tarama)";
+    h += motifIzgara(s, x0, y0, K, dolgu, kart ? "" : renk ? "#c9b48c" : "#bbb");
+    if (etiket) h += `<text x="${x0 + W / 2}" y="${y0 + H + cer + 14}" text-anchor="middle" font-size="13" font-weight="700" fill="#222">${etiket}</text>`;
+    return h;
+  }
+  const MO_DESEN = `<defs><pattern id="mo-tarama" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#999"/><path d="M0 0V4" stroke="#444" stroke-width="1.6"/></pattern></defs>`;
+  function motif(t, boy, renk) {
+    if (t.tur === "mo") { const K = t.parca ? 26 : 22, W = t.s[0].length * K, H = t.s.length * K;
+      if (t.parca) return `<svg viewBox="-4 -4 ${W + 8} ${H + 8}" style="width:${boy};max-width:${Math.max(18, W * 0.9)}mm;display:block;margin:auto">${MO_DESEN}${motifIzgara(t.s, 0, 0, K, renk ? "#e4472e" : "url(#mo-tarama)", "")}<path d="${outline(t.s, K)}" fill="none" stroke="#222" stroke-width="1.4"/></svg>`;
+      return `<svg viewBox="0 0 ${W + 20} ${H + 20}" style="width:${boy};display:block;margin:auto" role="img" aria-label="${t.kart ? "Motif kartı" : "Motif tablası"}">${MO_DESEN}${motifTek(t.s, 10, 10, K, t.kart, renk)}</svg>`; }
+    // mos: kart + seçenek tablaları
+    if (!t.ikili && t.sec.length === 4) { // kart solda büyük, seçenekler sağda 2 × 2
+      const K2 = 15, W2 = 4 * K2, ara2 = 30, KK = 22, WK = 4 * KK, bx = 10 + WK + 40;
+      let h2 = MO_DESEN + motifTek(t.kart, 10, 10 + (2 * W2 + ara2 - WK) / 2, KK, true, renk, "Kart");
+      h2 += `<path d="M${10 + WK + 12} ${10 + W2 + ara2 / 2}h14" stroke="#555" stroke-width="2" marker-end="url(#mo-ok)"/>`;
+      t.sec.forEach((s, i) => { h2 += motifTek(s, bx + (i % 2) * (W2 + 26), 10 + Math.floor(i / 2) * (W2 + ara2), K2, false, renk, "ABCD"[i]); });
+      return `<svg viewBox="0 0 ${bx + 2 * W2 + 26 + 12} ${2 * W2 + ara2 + 32}" style="width:${boy};display:block;margin:auto" role="img" aria-label="Motif kart ve tablalar"><defs><marker id="mo-ok" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#555"/></marker></defs>${h2}</svg>`;
+    }
+    const K = 15, W = 4 * K, ara = 22, n = t.sec.length, kartX = 10;
+    let h = MO_DESEN + motifTek(t.kart, kartX, 10, K, true, renk, "Kart");
+    const bas = kartX + W + 34; if (!t.ikili) h += `<path d="M${bas - 22} ${10 + W / 2}h14" stroke="#555" stroke-width="2" marker-end="url(#mo-ok)"/>`;
+    t.sec.forEach((s, i) => { h += motifTek(s, bas + i * (W + ara), 10, K, false, renk, t.ikili ? "Tabla" : "ABCD"[i]); });
+    const gen = bas + n * (W + ara) - ara + 12;
+    return `<svg viewBox="0 0 ${gen} ${W + 44}" style="width:${boy};display:block;margin:auto" role="img" aria-label="Motif kart ve tablalar"><defs><marker id="mo-ok" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#555"/></marker></defs>${h}</svg>`;
+  }
+  function outline(s, K) { // parça çerçevesi: her dolu parçanın kenarları (basit: hücre içi şekillerin dış çizgisi)
+    let d = ""; s.forEach((sat, r) => [...sat].forEach((ch, c) => { const x = c * K, y = r * K; if (ch === "#") d += `M${x} ${y}h${K}v${K}h${-K}Z`; else if (MO_UCGEN[ch]) d += MO_UCGEN[ch](x, y, K); })); return d;
+  }
+
+  // ---------- Kâğıt-kalem bulmacaları (Oyuncu Beyinler türleri) ----------
+  function islemSVG(t, boy, renk) { // 3×3 işlem karesi: hücreler, aralarında işlemler, sonda sonuçlar
+    const K = 34, A = 22, P = (i) => 10 + i * (K + A), I = t.islem, mavi = new Set((t.mavi || []).map((x) => x.join())); let h = "";
+    const op = (x, y, o) => `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="#333">${o}</text>`;
+    for (let r = 0; r < 3; r++) { for (let c = 0; c < 3; c++) { const x = P(c), y = P(r);
+        h += `<rect x="${x}" y="${y}" width="${K}" height="${K}" rx="4" fill="${mavi.has(r + "," + c) ? (renk ? "#bfe0ff" : "#ddd") : "#fff"}" stroke="#222" stroke-width="1.6"/>`;
+        if (t.h[r][c]) h += `<text x="${x + K / 2}" y="${y + K / 2 + 7}" text-anchor="middle" font-size="19" font-weight="700">${t.h[r][c]}</text>`;
+        if (c < 2) h += op(x + K + A / 2, y + K / 2, I.so[r][c]); if (r < 2) h += op(x + K / 2, y + K + A / 2, I.uo[c][r]); }
+      h += op(P(3) - A / 2 + 2, P(r) + K / 2, "=") + `<rect x="${P(3) + 2}" y="${P(r)}" width="${K + 6}" height="${K}" rx="4" fill="#eef3e8" stroke="#666"/><text x="${P(3) + 5 + K / 2}" y="${P(r) + K / 2 + 7}" text-anchor="middle" font-size="16" font-weight="700">${I.sat[r]}</text>`; }
+    for (let c = 0; c < 3; c++) h += op(P(c) + K / 2, P(3) - A / 2 + 2, "=") + `<rect x="${P(c)}" y="${P(3) + 2}" width="${K}" height="${K}" rx="4" fill="#eef3e8" stroke="#666"/><text x="${P(c) + K / 2}" y="${P(3) + K / 2 + 9}" text-anchor="middle" font-size="16" font-weight="700">${I.sut[c]}</text>`;
+    const G = P(3) + K + 14;
+    return `<svg viewBox="0 0 ${G + 8} ${G}" style="width:${boy};display:block;margin:auto" role="img" aria-label="İşlem karesi">${h}</svg>`;
+  }
+
+  // ---------- kâğıt-kalem 2. parti çizimleri ----------
+  const KK_RENK = [["Kırmızı", "K", "#d62828"], ["Turuncu", "T", "#f77f00"], ["Sarı", "S", "#f6c90e"], ["Yeşil", "Y", "#2a9d4b"], ["Mavi", "M", "#1e88e5"], ["Lacivert", "L", "#283593"], ["Pembe", "P", "#e91e8c"], ["Gri", "G", "#9e9e9e"], ["Bordo", "B", "#7b1e3a"]];
+  const MF_R = [["#d62828", "K"], ["#f6c90e", "S"], ["#1e88e5", "M"]];
+  const PENTO_RENK = { F: "#f4a259", I: "#5b8e7d", L: "#e76f51", N: "#8ab17d", P: "#f6bd60", T: "#84a59d", U: "#9b5de5", V: "#f28482", W: "#00bbf9", X: "#fee440", Y: "#90be6d", Z: "#c9ada7" };
+  const koyuMu = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 150; };
+  function sekilCiz(sk, x, y, s, fill, stroke) {
+    const a = s / 2;
+    if (sk === 0) return `<rect x="${x - a + 1}" y="${y - a + 1}" width="${s - 2}" height="${s - 2}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`;
+    if (sk === 1) return `<circle cx="${x}" cy="${y}" r="${a - 1}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`;
+    return `<path d="M${x} ${y - a + 1}L${x + a - 1} ${y + a - 1}H${x - a + 1}Z" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  }
+  function ogeCiz(tur, o, x, y, s) {
+    if (tur === "colours") { const [, h, c] = KK_RENK[o]; return `<circle cx="${x}" cy="${y}" r="${s / 2 - 0.5}" fill="${c}" stroke="#222" stroke-width=".8"/><text x="${x}" y="${y + s * 0.2}" text-anchor="middle" font-size="${s * 0.52}" font-weight="800" fill="${koyuMu(c) ? "#fff" : "#111"}">${h}</text>`; }
+    if (tur === "numbers") return `<text x="${x}" y="${y + s * 0.32}" text-anchor="middle" font-size="${s * 0.85}" font-weight="800" fill="#111">${o + 1}</text>`;
+    const sk = Math.floor(o / 3), [c, h] = MF_R[o % 3];
+    return sekilCiz(sk, x, y, s, c, "#222") + `<text x="${x}" y="${y + s * (sk === 2 ? 0.32 : 0.2)}" text-anchor="middle" font-size="${s * 0.42}" font-weight="800" fill="${koyuMu(c) ? "#fff" : "#111"}">${h}</text>`;
+  }
+  function ozCiz(oz, x, y, s) { // Metaforms: yalnız renk (baklava) ya da yalnız şekil (içi boş)
+    if (oz.renk != null) { const [c, h] = MF_R[oz.renk], a = s / 2; return `<path d="M${x} ${y - a}L${x + a} ${y}L${x} ${y + a}L${x - a} ${y}Z" fill="${c}" stroke="#222" stroke-width="1" stroke-dasharray="2 1.5"/><text x="${x}" y="${y + s * 0.18}" text-anchor="middle" font-size="${s * 0.42}" font-weight="800" fill="${koyuMu(c) ? "#fff" : "#111"}">${h}</text>`; }
+    return sekilCiz(oz.sekil, x, y, s, "#fff", "#222") + `<text x="${x}" y="${y + s * 0.22}" text-anchor="middle" font-size="${s * 0.45}" font-weight="700" fill="#555">?</text>`;
+  }
+  const isaretCiz = (k, x, y, s) => k === "v" ? `<path d="M${x - s * 0.3} ${y}l${s * 0.22} ${s * 0.25}l${s * 0.4} -${s * 0.5}" fill="none" stroke="#2a9d4b" stroke-width="${s * 0.16}" stroke-linecap="round" stroke-linejoin="round"/>`
+    : k === "x" ? `<path d="M${x - s * 0.27} ${y - s * 0.27}l${s * 0.54} ${s * 0.54}M${x + s * 0.27} ${y - s * 0.27}l-${s * 0.54} ${s * 0.54}" stroke="#111" stroke-width="${s * 0.13}" stroke-linecap="round"/>`
+    : `<text x="${x}" y="${y + s * 0.33}" text-anchor="middle" font-size="${s * 0.9}" fill="#5a3ea8">★</text>`;
+  function kartSVG(t, boy, renk) {
+    const T = t.kart, tur = T.tur, P = T.ipucu, CW = 80, CH = 62, k = 13, ust = tur === "numbers" ? 6 : 26;
+    let h = "";
+    if (tur !== "numbers") { h += `<text x="2" y="15" font-size="10" font-weight="700" fill="#333">${tur === "colours" ? "Kullanılan renkler:" : "Kullanılan parçalar:"}</text>`;
+      for (let o = 0; o < 9; o++) h += ogeCiz(tur, o, 112 + o * 19, 11, 15); }
+    P.forEach((p, i) => { const x = (i % 4) * (CW + 4), y = ust + Math.floor(i / 4) * (CH + 4);
+      h += `<rect x="${x}" y="${y}" width="${CW}" height="${CH}" rx="5" fill="#fff" stroke="#999" stroke-width=".8"/>`;
+      if (p.tip === "komsu") { const yat = p.yon === "s", a = 20, gx = x + CW / 2 - (yat ? a : a / 2), gy = y + 8;
+        [0, 1].forEach((j) => { const cx = gx + (yat ? j * a : 0), cy = gy + (yat ? 0 : j * a); h += `<rect x="${cx}" y="${cy}" width="${a}" height="${a}" fill="#fff" stroke="#333" stroke-width="1.2" stroke-dasharray="3 2"/>` + ogeCiz(tur, p.oge[j], cx + a / 2, cy + a / 2, 15); });
+        h += `<text x="${x + CW / 2}" y="${y + CH - 5}" text-anchor="middle" font-size="7.5" fill="#555">tablonun bir yerinde</text>`; return; }
+      const L = p.oz ? [ozCiz(p.oz, x + 11, y + 20, 15)] : p.oge ? p.oge.map((o, j) => ogeCiz(tur, o, x + 11, y + 14 + j * 18, 15)) : [];
+      h += L.join("");
+      const gx = x + 24, gy = y + 6, isr = p.tip === "gelemez" ? "x" : p.tip === "toplam" || tur === "numbers" ? "*" : "v";
+      for (let c = 0; c < 9; c++) { const cx = gx + (c % 3) * (k + 1), cy = gy + Math.floor(c / 3) * (k + 1);
+        h += `<rect x="${cx}" y="${cy}" width="${k}" height="${k}" fill="#fff" stroke="#333" stroke-width="1"/>`;
+        if (p.hucre.includes(c)) h += isaretCiz(isr, cx + k / 2, cy + k / 2, k); }
+      if (p.tip === "toplam") h += `<text x="${gx + 21}" y="${y + CH - 6}" text-anchor="middle" font-size="10" font-weight="800" fill="#111">${p.hucre.map(() => "★").join("+")} = ${p.top}</text>`; });
+    const satir = Math.max(1, Math.ceil(P.length / 4)), sx = 4 * (CW + 4) + 8, sk = 22, sy = ust + 14;
+    h += `<text x="${sx + sk * 1.5}" y="${sy - 4}" text-anchor="middle" font-size="10" font-weight="800">Çözüm</text>`;
+    const soru = new Set(T.soru);
+    for (let c = 0; c < 9; c++) { const cx = sx + (c % 3) * sk, cy = sy + Math.floor(c / 3) * sk;
+      h += `<rect x="${cx}" y="${cy}" width="${sk}" height="${sk}" fill="${soru.has(c) ? (renk ? "#bfe0ff" : "#e4e4e4") : "#fff"}" stroke="#111" stroke-width="1.3"/>`;
+      if (T.cozum) h += ogeCiz(tur, T.cozum[c], cx + sk / 2, cy + sk / 2, 17); else if (soru.has(c)) h += `<text x="${cx + sk / 2}" y="${cy + sk / 2 + 6}" text-anchor="middle" font-size="16" font-weight="800">?</text>`; }
+    const W = sx + 3 * sk + 4, H = Math.max(ust + satir * (CH + 4), sy + 3 * sk + 4);
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:${boy};display:block;margin:auto" role="img" aria-label="kart bulmaca">${h}</svg>`;
+  }
+  function piramitSVG(t, boy, renk) {
+    const P = t.piramit, N = P.length, A = 32, R = 15, Hs = 29, cx = 44 + (N * A) / 2, ok = new Set(t.okSatir || []), sec = t.secim;
+    let h = "";
+    P.forEach((sat, i) => { const y = 18 + i * Hs, x0 = cx - (i * A) / 2;
+      if (ok.has(i)) { const xa = x0 - R - 6; h += `<path d="M${xa - 22} ${y}H${xa - 6}" stroke="${renk ? "#d62828" : "#000"}" stroke-width="4"/><path d="M${xa} ${y}l-9 -6v12z" fill="${renk ? "#d62828" : "#000"}"/>`; }
+      sat.forEach((v, j) => { const x = x0 + j * A, s = sec && sec[i] === j;
+        h += `<circle cx="${x}" cy="${y}" r="${R}" fill="${s ? (renk ? "#bfe0ff" : "#cfcfcf") : "#fff"}" stroke="#222" stroke-width="1.6"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="16" font-weight="700">${v}</text>`; }); });
+    return `<svg viewBox="0 0 ${2 * cx} ${N * Hs + 8}" style="width:${boy};display:block;margin:auto" role="img" aria-label="bulmaca">${h}</svg>`;
+  }
+  function kkSVG(t, boy, renk) {
+    if (t.piramit) return piramitSVG(t, boy, renk);
+    if (t.kart) return kartSVG(t, boy, renk);
+    if (t.islem) return islemSVG(t, boy, renk);
+    const K = 30, n = t.n, m = t.m, ustL = (t.ust || []).map((x) => String(x).split(" ").filter((y) => y !== "")), solL = (t.sol || []).map((x) => String(x));
+    const ustH = t.ust ? (t.nono ? Math.max(1, ...ustL.map((x) => x.length)) * 13 + 8 : 22) : 6, solW = t.sol ? (t.nono ? Math.max(1, ...solL.map((x) => x.length)) * 8 + 12 : 24) : 6;
+    const sagW = (t.sag ? 24 : 6) + (t.parcalar ? 140 : 0), altH = t.alt ? 22 : 6, x0 = solW + (t.ok ? 8 : 0) + (t.okSatir ? 26 : 0), y0 = ustH + (t.ok ? 8 : 0), W = x0 + m * K + sagW, H = Math.max(y0 + n * K + altH, t.parcalar ? Math.ceil(t.parcalar.length / 2) * 62 + 4 : 0);
+    const X = (c) => x0 + c * K, Y = (r) => y0 + r * K, kume = (L) => new Set((L || []).map((x) => x[0] + "," + x[1]));
+    const mavi = kume(t.mavi), soru = kume(t.soru), golge = kume(t.golge), yildiz = kume(t.yildiz), gemi = kume(t.gemi), gemiS = kume(t.gemiSabit), siyah = kume(t.siyah), icK = kume(t.ic), boya = {}; (t.boya || []).forEach(([r, c, a]) => { boya[r + "," + c] = a; });
+    const kakuro = {}; (t.kakuro || []).forEach((k) => { kakuro[k.r + "," + k.c] = k; });
+    let h = `<rect x="${X(0)}" y="${Y(0)}" width="${m * K}" height="${n * K}" fill="#fff"/>`;
+    for (let r = 0; r < n; r++) for (let c = 0; c < m; c++) { const k = r + "," + c, x = X(c), y = Y(r);
+      if (mavi.has(k) || soru.has(k)) h += `<rect x="${x}" y="${y}" width="${K}" height="${K}" fill="${renk ? "#bfe0ff" : "#e2e2e2"}"/>`;
+      if (icK.has(k)) h += `<rect x="${x}" y="${y}" width="${K}" height="${K}" fill="${renk ? "#e7f3dc" : "#eeeeee"}"/>`;
+      if (boya[k]) h += `<rect x="${x}" y="${y}" width="${K}" height="${K}" fill="${renk ? PENTO_RENK[boya[k]] : "#fff"}"/><text x="${x + K / 2}" y="${y + K / 2 + 6}" text-anchor="middle" font-size="16" font-weight="800" fill="#111">${boya[k]}</text>`;
+      if (siyah.has(k)) h += `<rect x="${x}" y="${y}" width="${K}" height="${K}" fill="#1b1b1b"/>`;
+      if (kakuro[k]) { const q = kakuro[k]; h += `<rect x="${x}" y="${y}" width="${K}" height="${K}" fill="${renk ? "#c9d1da" : "#bdbdbd"}"/>`;
+        if (q.a || q.s) h += `<path d="M${x} ${y}L${x + K} ${y + K}" stroke="#333" stroke-width="1"/>`;
+        if (q.s) h += `<text x="${x + K - 2}" y="${y + 11}" text-anchor="end" font-size="10.5" font-weight="800" fill="#111">${q.s}</text>`;
+        if (q.a) h += `<text x="${x + 2}" y="${y + K - 3}" font-size="10.5" font-weight="800" fill="#111">${q.a}</text>`; }
+      if (golge.has(k)) h += `<rect x="${x + 1}" y="${y + 1}" width="${K - 2}" height="${K - 2}" fill="${renk ? "#e8590c" : "#222"}"/>`;
+      if (gemi.has(k) || gemiS.has(k)) h += `<rect x="${x + 4}" y="${y + 4}" width="${K - 8}" height="${K - 8}" rx="7" fill="${renk ? "#e8735a" : "#555"}"/>`;
+      if (yildiz.has(k)) h += `<text x="${x + K / 2}" y="${y + K / 2 + 8}" text-anchor="middle" font-size="22" fill="${renk ? "#f4a100" : "#000"}">★</text>`;
+      if (t.abc && !t.h[r][c] && !yildiz.has(k)) h += `<circle cx="${x + K / 2}" cy="${y + K / 2}" r="2.6" fill="#222"/>`;
+      const v = t.h[r][c]; if (v) h += `<text x="${x + K / 2}" y="${y + K / 2 + (t.kafes ? 10 : 7)}" text-anchor="middle" font-size="${t.kafes ? 16 : 18}" font-weight="700" fill="#111">${v}</text>`;
+      else if (soru.has(k)) h += `<text x="${x + K / 2}" y="${y + K / 2 + 7}" text-anchor="middle" font-size="18" font-weight="800" fill="${renk ? "#1f4e79" : "#000"}">?</text>`; }
+    if (!t.cit && !t.abc) { for (let i = 0; i <= n; i++) h += `<path d="M${X(0)} ${Y(i)}H${X(m)}" stroke="#888" stroke-width=".8"/>`;
+      for (let j = 0; j <= m; j++) h += `<path d="M${X(j)} ${Y(0)}V${Y(n)}" stroke="#888" stroke-width=".8"/>`; }
+    if (t.ic) for (let r = 0; r < n; r++) for (let c = 0; c < m; c++) if (icK.has(r + "," + c)) { const d = (a, b) => !icK.has(a + "," + b), st = `stroke="${renk ? "#c0392b" : "#000"}" stroke-width="3.4" stroke-linecap="round"`;
+      if (d(r - 1, c)) h += `<path d="M${X(c)} ${Y(r)}H${X(c + 1)}" ${st}/>`; if (d(r + 1, c)) h += `<path d="M${X(c)} ${Y(r + 1)}H${X(c + 1)}" ${st}/>`;
+      if (d(r, c - 1)) h += `<path d="M${X(c)} ${Y(r)}V${Y(r + 1)}" ${st}/>`; if (d(r, c + 1)) h += `<path d="M${X(c + 1)} ${Y(r)}V${Y(r + 1)}" ${st}/>`; }
+    if (t.cit) for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) h += `<circle cx="${X(j)}" cy="${Y(i)}" r="2.3" fill="#111"/>`;
+    const YR = ["#1f6fb2", "#c0392b", "#2a9d4b", "#8e44ad", "#d35400", "#16a085"];
+    (t.yol || []).forEach((L, i) => { h += `<path d="M${L.map(([r, c]) => `${X(c) + K / 2} ${Y(r) + K / 2}`).join("L")}" fill="none" stroke="${renk ? YR[i % YR.length] : "#222"}" stroke-width="${t.abc ? 4 : 3.4}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`; });
+    (t.okSatir || []).forEach((r) => { const y = Y(r) + K / 2, xa = X(0) - 4; h += `<path d="M${xa - 20} ${y}H${xa - 6}" stroke="${renk ? "#e8a400" : "#000"}" stroke-width="4"/><path d="M${xa} ${y}l-9 -6v12z" fill="${renk ? "#e8a400" : "#000"}"/>`; });
+    if (t.kose) h += `<text x="${X(0) - 4}" y="${Y(0) - 6}" text-anchor="end" font-size="11" font-weight="800" fill="#1f3550">${t.kose}</text>`;
+    (t.parcalar || []).forEach((p, i) => { const px = X(m) + 18 + (i % 2) * 66, py = 4 + Math.floor(i / 2) * 62, q = 10;
+      p.hucre.forEach(([r, c]) => { h += `<rect x="${px + c * q}" y="${py + r * q}" width="${q}" height="${q}" fill="${renk ? PENTO_RENK[p.ad] : "#d9d9d9"}" stroke="#222" stroke-width=".9"/>`; });
+      h += `<text x="${px + 46}" y="${py + 16}" font-size="15" font-weight="800" fill="#111">${p.ad}</text>`; });
+    if (t.bolge) for (let r = 0; r < n; r++) for (let c = 0; c < m; c++) { const b = t.bolge[r][c];
+      if (c < m - 1 && t.bolge[r][c + 1] !== b) h += `<path d="M${X(c + 1)} ${Y(r)}V${Y(r + 1)}" stroke="#111" stroke-width="3"/>`;
+      if (r < n - 1 && t.bolge[r + 1][c] !== b) h += `<path d="M${X(c)} ${Y(r + 1)}H${X(c + 1)}" stroke="#111" stroke-width="3"/>`; }
+    if (t.abc) h += `<rect x="${X(0) - 2}" y="${Y(0) - 2}" width="${m * K + 4}" height="${n * K + 4}" rx="10" fill="none" stroke="#111" stroke-width="2.2"/>`;
+    else if (!t.cit) h += `<rect x="${X(0)}" y="${Y(0)}" width="${m * K}" height="${n * K}" fill="none" stroke="#111" stroke-width="3"/>`;
+    (t.kafes || []).forEach((k) => { h += `<text x="${X(k.c) + 3}" y="${Y(k.r) + 10}" font-size="9.5" font-weight="700" fill="#333">${k.e}</text>`; });
+    (t.esit || []).forEach((e) => { const yatay = e.yon === "s", x = yatay ? X(e.c + 1) : X(e.c) + K / 2, y = yatay ? Y(e.r) + K / 2 : Y(e.r + 1), b = e.b;
+      const yol = b === ">" ? `M${x - 4} ${y - 5}L${x + 4} ${y}L${x - 4} ${y + 5}` : b === "<" ? `M${x + 4} ${y - 5}L${x - 4} ${y}L${x + 4} ${y + 5}` : b === "v" ? `M${x - 5} ${y - 4}L${x} ${y + 4}L${x + 5} ${y - 4}` : `M${x - 5} ${y + 4}L${x} ${y - 4}L${x + 5} ${y + 4}`;
+      h += `<rect x="${x - 6}" y="${y - 6}" width="12" height="12" fill="#fff"/><path d="${yol}" fill="none" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`; });
+    const yaz = (x, y, v, b) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${b || 14}" font-weight="700" fill="#1f3550">${v}</text>`;
+    (t.ust || []).forEach((v, c) => { if (t.nono) ustL[c].forEach((s2, i) => { h += yaz(X(c) + K / 2, ustH - 4 - (ustL[c].length - 1 - i) * 13 + (t.ok ? 8 : 0), s2, 12); }); else if (v !== "") h += yaz(X(c) + K / 2, Y(0) - 7, v); });
+    (t.alt || []).forEach((v, c) => { if (v !== "") h += yaz(X(c) + K / 2, Y(n) + 16, v); });
+    (t.sol || []).forEach((v, r) => { if (v !== "") h += `<text x="${X(0) - 6}" y="${Y(r) + K / 2 + 5}" text-anchor="end" font-size="${t.nono ? 12 : 14}" font-weight="700" fill="#1f3550">${v}</text>`; });
+    (t.sag || []).forEach((v, r) => { if (v !== "") h += yaz(X(m) + 12, Y(r) + K / 2 + 5, v); });
+    if (t.ok === "kosegen") h += `<path d="M${X(0) - 14} ${Y(0) - 14}L${X(0) - 2} ${Y(0) - 2}" stroke="${renk ? "#e8590c" : "#000"}" stroke-width="3"/><path d="M${X(0) - 2} ${Y(0) - 2}l-8 -2l6 -6z" fill="${renk ? "#e8590c" : "#000"}"/>`;
+    if (t.ok === "ters") h += `<path d="M${X(m) + 14} ${Y(0) - 14}L${X(m) + 2} ${Y(0) - 2}" stroke="${renk ? "#e8590c" : "#000"}" stroke-width="3"/><path d="M${X(m) + 2} ${Y(0) - 2}l8 -2l-6 -6z" fill="${renk ? "#e8590c" : "#000"}"/>`;
+    return `<svg viewBox="0 0 ${W + 4} ${H + 4}" style="width:${boy};display:block;margin:auto" role="img" aria-label="bulmaca">${h}</svg>`;
+  }
+
+  function tahta(t, boy, renk) {
+    if (!t) return "";
+    if (t.tur === "kk") return kkSVG(t, boy, renk);
+    if (t.tur === "mo" || t.tur === "mos") return motif(t, boy, renk);
+    if (t.tur === "e") return eqTahta(t, boy, renk);
+    if (t.tur === "m") return mangala(t, boy, renk);
+    return izgara(t, boy, renk);
+  }
+  G.CIZIM = { tahta, eqGosterge, EQ_AD, KULAMI };
+})(window);
