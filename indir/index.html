@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akıl Oyunları Eğitmen Masası · İndir</title>
+<meta name="claude:search" content="Bir öğretmen uygulamasının indirme sayfası örneği. Tanıtım videosu, Windows için indirme düğmesi, üç adımda kurulum, özellik kartları ve tam sürüm açma kodunun nasıl alınacağını anlatan bölüm ile kod isteme formu içerir. Lacivert ve turuncu renkli ürün tanıtım sitesi.">
+<link rel="artifact-thumbnail" href="img/poster.jpg">
+<link rel="icon" href="img/ikon.png">
+<style>
+  /* Satışta değiştirilecek tek yer: aşağıdaki SATIS nesnesi (script) ve İNDİRME dosya adları */
+  :root { --lac: #0c1828; --lac2: #14283f; --tur: #e0693f; --alt: #e6b44f; --kag: #fbf8f2; --yazi: #1d2733; --soluk: #5d6b7c; --cizgi: #e6dfd2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--yazi); background: var(--kag); }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.15; margin: 0 0 .4em; }
+  a { color: inherit; }
+  .kap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .onizleme { background: var(--alt); color: #3a2a00; text-align: center; font-size: 14px; padding: 8px 16px; }
+  header.ust { background: var(--lac); color: #fff; }
+  header.ust .kap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .marka { display: flex; align-items: center; gap: 12px; font-weight: 700; text-decoration: none; }
+  .marka img { width: 38px; height: 38px; }
+  .marka small { display: block; font-weight: 400; font-size: 12px; opacity: .75; }
+  nav a { margin-left: 22px; text-decoration: none; opacity: .85; font-size: 15px; } nav a:hover { opacity: 1; }
+  .kahraman { background: radial-gradient(1200px 500px at 80% 0, #1d3a5c 0, var(--lac) 60%); color: #fff; padding: 64px 0 72px; }
+  .kahraman .kap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; }
+  .kahraman h1 { font-size: clamp(38px, 5vw, 60px); }
+  .kahraman h1 em { color: var(--tur); font-style: normal; }
+  .kahraman p.alt { color: #c6d2e0; font-size: 19px; max-width: 34em; }
+  .dugmeler { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .dugme { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 12px; font-weight: 700; text-decoration: none; border: 2px solid transparent; cursor: pointer; font-size: 16px; }
+  .dugme.ana { background: var(--tur); color: #fff; } .dugme.ana:hover { background: #c95a33; }
+  .dugme.ikinci { border-color: rgba(255,255,255,.35); color: #fff; background: transparent; }
+  .dugme.pasif { border-color: rgba(255,255,255,.18); color: rgba(255,255,255,.55); cursor: default; }
+  .dugme small { font-weight: 400; opacity: .8; }
+  .not-k { font-size: 14px; color: #9fb0c4; margin-top: 12px; }
+  video { width: 100%; border-radius: 16px; box-shadow: 0 30px 70px rgba(0,0,0,.5); display: block; background: #000; }
+  section { padding: 72px 0; } section.acik { background: #fff; border-top: 1px solid var(--cizgi); border-bottom: 1px solid var(--cizgi); }
+  .bolum-ust { max-width: 720px; margin-bottom: 36px; } .bolum-ust h2 { font-size: 38px; } .bolum-ust p { color: var(--soluk); font-size: 18px; }
+  .etiket { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tur); margin-bottom: 8px; }
+  .adimlar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: a; }
+  .adim { background: #fff; border: 1px solid var(--cizgi); border-radius: 16px; padding: 26px; position: relative; }
+  .adim::before { counter-increment: a; content: counter(a); position: absolute; top: -18px; left: 22px; width: 38px; height: 38px; border-radius: 50%; background: var(--lac); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .adim h3 { margin-top: 8px; font-size: 22px; } .adim p { color: var(--soluk); margin: 0; }
+  .ozellik { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+  .kart { background: var(--kag); border: 1px solid var(--cizgi); border-radius: 16px; overflow: hidden; }
+  .kart img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; object-position: top left; border-bottom: 1px solid var(--cizgi); }
+  .kart div { padding: 18px 22px 22px; } .kart h3 { font-size: 21px; } .kart p { margin: 0; color: var(--soluk); }
+  .lisans { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: start; }
+  .lisans img { width: 100%; border-radius: 14px; border: 1px solid var(--cizgi); box-shadow: 0 16px 40px rgba(12,24,40,.12); }
+  ol.akis { padding-left: 0; list-style: none; counter-reset: l; margin: 0; }
+  ol.akis li { counter-increment: l; padding: 0 0 18px 52px; position: relative; }
+  ol.akis li::before { content: counter(l); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 10px; background: var(--tur); color: #fff; font-weight: 800; display: grid; place-items: center; }
+  ol.akis b { display: block; }
+  .kod { font: 700 20px Consolas, monospace; letter-spacing: .12em; background: var(--lac); color: var(--alt); padding: 2px 10px; border-radius: 6px; }
+  form.iste { background: #fff; border: 1px solid var(--cizgi); border-radius: 16px; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+  form.iste label { font-size: 14px; font-weight: 600; display: grid; gap: 4px; } form.iste .tam { grid-column: 1 / -1; }
+  form.iste input { font: inherit; padding: 10px 12px; border: 1px solid #cfc6b6; border-radius: 10px; }
+  form.iste input[name=cihaz] { font: 700 18px Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
+  form.iste button { background: var(--tur); color: #fff; border: 0; justify-content: center; }
+  #istekSonuc { display: none; grid-column: 1 / -1; white-space: pre-wrap; background: var(--kag); border: 1px dashed #cfc6b6; border-radius: 10px; padding: 14px; font-size: 15px; }
+  .platform { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .platform .p { border: 1px solid var(--cizgi); border-radius: 16px; padding: 24px; background: #fff; }
+  .platform .p h3 { font-size: 22px; } .platform .p p { color: var(--soluk); margin: 0 0 16px; font-size: 15px; }
+  .platform .dugme.ana { width: 100%; justify-content: center; }
+  .platform .dugme.yakinda { width: 100%; justify-content: center; background: #eee8dc; color: #8a8170; cursor: default; }
+  details { background: #fff; border: 1px solid var(--cizgi); border-radius: 12px; padding: 16px 20px; margin-bottom: 10px; }
+  details summary { font-weight: 700; cursor: pointer; } details p { color: var(--soluk); margin: 10px 0 0; }
+  footer { background: var(--lac); color: #aab8ca; padding: 36px 0; font-size: 14px; }
+  footer .kap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .bildiri { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--lac); color: #fff; padding: 12px 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.3); display: none; max-width: 90vw; }
+  @media (max-width: 860px) {
+    .kahraman .kap, .lisans, .ozellik, .adimlar, .platform { grid-template-columns: 1fr; } nav { display: none; }
+    form.iste { grid-template-columns: 1fr; } .adimlar { gap: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="onizleme" id="onizleme">Örnek sayfa (önizleme). Satış başlayınca satıcı adı, iletişim ve indirme dosyası buraya yazılır; bu şerit kaldırılır.</div>
+<header class="ust"><div class="kap">
+  <a class="marka" href="#"><img src="img/ikon.png" alt=""><span>Eğitmen Masası<small>Akıl ve Zeka Oyunları</small></span></a>
+  <nav><a href="#nasil">Nasıl başlarım?</a><a href="#ozellikler">Neler var?</a><a href="#kod">Açma kodu</a><a href="#sss">Sorular</a></nav>
+</div></header>
+
+<div class="kahraman"><div class="kap">
+  <div>
+    <div class="etiket" style="color:var(--alt)">Akıl ve zeka oyunları öğretmenleri için</div>
+    <h1>Yıllık plan, ders, kâğıt ve veli notu <em>tek masada</em></h1>
+    <p class="alt">Bilgisayarınıza ya da akıllı tahtanıza kurun; bütün yıl hafta hafta hazır. İnternet gerekmez.</p>
+    <div class="dugmeler">
+      <a class="dugme ana" href="EgitmenMasasi_Kurulum_0.8.0.exe" data-indir>⬇ Windows için indir <small>7 MB · ücretsiz deneme</small></a>
+      <a class="dugme ikinci" href="#kod">Tam sürüm kodu al</a>
+    </div>
+    <div class="not-k">Windows 10 ve 11 · Edge ya da Chrome ile çalışır · Sürüm 0.8.0</div>
+  </div>
+  <video src="tanitim.mp4" poster="img/poster.jpg" controls playsinline preload="none"></video>
+</div></div>
+
+<section id="nasil"><div class="kap">
+  <div class="bolum-ust"><div class="etiket">3 adımda başlayın</div><h2>İndir, dene, kodu gir</h2><p>Deneme sürümü hemen açılır. Beğenirseniz aynı programa açma kodunu girersiniz; yeniden kurmanız gerekmez.</p></div>
+  <div class="adimlar">
+    <div class="adim"><h3>İndir ve kur</h3><p>Kurulum dosyasına çift tıklayın, "Evet" deyin. Masaüstünüze <b>Eğitmen Masası</b> simgesi gelir.</p></div>
+    <div class="adim"><h3>Ücretsiz deneyin</h3><p>Planın ilk 2 haftası, 1 sınıf ve örnek etkinlik kâğıtları açıktır. Deneme kâğıtlarında "DEMO" yazısı görünür.</p></div>
+    <div class="adim"><h3>Tam sürümü açın</h3><p>Programdaki 8 harfli <b>cihaz kodunu</b> satıcıya gönderin; size bu bilgisayara özel <b>açma kodu</b> gelir.</p></div>
+  </div>
+</div></section>
+
+<section class="acik" id="ozellikler"><div class="kap">
+  <div class="bolum-ust"><div class="etiket">Neler var?</div><h2>Öğretmenin bütün yılı hazır</h2></div>
+  <div class="ozellik">
+    <div class="kart"><img src="img/04-yillik.jpg" alt="Yıllık plan ekranı" loading="lazy"><div><h3>Ders saatinize göre yıllık plan</h3><p>Oyunları seçin; kaç ders saati gerektiğini hesaplar, yetmezse "iki konuyu tek saate sıkıştırayım mı?" diye sorar.</p></div></div>
+    <div class="kart"><img src="img/kagit.jpg" alt="Etkinlik kâğıdı" loading="lazy" style="object-position:center top"><div><h3>Haftada 5 etkinlik kâğıdı</h3><p>Renkli ya da siyah-beyaz, cevap anahtarıyla. Sorular oyun motorlarıyla üretildi ve doğrulandı.</p></div></div>
+    <div class="kart"><img src="img/11c-dokun-dogru.jpg" alt="Dokunarak etkinlik" loading="lazy"><div><h3>Akıllı tahtada dokunarak etkinlik</h3><p>Öğrenci tahtaya gelir, dokunur, "Doğru mu?" ile kontrol eder. Taktikler animasyonla anlatılır.</p></div></div>
+    <div class="kart"><img src="img/12-veli.jpg" alt="Veli notu" loading="lazy"><div><h3>Veliye tek tuşla bilgi notu</h3><p>O gün yapılanları işaretleyin; mesaj hazırlanır, WhatsApp veli grubuna ya da tek veliye gider. Akşam 20.00'de hatırlatır.</p></div></div>
+  </div>
+</div></section>
+
+<section id="kod"><div class="kap">
+  <div class="bolum-ust"><div class="etiket">Tam sürüm</div><h2>Açma kodunu nasıl alırım?</h2><p>Kod, kurduğunuz bilgisayara özeldir. Şifre ya da hesap açmanız gerekmez.</p></div>
+  <div class="lisans">
+    <div>
+      <ol class="akis">
+        <li><b>Programı açın, ⋯ menüsünden "Lisans"a girin.</b>Ekranda 8 harfli cihaz kodunuz yazar, örneğin <span class="kod">AAH9 ZAHW</span>.</li>
+        <li><b>Cihaz kodunu satıcıya gönderin.</b>Programdaki "WhatsApp ile kod iste" düğmesi mesajı hazır yazar. Ya da aşağıdaki formu doldurun.</li>
+        <li><b>Ödeme sonrası açma kodunuz gelir.</b>10 karakterlik kod, örneğin <span class="kod">XXXXX-XXXXX</span>.</li>
+        <li><b>Kodu Lisans ekranına yazıp "Etkinleştir"e basın.</b>Bütün yıl, bütün kâğıtlar ve dokunmatik etkinlikler açılır; demo yazısı kalkar.</li>
+      </ol>
+      <form class="iste" id="iste">
+        <label>Ad soyad<input name="ad" required autocomplete="name"></label>
+        <label>Okul / kurum<input name="okul" required></label>
+        <label>Cihaz kodu (8 harf)<input name="cihaz" required maxlength="9" placeholder="AAAA BBBB"></label>
+        <label>Telefon (isteğe bağlı)<input name="tel" inputmode="tel" autocomplete="tel"></label>
+        <button class="dugme tam" type="submit">Açma kodu iste</button>
+        <div id="istekSonuc"></div>
+      </form>
+    </div>
+    <img src="img/lisans.jpg" alt="Programdaki Lisans ekranı: cihaz kodu ve açma kodu alanı" loading="lazy">
+  </div>
+</div></section>
+
+<section class="acik"><div class="kap">
+  <div class="bolum-ust"><div class="etiket">Hangi cihazda?</div><h2>Bilgisayar, akıllı tahta, telefon</h2><p>Her cihaz için ayrı açma kodu verilir.</p></div>
+  <div class="platform">
+    <div class="p"><h3>Windows bilgisayar</h3><p>Windows 10/11 bilgisayar ve Windows'lu akıllı tahtalar. Kurulum 1 dakika.</p><a class="dugme ana" href="EgitmenMasasi_Kurulum_0.8.0.exe" data-indir>⬇ İndir (7 MB)</a></div>
+    <div class="p"><h3>Pardus akıllı tahta</h3><p>Okullardaki ETAP/Pardus tahtalar için kurulum paketi.</p><span class="dugme yakinda">Yakında</span></div>
+    <div class="p"><h3>Android telefon / tablet</h3><p>Veli notu ve 20.00 hatırlatması için cebinizde.</p><span class="dugme yakinda">Yakında</span></div>
+  </div>
+</div></section>
+
+<section id="sss"><div class="kap" style="max-width:860px">
+  <div class="bolum-ust"><div class="etiket">Sorular</div><h2>Sık sorulanlar</h2></div>
+  <details><summary>Kurarken "Windows bilgisayarınızı korudu" uyarısı çıktı</summary><p>Yeni yayımlanan programlarda Windows bu uyarıyı gösterebilir. "Ek bilgi"ye, sonra "Yine de çalıştır"a basın. Dosyayı yalnız bu sayfadan indirin.</p></details>
+  <details><summary>İnternet gerekiyor mu?</summary><p>Hayır. Program bilgisayarınızda çalışır. Yalnız veli notunu WhatsApp'a göndermek ve kod istemek için internet gerekir.</p></details>
+  <details><summary>Planlarım ve sınıflarım nerede duruyor?</summary><p>Yalnız sizin bilgisayarınızda. Hiçbir bilgi bize gönderilmez; velilerin telefon numaraları da bilgisayarınızda kalır. Programı güncelleyince ya da yeniden kurunca bilgileriniz korunur.</p></details>
+  <details><summary>Bilgisayarımı değiştirirsem ne olur?</summary><p>Açma kodu bilgisayara özeldir. Yeni bilgisayarın cihaz kodunu satıcıya gönderin; size yeni kod verilir.</p></details>
+  <details><summary>Okuldaki bütün bilgisayarlara nasıl kurarım?</summary><p>Bilişim sorumlusu kurulumu pencere açmadan yapabilir: <code>EgitmenMasasi_Kurulum_0.8.0.exe /sessiz</code></p></details>
+  <details><summary>Nasıl kaldırırım?</summary><p>Ayarlar › Uygulamalar listesinden "Akıl Oyunları Eğitmen Masası"nı seçip Kaldır'a basın. Planlarınızın da silinip silinmeyeceğini program size sorar.</p></details>
+</div></section>
+
+<footer><div class="kap">
+  <div><b style="color:#fff">Akıl Oyunları Eğitmen Masası</b><br><span id="satisAd">Satıcı bilgisi</span></div>
+  <div id="satisIletisim">İletişim bilgisi satış başlayınca yazılır.</div>
+</div></footer>
+<div class="bildiri" id="bildiri"></div>
+
+<script>
+  // Satış başlayınca yalnız burası doldurulur (telefon: WhatsApp numarası, 05xx...)
+  const SATIS = { ad: "", telefon: "", eposta: "", onizleme: true };
+  const $ = (s) => document.querySelector(s);
+  const bildir = (m) => { const b = $("#bildiri"); b.textContent = m; b.style.display = "block"; clearTimeout(bildir.t); bildir.t = setTimeout(() => (b.style.display = "none"), 4200); };
+  if (!SATIS.onizleme) $("#onizleme").remove();
+  if (SATIS.ad) $("#satisAd").textContent = SATIS.ad;
+  if (SATIS.telefon || SATIS.eposta) $("#satisIletisim").textContent = [SATIS.telefon && "WhatsApp: " + SATIS.telefon, SATIS.eposta].filter(Boolean).join(" · ");
+  if (SATIS.onizleme) document.querySelectorAll("[data-indir]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); bildir("Önizleme: gerçek sitede bu düğme kurulum dosyasını (EgitmenMasasi_Kurulum_0.8.0.exe) indirir."); }));
+  const telNo = (t) => { let d = String(t || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "90" + d.slice(1); if (d.length === 10 && d.startsWith("5")) d = "90" + d; return d; };
+  $("#iste").addEventListener("submit", (e) => {
+    e.preventDefault(); const f = new FormData(e.target), ck = String(f.get("cihaz")).toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (ck.length !== 8) { bildir("Cihaz kodu 8 harf olmalı. Programda ⋯ › Lisans ekranında yazar."); return; }
+    const metin = `Merhaba, Eğitmen Masası tam sürüm açma kodu istiyorum.\nAd soyad: ${f.get("ad")}\nOkul: ${f.get("okul")}\nCihaz kodu: ${ck}\nPlatform: Windows bilgisayar` + (f.get("tel") ? `\nTelefon: ${f.get("tel")}` : "");
+    if (SATIS.telefon) { window.open("https://wa.me/" + telNo(SATIS.telefon) + "?text=" + encodeURIComponent(metin), "_blank", "noopener"); return; }
+    if (SATIS.eposta) { location.href = "mailto:" + SATIS.eposta + "?subject=" + encodeURIComponent("Eğitmen Masası açma kodu") + "&body=" + encodeURIComponent(metin); return; }
+    const s = $("#istekSonuc"); s.style.display = "block"; s.textContent = "Önizleme: satış başlayınca bu mesaj satıcının WhatsApp'ına hazır gider:\n\n" + metin;
+  });
+</script>
+</body>
+</html>
