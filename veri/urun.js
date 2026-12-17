@@ -1,7 +1,7 @@
 // Ürün ayarları. Paketleme betikleri platform alanını değiştirir: "tahta" (akıllı tahta: Pardus .deb / Windows ZIP), "telefon" (Android APK), "web" (deneme).
 // Açma kodu platforma özeldir: tahta kodu telefonda, telefon kodu tahtada çalışmaz.
 window.URUN = {
-  ad: "Akıl Oyunları Eğitmen Masası",
+  ad: "Akıl ve Zeka Oyunları Masası",
   surum: "0.8.0",
   platform: "web",
   // Satış ve destek iletişimi (satışı yapacak kişi/şirket bilgisi buraya yazılır; boşsa gösterilmez)

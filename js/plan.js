@@ -240,7 +240,7 @@
       const [g, an, uy, s] = sure([1, 2.4, 3.6, 1]);
       bolumler = [
         { ad: "Giriş", dk: g, maddeler: [`Dikkat çekme: "${a.soru || "Bu oyunda kazanmanın sırrı ne olabilir?"}"`, a.tur === "taktik" ? "Önceki derste öğrenilen kuralı/taktiği bir örnek konumla hatırlatma." : "Oyun kutusunu ve parçaları gösterme, öğrencilerin tahminlerini alma.", "Dersin hedefini söyleme: " + a.ozet] },
-        { ad: "Geliştirme · Anlatım", dk: an, maddeler: [...anlat(a), "Akıllı tahtada 'Ders anlatımı' sunumu; 'Birlikte yapalım' soruları sınıfla çözülür.", "Ustasından dinle: konuyla ilgili usta videosu izletilir (eklendiyse)."] },
+        { ad: "Geliştirme · Anlatım", dk: an, maddeler: [...anlat(a), "Akıllı tahtada 'Ders anlatımı' sunumu; 'Birlikte yapalım' soruları sınıfla çözülür."] },
         { ad: "Geliştirme · Uygulama", dk: uy, maddeler: [ayar.bicim === "istasyon" ? "İstasyon düzeni: ana oyun masalarında konu uygulanır, öteki masalarda öğrenilmiş oyunlar oynanır; süre bitince masalar yer değiştirir." : "Bütün sınıf aynı oyunu eşleşmeli oynar; set yetmezse fazla öğrenciler hakem/gözlemci olur, sonra rol değiştirilir.", a.tur === "taktik" ? "Maç sırasında taktik fırsatı doğunca öğrenci elini kaldırır, öğretmen konumu sınıfa gösterir." : "İlk maçlarda kurallar yüksek sesle söylenerek oynanır."] },
         { ad: "Sonuç", dk: s, maddeler: ["Özetleme: " + (a.ozet || a.ad), K.length ? `Çıkış kartı: ${K[0].ad} kâğıdından 2 soru.` : "Çıkış kartı: bugün öğrendiğin bir kuralı yaz."] }];
       if (ek === 1 && ik) bolumler.splice(3, 0, { ad: "Grup oyunu", dk: 0, maddeler: [`Zaman kalırsa ${ik.ad}.`] });
