@@ -36,7 +36,9 @@
   const rozetKat = (k) => `<span class="rozet ${k}">${esc((KAT[k] || {}).kisa || k)}</span>`;
   const BILGI = { tam: "Bilgi tam", kismi: "Teyit edilmeli", eksik: "Bilgi eksik" };
   // etkinlik listeleri: önce turnuva oyunları (TAZOF sırası), sonra etkinliği olan öteki oyunlar
-  const etkOyunlari = () => [...new Set(PLAN.TURNUVA_SIRA.concat(tumOyunlar().filter((o) => PLAN.etkL(o)).map((o) => o.id)))].filter((id) => oyun(id));
+  // aynı kâğıt dizisini paylaşan oyunlar (Q-bitz ailesi; kâğıt-kalem sürümü olan kutu oyunları) tek sekmede görünür
+  const etkOyunlari = () => { const goruldu = new Set(); return [...new Set(PLAN.TURNUVA_SIRA.concat(tumOyunlar().filter((o) => PLAN.etkL(o) && !(o.kat !== "kagit" && /^KK:/.test(o.etk || ""))).map((o) => o.id)))]
+    .filter((id) => { const o = oyun(id); if (!o) return false; const a = PLAN.etkAnahtar(o); if (goruldu.has(a)) return false; goruldu.add(a); return true; }); };
 
   // ---------- sınıflar ve ayarlar ----------
   const VARSAYILAN_SECIM = ["kure", "mangala", "pentago", "equilibrio", "motif", "kulami", "abluka", "reversi", "qbitz", "qbitz-extreme", "qbitz-junior", "qwirkle", "triangle-game", "skippity", "dizios", "look-look", "iq-puzzler-pro", "iq-fit",

@@ -170,7 +170,7 @@
     for (const h of plan) {
       const a = h.ana, K = [];
       const birimler = [a, h.ek].filter(Boolean);
-      const anlatilan = birimler.filter((u) => u.kat === "turnuva" && etkVar(u.oyun) && (u.konular || []).some((k) => boyut(u.oyun, k)));
+      const anlatilan = birimler.filter((u) => u.kat !== "kagit" && etkVar(u.oyun) && (u.konular || []).some((k) => boyut(u.oyun, k)));
       if (anlatilan.length) {
         anlatilan.forEach((u) => ogret(u.oyun, u.konular));
         const yeni = anlatilan.flatMap((u) => u.konular.filter((k) => boyut(u.oyun, k)).map((k) => [u.oyun, k]));

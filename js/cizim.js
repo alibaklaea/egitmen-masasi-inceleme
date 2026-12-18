@@ -1,4 +1,4 @@
-// Oyun tahtası çizimleri (SVG). t.tur: p Pentago · k Küre · m Mangala · a Abluka · q Kulami · e Equilibrio · p3 tek Pentago tablası
+// Oyun tahtası çizimleri (SVG). t.tur: p Pentago · k Küre · m Mangala · a Abluka · q Kulami · e Equilibrio · p3 tek Pentago tablası · r Reversi
 // renk: true ekran (renkli), false baskı (siyah-beyaz, toner az). t.dokun: dokunmatik kareler (data-k="C4").
 (function (G) {
   "use strict";
@@ -48,8 +48,8 @@
       if (!renk && (ch === "M" || ch === "T" || ch === "K")) s += `<text x="${x}" y="${y + 4.2}" text-anchor="middle" font-size="12" font-weight="700" fill="${ch === "M" ? "#fff" : "#000"}">${ch}</text>`;
       return s;
     };
-    if (t.tur === "k" || t.tur === "a") {
-      h += `<rect x="${sol}" y="${sol}" width="${G}" height="${G}" fill="${renk ? (t.tur === "k" ? "#e9f3f4" : "#4f5357") : "#fff"}"/>`;
+    if (t.tur === "k" || t.tur === "a" || t.tur === "r") {
+      h += `<rect x="${sol}" y="${sol}" width="${G}" height="${G}" fill="${renk ? ({ k: "#e9f3f4", a: "#4f5357", r: "#2e8b57" })[t.tur] : "#fff"}"/>`;
       if (t.tur === "k") h += `<rect x="${sol}" y="${sol}" width="${G}" height="${K}" fill="${renk ? "#ffd8b0" : "#ddd"}"/><rect x="${sol}" y="${sol + 6 * K}" width="${G}" height="${K}" fill="${renk ? "#dcc8f5" : "#ddd"}"/>`;
       for (let i = 0; i <= n; i++) h += `<path d="M${sol + i * K} ${sol}V${sol + G}M${sol} ${sol + i * K}H${sol + G}" stroke="${renk && t.tur === "a" ? "#2f3235" : "#555"}" stroke-width="${i % n ? (renk && t.tur === "a" ? 1.6 : 0.7) : 1.6}"/>`;
       if (t.tur === "k") t.s.forEach((s, r) => [...s].forEach((_, c) => { h += `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.38}" fill="none" stroke="${renk ? "#9fc3c7" : "#bbb"}"/>`; }));
@@ -120,11 +120,11 @@
       if (cizgi) h += `<rect x="${x}" y="${y}" width="${K}" height="${K}" fill="none" stroke="${cizgi}" stroke-width=".6"/>`; }));
     return h;
   }
-  function motifTek(s, x0, y0, K, kart, renk, etiket) {
+  function motifTek(s, x0, y0, K, kart, renk, etiket, qb) { // qb: Q-bitz renkleri (beyaz kart, mavi küp tepsisi)
     const W = s[0].length * K, H = s.length * K, cer = kart ? 5 : 8;
-    let h = `<rect x="${x0 - cer}" y="${y0 - cer}" width="${W + 2 * cer}" height="${H + 2 * cer}" rx="${kart ? 4 : 6}" fill="${kart ? (renk ? "#d9c99a" : "#fff") : renk ? "#e3b878" : "#fff"}" stroke="#333" stroke-width="1.2"/>`;
+    let h = `<rect x="${x0 - cer}" y="${y0 - cer}" width="${W + 2 * cer}" height="${H + 2 * cer}" rx="${kart ? 4 : 6}" fill="${kart ? (renk ? (qb ? "#f4f6fb" : "#d9c99a") : "#fff") : renk ? (qb ? "#3a4a66" : "#e3b878") : "#fff"}" stroke="#333" stroke-width="1.2"/>`;
     h += `<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#fff" stroke="#333" stroke-width=".8"/>`;
-    const dolgu = kart ? "#111" : renk ? "#e4472e" : "url(#mo-tarama)";
+    const dolgu = kart ? "#111" : renk ? (qb ? "#1e5fbf" : "#e4472e") : "url(#mo-tarama)";
     h += motifIzgara(s, x0, y0, K, dolgu, kart ? "" : renk ? "#c9b48c" : "#bbb");
     if (etiket) h += `<text x="${x0 + W / 2}" y="${y0 + H + cer + 14}" text-anchor="middle" font-size="13" font-weight="700" fill="#222">${etiket}</text>`;
     return h;
@@ -133,19 +133,19 @@
   function motif(t, boy, renk) {
     if (t.tur === "mo") { const K = t.parca ? 26 : 22, W = t.s[0].length * K, H = t.s.length * K;
       if (t.parca) return `<svg viewBox="-4 -4 ${W + 8} ${H + 8}" style="width:${boy};max-width:${Math.max(18, W * 0.9)}mm;display:block;margin:auto">${MO_DESEN}${motifIzgara(t.s, 0, 0, K, renk ? "#e4472e" : "url(#mo-tarama)", "")}<path d="${outline(t.s, K)}" fill="none" stroke="#222" stroke-width="1.4"/></svg>`;
-      return `<svg viewBox="0 0 ${W + 20} ${H + 20}" style="width:${boy};display:block;margin:auto" role="img" aria-label="${t.kart ? "Motif kartı" : "Motif tablası"}">${MO_DESEN}${motifTek(t.s, 10, 10, K, t.kart, renk)}</svg>`; }
+      return `<svg viewBox="0 0 ${W + 20} ${H + 20}" style="width:${boy};display:block;margin:auto" role="img" aria-label="${t.kart ? "Motif kartı" : "Motif tablası"}">${MO_DESEN}${motifTek(t.s, 10, 10, K, t.kart, renk, "", t.qb)}</svg>`; }
     // mos: kart + seçenek tablaları
     if (!t.ikili && t.sec.length === 4) { // kart solda büyük, seçenekler sağda 2 × 2
       const K2 = 15, W2 = 4 * K2, ara2 = 30, KK = 22, WK = 4 * KK, bx = 10 + WK + 40;
-      let h2 = MO_DESEN + motifTek(t.kart, 10, 10 + (2 * W2 + ara2 - WK) / 2, KK, true, renk, "Kart");
+      let h2 = MO_DESEN + motifTek(t.kart, 10, 10 + (2 * W2 + ara2 - WK) / 2, KK, true, renk, "Kart", t.qb);
       h2 += `<path d="M${10 + WK + 12} ${10 + W2 + ara2 / 2}h14" stroke="#555" stroke-width="2" marker-end="url(#mo-ok)"/>`;
-      t.sec.forEach((s, i) => { h2 += motifTek(s, bx + (i % 2) * (W2 + 26), 10 + Math.floor(i / 2) * (W2 + ara2), K2, false, renk, "ABCD"[i]); });
+      t.sec.forEach((s, i) => { h2 += motifTek(s, bx + (i % 2) * (W2 + 26), 10 + Math.floor(i / 2) * (W2 + ara2), K2, false, renk, "ABCD"[i], t.qb); });
       return `<svg viewBox="0 0 ${bx + 2 * W2 + 26 + 12} ${2 * W2 + ara2 + 32}" style="width:${boy};display:block;margin:auto" role="img" aria-label="Motif kart ve tablalar"><defs><marker id="mo-ok" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#555"/></marker></defs>${h2}</svg>`;
     }
     const K = 15, W = 4 * K, ara = 22, n = t.sec.length, kartX = 10;
-    let h = MO_DESEN + motifTek(t.kart, kartX, 10, K, true, renk, "Kart");
+    let h = MO_DESEN + motifTek(t.kart, kartX, 10, K, true, renk, "Kart", t.qb);
     const bas = kartX + W + 34; if (!t.ikili) h += `<path d="M${bas - 22} ${10 + W / 2}h14" stroke="#555" stroke-width="2" marker-end="url(#mo-ok)"/>`;
-    t.sec.forEach((s, i) => { h += motifTek(s, bas + i * (W + ara), 10, K, false, renk, t.ikili ? "Tabla" : "ABCD"[i]); });
+    t.sec.forEach((s, i) => { h += motifTek(s, bas + i * (W + ara), 10, K, false, renk, t.ikili ? "Tabla" : "ABCD"[i], t.qb); });
     const gen = bas + n * (W + ara) - ara + 12;
     return `<svg viewBox="0 0 ${gen} ${W + 44}" style="width:${boy};display:block;margin:auto" role="img" aria-label="Motif kart ve tablalar"><defs><marker id="mo-ok" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#555"/></marker></defs>${h}</svg>`;
   }
