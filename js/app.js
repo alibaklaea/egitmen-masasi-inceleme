@@ -140,7 +140,7 @@
     sinifSecCiz(); bugunCiz(); $("#sahne").onclick = null; $("#sahne").oninput = null; $("#sahne").onchange = null; const lm = $("#lisansMenu span"); if (lm) lm.textContent = demo() ? "Lisans (deneme)" : "Lisans";
     document.documentElement.style.setProperty("--ust-h", $("#ust").offsetHeight + "px");
     const f = sayfalar[ad] || (() => sahne(`<div class="kart" style="max-width:640px"><h1>Sayfa bulunamadı</h1><p>Bu bağlantı eskimiş ya da yanlış yazılmış olabilir.</p><div class="dugmeler"><a class="dugme ana" href="#ana">Bu haftaya git</a><a class="dugme" href="#hosgeldin">Ana sayfa</a></div></div>`));
-    if (!sinif() && !["kurulum", "oyunlar", "oyun", "ekle", "eksikler", "ustasindan", "kagitlar", "kagitkalem", "dokun", "lisans", "anlat", "veli", "hesap", "yedek"].includes(ad)) { $$(".yan a[data-s]").forEach((a) => a.classList.toggle("secili", a.dataset.s === "hosgeldin")); sayfalar.hosgeldin(); return; }
+    if (!sinif() && !["turnuva", "kurulum", "oyunlar", "oyun", "ekle", "eksikler", "ustasindan", "kagitlar", "kagitkalem", "dokun", "lisans", "anlat", "veli", "hesap", "yedek"].includes(ad)) { $$(".yan a[data-s]").forEach((a) => a.classList.toggle("secili", a.dataset.s === "hosgeldin")); sayfalar.hosgeldin(); return; }
     const eksik = PLAN.etkEksik(etkGerek(ad, arg)), tur = ++yonTur;
     if (eksik.length) { // soru dosyaları gelince, arada başka çizim olmadıysa aynı sayfayı yeniden çiz
       sahne('<div class="kart yukleniyor" role="status"><p>Etkinlik soruları yükleniyor…</p></div>');
@@ -655,8 +655,11 @@
   // ---------- sınıf turnuvası (İsviçre sistemi / herkes herkesle) ----------
   // Veri sınıf başına "turnuva.<sınıf>" anahtarında; motor js/turnuva.js (window.TURNUVA).
   const TR = window.TURNUVA;
-  const trListe = () => oku("turnuva." + aktif, []);
-  const trKaydet = (L) => yaz("turnuva." + aktif, L);
+  // sınıf kurulmadıysa da çalışır: turnuvalar "turnuva._" altında tutulur
+  const trAnahtar = () => "turnuva." + (sinif() ? aktif : "_");
+  const trSinif = () => sinif() || { ad: "Sınıf", veliler: [] };
+  const trListe = () => oku(trAnahtar(), []);
+  const trKaydet = (L) => yaz(trAnahtar(), L);
   const trBul = (id) => trListe().find((t) => t.id === id);
   const trGuncelle = (t) => { const L = trListe(), i = L.findIndex((x) => x.id === t.id); if (i >= 0) L[i] = t; else L.unshift(t); return trKaydet(L); };
   const SONUC = [["1-0", "1 – 0"], ["½", "½ – ½"], ["0-1", "0 – 1"]];
@@ -690,7 +693,7 @@
 
   sayfalar.turnuva = (id, alt, ek) => {
     if (!TR) { sahne('<div class="uyari">Turnuva modülü yüklenemedi. Sayfayı yenileyin.</div>'); return; }
-    const s = sinif();
+    const s = trSinif();
     if (id === "yeni") return trYeni(s, alt);
     const t = id && trBul(id);
     if (id && !t) { sahne(`<div class="kart"><h1>Turnuva bulunamadı</h1><p>Silinmiş ya da başka bir sınıfa ait olabilir.</p><a class="dugme" href="#turnuva">Turnuvalar</a></div>`); return; }
@@ -698,21 +701,35 @@
     if (t && alt === "yazdir") return trYazdir(t);
     if (t) return trDetay(t);
     const L = trListe();
-    sahne(`<div class="sayfa-ust"><div><h1>Sınıf turnuvası</h1><p>${esc(s.ad)} · İsviçre sistemi ya da herkes herkesle eşleştirme, puan tablosu, tahtada gösterim ve yazdırma.</p></div><a class="dugme ana" href="#turnuva/yeni">＋ Yeni turnuva</a></div>
+    sahne(`<div class="sayfa-ust"><div><h1>Sınıf turnuvası</h1><p>${sinif() ? esc(s.ad) + " · " : ""}İsviçre sistemi ya da herkes herkesle eşleştirme, puan tablosu, tahtada gösterim ve yazdırma.</p></div><a class="dugme ana" href="#turnuva/yeni">＋ Yeni turnuva</a></div>
       ${L.length ? `<div class="izgara">${L.map((t) => { const ti = trSimdiki(t), bitti = trBitti(t), lider = TR.tablo(t.oyuncular, t.turlar)[0];
         return `<a class="kart tr-kart" href="#turnuva/${esc(t.id)}"><div class="dugmeler" style="gap:6px">${bitti ? '<span class="rozet tam">bitti</span>' : `<span class="rozet">${ti + 1}. tur / ${t.turSay}</span>`}<span class="rozet">${SISTEM[t.sistem]}</span></div>
           <h3>${esc(t.ad)}</h3><p>${t.oyuncular.length} öğrenci${t.oyun && oyun(t.oyun) ? " · " + esc(oyun(t.oyun).ad) : ""} · ${tarihYaz(t.tarih, true)}${t.turlar.some(TR.turTamam) ? `<br>${bitti ? "Birinci" : "Önde"}: <b>${esc(trAd(t)(lider.id))}</b> (${puanYaz(lider.puan)})` : ""}</p></a>`; }).join("")}</div>`
-        : `<div class="kart"><h3>Henüz turnuva yok</h3><p>Öğrenci listesini bir kez girin; eşleşmeleri, renkleri (ilk hamleyi) ve puan tablosunu uygulama tutar. Dönem sonu turnuva haftalarında da buradan başlayabilirsiniz.</p><a class="dugme ana" href="#turnuva/yeni">İlk turnuvayı başlat</a></div>`}`);
+        : `<div class="kart"><h3>Henüz turnuva yok</h3><p>Öğrenci listesini bir kez girin; eşleşmeleri, renkleri (ilk hamleyi) ve puan tablosunu uygulama tutar. Dönem sonu turnuva haftalarında da buradan başlayabilirsiniz.</p><div class="dugmeler"><a class="dugme ana" href="#turnuva/yeni">İlk turnuvayı başlat</a><button class="dugme" type="button" data-tr="ornek">Örnek turnuva yükle</button></div><p class="not">Örnek turnuva, 16 öğrencili ve üç turu oynanmış bir İsviçre turnuvasıdır; ekranları denemek içindir, istediğinizde silebilirsiniz.</p></div>`}`);
+    $("#sahne").onclick = (e) => { if (!e.target.closest('[data-tr="ornek"]')) return; const t = trOrnek(); if (trGuncelle(t)) location.hash = "#turnuva/" + t.id; };
   };
+  // Örnek turnuva: 16 öğrenci, 5 tur İsviçre; 3 tur oynanmış, 4. tur eşleşmiş (sonuç bekliyor). Sonuçlar sabit tohumla üretilir.
+  function trOrnek() {
+    const adlar = ["Ayşe Yılmaz", "Mehmet Demir", "Zeynep Kaya", "Ali Çelik", "Elif Şahin", "Can Öztürk", "Defne Arslan", "Emir Doğan", "Ela Koç", "Yusuf Aydın", "Nehir Kurt", "Kerem Özdemir", "Asel Polat", "Ömer Yıldız", "Duru Aksoy", "Aras Güneş"];
+    const O = veliListesiOku(adlar.join("\n")).map((v) => ({ id: v.id, ad: v.ogrenci })), guc = {}; O.forEach((o, i) => { guc[o.id] = 16 - i; });
+    let r = 11; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    const t = { id: "t" + Date.now().toString(36), ad: "Örnek turnuva: Küre", oyun: "kure", sistem: "isvicre", renk: true, tarih: PLAN.iso(new Date()), oyuncular: O, turSay: 5, turlar: [], ornek: true };
+    for (let i = 0; i < 4; i++) {
+      const tur = { ...TR.isvicre(O, t.turlar, [], true), yok: [] };
+      if (i < 3) tur.masalar.forEach((m) => { const fark = guc[m.a] - guc[m.b], x = rnd(); m.s = x < 0.12 ? "½" : x < 0.5 + fark / 40 ? "1-0" : "0-1"; });
+      t.turlar.push(tur);
+    }
+    return t;
+  }
 
   function trYeni(s, haftaNo) {
-    const P = plan(), h = haftaNo && P && P.plan.find((x) => x.no === +haftaNo);
+    const P = sinif() && plan(), h = haftaNo && P && P.plan.find((x) => x.no === +haftaNo);
     const ikili = tumOyunlar().filter((o) => o.kat === "turnuva" || o.kat === "strateji");
     const onOyun = h && h.ana && (h.ana.oyunlar || [])[0] || "";
     const isimler = (s.veliler || []).map((v) => v.ogrenci).join("\n");
-    sahne(`<div class="sayfa-ust"><div><h1>Yeni turnuva</h1><p>${esc(s.ad)}${h ? ` · ${h.no}. hafta: ${esc(h.ana.ad)}` : ""}</p></div><a class="dugme" href="#turnuva">‹ Turnuvalar</a></div>
+    sahne(`<div class="sayfa-ust"><div><h1>Yeni turnuva</h1><p>${sinif() ? esc(s.ad) : "Sınıf planı kurmadan da kullanabilirsiniz; öğrenci adlarını aşağıya yazın."}${h ? ` · ${h.no}. hafta: ${esc(h.ana.ad)}` : ""}</p></div><a class="dugme" href="#turnuva">‹ Turnuvalar</a></div>
       <form class="kart" id="trForm"><div class="form">
-        <label>Turnuvanın adı<input name="ad" required value="${esc(h ? h.ana.ad : `${s.ad} sınıf turnuvası`)}"></label>
+        <label>Turnuvanın adı<input name="ad" required value="${esc(h ? h.ana.ad : sinif() ? `${s.ad} sınıf turnuvası` : "Sınıf turnuvası")}"></label>
         <label>Oyun<select name="oyun"><option value="">Seçmeden devam et</option>${ikili.map((o) => `<option value="${esc(o.id)}"${o.id === onOyun ? " selected" : ""}>${esc(o.ad)}</option>`).join("")}</select></label>
         <label>Eşleştirme<select name="sistem"><option value="isvicre">İsviçre sistemi (kalabalık sınıf)</option><option value="herkes">Herkes herkesle (8 kişi ve altı)</option></select></label>
         <label>Tur sayısı<input name="turSay" type="number" min="1" max="60" value="5"><small class="not" id="trTurNot"></small></label>
@@ -783,7 +800,7 @@
   // Baskı: o turun eşleşme kâğıdı (masalara asılır / hakem sonucu yazar) ve puan tablosu
   function trYazdir(t) {
     const ti = trSimdiki(t), tur = t.turlar[ti], ad = trAd(t), g = genel(), D = TR.durum(t.oyuncular, t.turlar.slice(0, ti));
-    const ust = (b) => `<div class="k-ust"><b>${g.okul ? esc(g.okul) + " · " : ""}${esc(t.ad)}</b><span>${esc(sinif().ad)} · ${b}</span></div>`;
+    const ust = (b) => `<div class="k-ust"><b>${g.okul ? esc(g.okul) + " · " : ""}${esc(t.ad)}</b><span>${esc(trSinif().ad)} · ${b}</span></div>`;
     const esl = `<div class="a4">${ust(`${ti + 1}. tur eşleşmeleri`)}<h1>${ti + 1}. tur</h1><p class="k-yon">${t.renk !== false ? "Soldaki öğrenci beyaz taşlarla (ilk hamle) oynar. " : ""}Maç bitince sonucu masadaki öğrenciler birlikte yazar: kazanan 1, kaybeden 0, berabere ½.</p>
       <table class="gp tr-baski"><tr><th>Masa</th><th>${t.renk !== false ? "Beyaz (ilk hamle)" : "1. oyuncu"}</th><th>Puan</th><th>Sonuç</th><th>${t.renk !== false ? "Siyah" : "2. oyuncu"}</th><th>Puan</th></tr>
       ${tur.masalar.map((m, i) => `<tr><td>${i + 1}</td><td>${esc(ad(m.a))}</td><td>${puanYaz(D[m.a].puan)}</td><td>${m.s ? esc(SONUC.find((x) => x[0] === m.s)[1]) : "____ – ____"}</td><td>${esc(ad(m.b))}</td><td>${puanYaz(D[m.b].puan)}</td></tr>`).join("")}
