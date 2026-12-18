@@ -1,4 +1,4 @@
-/* Ana sayfa süsü: gerçekçi 3B kum saati (three.js r180).
+/* Ana sayfa süsü: gerçekçi 3B kum saati (three.js r180): gümüş kapaklı, şeffaf tüplü, mavi kumlu (zeka oyunu süre saati).
    Paket: js/kum3b.js (IIFE, file:// altında çalışır, dış dosya/doku yok; dokular kodla üretilir).
    Derleme (three@0.180.0 ve esbuild kurulu bir klasörü NODE_PATH olarak verin):
      NODE_PATH=<klasör>/node_modules npx esbuild araclar/kum-saati/main.js --bundle --minify --format=iife --outfile=js/kum3b.js
@@ -16,7 +16,7 @@ const H = 0.9;          // cam haznenin boyun ile kapak arası yüksekliği
 const KALIN = 0.012;    // cam kalınlığı
 const SEG = 56;         // dönel yüzey dilim sayısı
 // cam haznenin iç yarıçapı, boyundan (y=0) kapağa (y=H) doğru; Catmull-Rom ile yumuşatılır
-const KONTROL = [[0, 0.032], [0.05, 0.05], [0.12, 0.12], [0.24, 0.24], [0.38, 0.32], [0.52, 0.345], [0.66, 0.32], [0.78, 0.25], [0.86, 0.2], [0.9, 0.19]];
+const KONTROL = [[0, 0.03], [0.05, 0.045], [0.15, 0.1], [0.3, 0.19], [0.45, 0.27], [0.6, 0.33], [0.72, 0.36], [0.82, 0.372], [0.9, 0.375]];
 function catmull(t, p0, p1, p2, p3) { const t2 = t * t, t3 = t2 * t; return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); }
 function yaricap(y) { // y: 0..H, iç yarıçap
   y = Math.min(H, Math.max(0, y));
@@ -34,6 +34,7 @@ const seviye = (v, alt) => { // alt tabandan (0) başlayan dolulukta v hacmine d
   for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (Math.abs(hacim(m) - v0) < v) lo = m; else hi = m; }
   return (lo + hi) / 2;
 };
+const KAPAK = 0.24;                     // metal kapağın (disk + bilezik) yüksekliği
 const UST_SEVIYE = 0.6;                 // başlangıçta üst haznede kum boyundan bu yüksekliğe kadar
 const TOPLAM = hacim(UST_SEVIYE) - hacim(0.03);
 
@@ -66,7 +67,7 @@ function kumDoku() {
   const t = new CanvasTexture(tuval(128, 128, (d, w, h) => {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const k = 0.78 + n(x, y) * 0.3 + (m(x, y) - 0.5) * 0.12, i = (y * w + x) * 4;
-      d[i] = Math.min(255, 236 * k); d[i + 1] = Math.min(255, 186 * k); d[i + 2] = Math.min(255, 104 * k); d[i + 3] = 255;
+      d[i] = Math.min(255, 40 * k); d[i + 1] = Math.min(255, 140 * k); d[i + 2] = Math.min(255, 238 * k); d[i + 3] = 255;
     }
   }));
   t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(6, 3); return t;
@@ -76,7 +77,7 @@ function akisDoku() { // ince kum akışı: aşağı kayan taneli çizgiler
   const t = new CanvasTexture(tuval(16, 256, (d, w, h) => {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const a = Math.max(0, n(x, y) * 1.6 - 0.35), i = (y * w + x) * 4;
-      d[i] = 240; d[i + 1] = 190; d[i + 2] = 105; d[i + 3] = Math.min(255, a * 255);
+      d[i] = 70; d[i + 1] = 160; d[i + 2] = 245; d[i + 3] = Math.min(255, a * 255);
     }
   }));
   t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; return t;
@@ -133,11 +134,13 @@ function kur(kap) {
   const env = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
   sahne.environment = env;
   const kamera = new PerspectiveCamera(25.5, 1, 0.1, 50);
-  kamera.position.set(0, 0.55, 6.6); kamera.lookAt(0, -0.02, 0);
+  kamera.position.set(0, 0.55, 7.1); kamera.lookAt(0, -0.02, 0);
   const isik = new DirectionalLight(0xfff1dc, 1.6); isik.position.set(2.5, 3.5, 3); sahne.add(isik);
   const dolgu = new DirectionalLight(0xc9b8ff, 0.5); dolgu.position.set(-3, 1, 2); sahne.add(dolgu);
 
-  const ahsap = new MeshPhysicalMaterial({ map: ahsapDoku(), roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.28, envMapIntensity: 0.7 });
+  const metal = new MeshPhysicalMaterial({ color: 0xd4d8de, metalness: 1, roughness: 0.3, envMapIntensity: 1.15 });
+  const tupMat = new MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.16,
+    side: DoubleSide, envMapIntensity: 1.6, specularIntensity: 1, clearcoat: 1, depthWrite: false });
   const kumMat = new MeshStandardMaterial({ map: kumDoku(), roughness: 0.96, envMapIntensity: 0.35 });
   const cam = new MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.03, transmission: 1, thickness: 0.06, ior: 1.5,
     transparent: true, side: DoubleSide, envMapIntensity: 1.2, specularIntensity: 1, depthWrite: false });
@@ -151,22 +154,16 @@ function kur(kap) {
   for (let i = 1; i <= 60; i++) { const y = (i / 60) * H; camProfil.push(new Vector2(yaricap(y) + KALIN, y)); }
   const camMesh = new Mesh(new LatheGeometry(camProfil, SEG), cam); camMesh.renderOrder = 2; ic.add(camMesh);
 
-  // tornalanmış kapaklar (yuvarlak kenarlı disk + iç basamak)
-  const kapakProfil = [[0, 0], [0.6, 0], [0.64, 0.015], [0.655, 0.045], [0.64, 0.075], [0.6, 0.085], [0.5, 0.09], [0.47, 0.105], [0.3, 0.11], [0.26, 0.122], [0, 0.122]].map(([x, y]) => new Vector2(x, y));
+  // metal kapaklar: geniş yuvarlak kenarlı disk + yüksek bilezik; iç yüz camın ucunu kapatır
+  const kapakProfil = [[0, 0], [0.55, 0], [0.57, 0.008], [0.58, 0.025], [0.578, 0.045], [0.565, 0.058], [0.52, 0.062], [0.5, 0.07], [0.5, 0.205], [0.494, 0.215],
+    [0.47, 0.22], [0.45, 0.22], [0.45, 0.205], [0.42, 0.205], [0.4, KAPAK], [0, KAPAK]].map(([x, y]) => new Vector2(x, y));
   const kapakGeo = new LatheGeometry(kapakProfil, SEG);
-  const kapakAlt = new Mesh(kapakGeo, ahsap); kapakAlt.position.y = -H - 0.122; ic.add(kapakAlt);
-  const kapakUst = new Mesh(kapakGeo, ahsap); kapakUst.rotation.x = Math.PI; kapakUst.position.y = H + 0.122; ic.add(kapakUst);
+  const kapakAlt = new Mesh(kapakGeo, metal); kapakAlt.position.y = -H - KAPAK; ic.add(kapakAlt);
+  const kapakUst = new Mesh(kapakGeo, metal); kapakUst.rotation.x = Math.PI; kapakUst.position.y = H + KAPAK; ic.add(kapakUst);
 
-  // tornalanmış dikmeler: boğumlu profil
-  const dikProfil = [];
-  for (let i = 0; i <= 48; i++) {
-    const t = i / 48, y = -H + t * 2 * H;
-    const bogum = 0.012 * Math.cos(t * Math.PI * 10) * (1 - Math.abs(t - 0.5) * 1.2);
-    const uc = t < 0.06 || t > 0.94 ? 0.012 : 0;
-    dikProfil.push(new Vector2(0.034 + bogum + uc + 0.01 * Math.sin(t * Math.PI), y));
-  }
-  const dikGeo = new LatheGeometry(dikProfil, 20);
-  for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2 + Math.PI / 6, d = new Mesh(dikGeo, ahsap); d.position.set(Math.sin(a) * 0.5, 0, Math.cos(a) * 0.5); ic.add(d); }
+  // camı saran şeffaf koruma tüpü (iki kapağın bileziği arasında)
+  const tup = new Mesh(new CylinderGeometry(0.46, 0.46, 2 * (H + KAPAK - 0.075), SEG, 1, true), tupMat);
+  tup.renderOrder = 3; ic.add(tup);
 
   // kum gövdeleri ve akış
   const kumUst = new Mesh(new LatheGeometry(kumProfili(0.03, 0.2, 0, 1), SEG), kumMat);
@@ -178,7 +175,7 @@ function kur(kap) {
 
   // sahte gölge (dönmez)
   const golge = new Mesh(new PlaneGeometry(1.9, 1.9), new MeshBasicMaterial({ map: golgeDoku(), transparent: true, depthWrite: false }));
-  golge.rotation.x = -Math.PI / 2; golge.position.y = -H - 0.125; sahne.add(golge);
+  golge.rotation.x = -Math.PI / 2; golge.position.y = -H - KAPAK - 0.003; sahne.add(golge);
 
   const kumGuncelle = (t) => { // t: döngü içindeki saniye
     if (t < AKIS + BEKLE) { // akış
@@ -216,6 +213,7 @@ function kur(kap) {
   function boyutla() {
     const w = Math.max(1, tuv.clientWidth || kap.clientWidth), h = Math.max(1, tuv.clientHeight || kap.clientHeight);
     renderer.setSize(w, h, false); kamera.aspect = w / h; kamera.updateProjectionMatrix();
+    if (typeof ciz === "function") ciz(sabit !== null ? sabit : saat); // boyut değişince tuval silinir: hemen yeniden çiz
   }
   const ro = "ResizeObserver" in window ? new ResizeObserver(boyutla) : null; ro && ro.observe(tuv);
 

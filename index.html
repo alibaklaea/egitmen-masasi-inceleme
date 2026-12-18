@@ -8,13 +8,11 @@
 <meta name="description" content="Akıl ve zeka oyunları eğitmenleri için yıllık plan, günlük plan, ders anlatımı, etkinlik kâğıtları ve dokunmatik etkinlikler.">
 <link rel="icon" href="img/simge.png">
 <link rel="preload" href="font/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=0.10.0">
+<link rel="stylesheet" href="css/app.css?v=0.10.0.1">
 </head>
 <body>
-<header class="ust" id="ust">
-  <button class="ikon menu-dugme" type="button" id="menuAc" aria-label="Menüyü aç" aria-expanded="false"><svg class="ik" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <a class="marka" href="#hosgeldin"><img class="logo" src="img/simge.png" alt=""><span><b>Akıl ve Zeka Oyunları Masası</b><small>Öğretmen uygulaması</small></span></a>
-  <div class="sinif-sec" id="sinifSec"></div>
+<aside class="yan" id="yanPanel" aria-label="Ana menü">
+  <a class="marka" href="#hosgeldin"><img class="logo" src="img/ana/logo-beyin.webp" alt=""><span><b>Akıl ve Zeka<br>Oyunları Masası</b></span></a>
   <nav class="menu" id="yan" aria-label="Bölümler">
     <a href="#hosgeldin" data-s="hosgeldin"><svg class="ik" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>Ana Sayfa</a>
     <a href="#yillik" data-s="yillik"><svg class="ik" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Yıllık Plan</a>
@@ -30,12 +28,26 @@
         <a href="#oyunlar" data-s="oyunlar"><svg class="ik" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8"/></svg>Oyunlar ve Taktikler</a>
       </div></details>
   </nav>
-  <div class="ust-sag">
-    <details class="daha"><summary class="ikon" title="Diğer bölümler">⋯</summary><div class="daha-liste">
-      <a href="#kurulum" data-s="kurulum">Plan ayarları</a><a href="#yedek" data-s="yedek">Yedekle / yükle</a><a href="#hesap/kulami" data-s="hesap">Kulami puan hesaplayıcı</a><a href="#ekle" data-s="ekle">Diğer oyun ekle</a><a href="#eksikler" data-s="eksikler">Eksik bilgiler</a><a href="#lisans" data-s="lisans" id="lisansMenu"><span>Lisans</span></a></div></details>
-    <a class="ikon" href="#kurulum" title="Plan ayarları">⚙</a>
-    <button class="ikon" type="button" id="tamEkran" title="Tam ekran">⛶</button>
+  <nav class="menu menu-alt" aria-label="Diğer bölümler">
+    <a href="#oyunlar/favori" data-s="favori"><svg class="ik" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Favorilerim</a>
+    <details class="acilir"><summary><svg class="ik" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ayarlar ve araçlar<svg class="ik ok" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="acilir-liste">
+        <a href="#kurulum" data-s="kurulum">Plan ayarları</a><a href="#yedek" data-s="yedek">Yedekle / yükle</a><a href="#hesap/kulami" data-s="hesap">Kulami puan hesaplayıcı</a><a href="#ekle" data-s="ekle">Diğer oyun ekle</a><a href="#eksikler" data-s="eksikler">Eksik bilgiler</a><a href="#lisans" data-s="lisans" id="lisansMenu"><span>Lisans</span></a>
+      </div></details>
+  </nav>
+  <img class="yan-sus" src="img/ana/kitaplar.webp" alt="" aria-hidden="true">
+</aside>
+<div class="yan-perde" id="yanPerde" hidden></div>
+<header class="ust" id="ust">
+  <button class="ikon menu-dugme" type="button" id="menuAc" aria-label="Menüyü aç" aria-expanded="false"><svg class="ik" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="ara" role="search">
+    <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="ara" type="search" placeholder="Oyun, etkinlik, plan veya konu ara..." aria-label="Ara" autocomplete="off" aria-controls="araSonuc" aria-expanded="false">
+    <div class="ara-sonuc" id="araSonuc" role="listbox" hidden></div>
   </div>
+  <div class="sinif-sec" id="sinifSec"></div>
+  <button class="ikon" type="button" id="tamEkran" title="Tam ekran" aria-label="Tam ekran"><svg class="ik" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <a class="kullanici" href="#kurulum" id="kullanici" title="Plan ayarları"><span class="avatar" aria-hidden="true"><svg class="ik" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg></span><span class="ad"></span><svg class="ik ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
 </header>
 <div class="bugun-serit" id="bugun"></div>
 <main id="sahne" tabindex="-1"></main>
@@ -53,6 +65,6 @@
 <script src="js/cizim.js?v=0.10.0"></script>
 <script src="js/anlatim.js?v=0.10.0"></script>
 <script src="js/kulami-hesap.js?v=0.10.0"></script>
-<script src="js/app.js?v=0.10.0"></script>
+<script src="js/app.js?v=0.10.0.1"></script>
 </body>
 </html>
