@@ -1,45 +1,7 @@
 // Performans görevi bankası: Zekâ Oyunları Modülü, 6 tema × 2 düzey.
 // Program her tema sonunda bir performans görevi ister; görevler sınıf ortamında yapılacak şekilde yazıldı.
 // Her görevde 4 ölçüt, her ölçüt D1/D2/D3 (1-3 puan). Değerler, eğilimler, okuryazarlık ve sosyal-duygusal beceriler puanlanmaz.
-// cikti: programdaki öğrenme çıktısı kodları (metinleri CIKTI tablosunda).
-window.CIKTI = {
-  "OOEZO.1.1.2": "Geometrik şekilleri tanıyabilme.",
-  "OOEZO.1.1.3": "Başlangıç ve orta seviye geometrik-mekanik oyunlar oynayabilme.",
-  "OOEZO.1.1.5": "Geometrik-mekanik oyunlarda duruma ilişkin tümevarımsal akıl yürütebilme.",
-  "OOEZO.1.2.2": "Sözel oyunlara uygun kelimeler üretebilme.",
-  "OOEZO.1.2.4": "Sözel oyunlarda verilen ipuçlarıyla mantıksal çıkarımlar yapabilme.",
-  "OOEZO.1.2.5": "Sözel oyunlara özgü temel stratejileri kullanabilme.",
-  "OOEZO.1.3.2": "Akıl yürütme ve işlem oyunlarında verilen ipuçlarından hareketle mantıksal çıkarımlar yapabilme.",
-  "OOEZO.1.3.3": "Başlangıç ve orta seviye akıl yürütme ve işlem oyunlarında akıl yürütme, işlem ve strateji biçimlerini uygulayabilme.",
-  "OOEZO.1.3.4": "Akıl yürütme ve işlem oyunlarında matematiksel çözümler geliştirebilme.",
-  "OOEZO.1.4.2": "Strateji oyunlarında başlangıç seviyesinde hamle planlaması yapabilme.",
-  "OOEZO.1.4.3": "Strateji oyunlarına özgü temel stratejileri kullanabilme.",
-  "OOEZO.1.4.4": "Başlangıç ve orta seviye strateji oyunlarında taktik ve strateji geliştirebilme.",
-  "OOEZO.1.5.1": "Hafıza oyunlarının temel kurallarını açıklayabilme.",
-  "OOEZO.1.5.2": "Hafıza oyunlarında mevcut duruma ilişkin ön gözlemlerden yola çıkarak çıkarım yapabilme ve buna ilişkin yargıda bulunabilme.",
-  "OOEZO.1.5.3": "Başlangıç ve orta seviyede hafıza oyunlarını çözümleyebilme.",
-  "OOEZO.1.6.2": "Zekâ sorularında verilen yönergelere ilişkin sorgulama, akıl yürütme ve yansıtma yapabilme.",
-  "OOEZO.1.6.3": "Zekâ sorularında kullanılan temel stratejileri uygulayabilme.",
-  "OOEZO.1.6.4": "Başlangıç ve orta seviye zekâ sorularında duruma ilişkin tümdengelimsel akıl yürütebilme.",
-  "OOEZO.2.1.3": "Geometrik-mekanik oyunlarda parçalar arasındaki ilişkileri kullanarak özgün bütün oluşturabilme.",
-  "OOEZO.2.1.5": "Geri dönüşüm malzemeleri kullanarak özgün geometrik-mekanik oyun oluşturabilme.",
-  "OOEZO.2.1.6": "Parçalar arası ilişki kurarak yeni geometrik-mekanik oyunlar tasarlayabilme.",
-  "OOEZO.2.2.3": "Sözel oyunlardaki yönergeler doğrultusunda oyuna yönelik verdiği kararın sonuçları üzerinde yansıtma yapabilme.",
-  "OOEZO.2.2.4": "Dijital teknolojiden yararlanarak sözel oyunlar hazırlayabilme.",
-  "OOEZO.2.2.5": "Yeni sözel oyunlar tasarlar.",
-  "OOEZO.2.3.2": "Akıl yürütme ve işlem oyunlarında çözüm basamaklarını oyunun özelliğine göre sıralayabilme.",
-  "OOEZO.2.3.4": "Akıl yürütme ve işlem oyunlarında kendine özgü stratejiler geliştirir.",
-  "OOEZO.2.3.5": "Geri dönüşüm malzemelerini kullanarak akıl yürütme ve işlem oyunu tasarlayabilme.",
-  "OOEZO.2.4.1": "Ulusal ve uluslararası strateji oyunları turnuvalarını açıklayabilme.",
-  "OOEZO.2.4.2": "Strateji oyunlarında kendine özgü stratejiler geliştirebilme.",
-  "OOEZO.2.4.5": "İleri seviye strateji oyunlarında taktik ve strateji geliştirebilme.",
-  "OOEZO.2.5.1": "Hafıza oyunlarında ipuçları arasında mantıksal ilişkiler kurabilme.",
-  "OOEZO.2.5.3": "Hafıza oyunlarında kendine özgü stratejiler geliştirebilme.",
-  "OOEZO.2.5.5": "Yeni hafıza oyunları tasarlayabilme.",
-  "OOEZO.2.6.1": "İlgili zekâ oyununda verilen zekâ soruları arasında ilişki kurabilme.",
-  "OOEZO.2.6.3": "Zekâ soruları için kendine özgü stratejiler geliştirebilme.",
-  "OOEZO.2.6.4": "Yeni zekâ soruları tasarlayabilme."
-};
+// cikti: programdaki öğrenme çıktısı kodları (metinleri veri/ooezo.js'te).
 window.TEMALAR = ["", "Geometrik-Mekanik Oyunlar", "Sözel Oyunlar", "Akıl Yürütme ve İşlem Oyunları", "Strateji Oyunları", "Hafıza Oyunları", "Zekâ Soruları"];
 window.GOREVLER = [
   {

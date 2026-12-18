@@ -1155,3 +1155,9 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 .gv-ad { font-size: 10.5pt; margin: 1mm 0 3mm }
 .a4 h3 { font-size: 11.5pt; margin: 4mm 0 1.5mm }
 .gv-cizelge td { height: 5.4mm; padding: .4mm 1.5mm; font-size: 9pt; white-space: nowrap } .gv-cizelge th { font-size: 8.5pt } .gv-cizelge th:nth-child(2) { width: 50mm }
+/* Maarif öğrenme çıktıları */
+.oz-liste { padding-left: 0; list-style: none; margin: 8px 0 0 } .oz-liste > li { margin: 0 0 10px; line-height: 1.45 }
+.oz-liste ol { margin: 4px 0 0; padding-left: 22px; color: #555; font-size: .9rem } .oz-liste ol li { margin-bottom: 2px }
+.oz-baski td, .oz-baski th { font-size: 9.5pt; padding: 1.6mm 2mm; text-align: left }
+.yp.oz { table-layout: fixed } .yp.oz th:nth-child(1) { width: 7mm } .yp.oz th:nth-child(2) { width: 15mm } .yp.oz th:nth-child(3) { width: 18mm } .yp.oz th:nth-child(4) { width: 38mm }
+.yp.oz th:nth-child(5) { width: 104mm } .yp.oz th:nth-child(6) { width: 24mm } .yp.oz th:nth-child(7) { width: 40mm } .yp.oz td { overflow-wrap: anywhere }
