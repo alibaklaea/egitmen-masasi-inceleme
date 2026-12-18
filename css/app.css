@@ -1077,3 +1077,41 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 /* okunabilirlik (WCAG AA): seçili alt menü ve etkinlik kartı kodları */
 .yan .acilir-liste a.secili { background: linear-gradient(90deg, #2f6fe0, #1f58d6) }
 .dk-kart .dk-kod { color: #5b5f7a }
+
+/* sınıf turnuvası */
+.tr-duzen { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; margin-bottom: 16px }
+@media (max-width: 1100px) { .tr-duzen { grid-template-columns: minmax(0, 1fr) } }
+.tr-baslik { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap } .tr-baslik h2 { margin: 0 }
+/* masa: dar alanda iki satır (adlar üstte, sonuç altta), geniş alanda tek satır */
+.tr-masalar { display: grid; gap: 8px; margin: 10px 0; container-type: inline-size }
+.tr-masa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "no no" "a b" "s s"; gap: 6px 12px; align-items: center; padding: 8px 12px; border: 1px solid #e4e0f2; border-radius: 12px; background: #fff }
+.tr-masa > .tr-no { grid-area: no } .tr-masa > .tr-kisi:nth-child(2) { grid-area: a } .tr-masa > .tr-sonuc { grid-area: s; justify-content: center } .tr-masa > .tr-kisi:nth-child(4) { grid-area: b }
+@container (min-width: 620px) { .tr-masa { grid-template-columns: 60px minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "no a s b" } }
+.tr-masa.bitti { background: #f6fbf6; border-color: #cfe6cf }
+.tr-masa.bay { grid-template-columns: 60px minmax(0, 1fr); grid-template-areas: "no a"; background: #fff8ea; border-color: #f0dfb7 }
+.tr-no { font-weight: 700; color: #5b5f7a; font-size: .85rem }
+.tr-kisi { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; align-items: center; min-width: 0 }
+.tr-kisi b { overflow-wrap: break-word; line-height: 1.2 } .tr-kisi small { grid-column: 2; color: #5b5f7a; font-size: .8rem }
+.tr-masa > .tr-kisi:nth-child(4) { grid-template-columns: minmax(0, 1fr) auto; text-align: right } .tr-masa > .tr-kisi:nth-child(4) .tr-renk { order: 2 } .tr-masa > .tr-kisi:nth-child(4) small { grid-column: 1 }
+.tr-renk { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #333; display: inline-block } .tr-renk.b { background: #fff } .tr-renk.s { background: #222 }
+.tr-sonuc { display: flex; gap: 4px } .tr-sonuc .dugme { min-width: 58px; justify-content: center; min-height: 40px }
+.tr-sonraki { display: grid; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #ddd5f5 }
+.tr-yok { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; margin: 8px 0 } .tr-yok label { display: flex; gap: 6px; align-items: center }
+.tr-tablo td, .tr-tablo th { white-space: nowrap } .tr-tablo .tr-turlar { font-family: ui-monospace, Consolas, monospace; letter-spacing: .05em }
+.tr-tablo tr.tr-ilk1 td { background: #fff4cf } .tr-tablo tr.tr-ilk2 td { background: #eef1f6 } .tr-tablo tr.tr-ilk3 td { background: #f8eadf }
+.kart:has(> .tr-tablo), section.kart { overflow-x: auto }
+.tr-podyum { margin-bottom: 16px; background: linear-gradient(135deg, #fff8e1, #fff) } .tr-podyum h2 { margin: 0 0 6px } .tr-podyum ol { margin: 0; padding-left: 22px; font-size: 1.1rem }
+.tr-gecmis { border-top: 1px solid #eee; padding: 8px 0 } .tr-gecmis summary { cursor: pointer; font-weight: 600 }
+.tr-onay { display: flex !important; gap: 8px; align-items: center; font-weight: 600 } .tr-onay input { width: auto }
+/* tahtada gösterim */
+.tr-tahta-ust { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-right: 190px }
+.tr-tahta-ust h1 { margin: 0; font-size: clamp(1.6rem, 2.6vw, 2.6rem) }
+.tr-masalar.buyuk { grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 12px }
+.tr-masalar.buyuk .tr-masa { font-size: 1.35rem; padding: 14px 16px }
+.tr-masalar.buyuk .tr-masa:not(.bay) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "no no" "a b" "s s" }
+.tr-masalar.buyuk .tr-sonuc .dugme { min-height: 44px; font-size: 1rem }
+.tr-masalar.buyuk .tr-renk { width: 20px; height: 20px }
+.tr-tablo.buyuk td, .tr-tablo.buyuk th { font-size: 1.3rem; padding: 10px 14px }
+@media (max-width: 700px) { .tr-tahta-ust { padding-right: 0 } }
+/* baskı */
+.tr-baski td, .tr-baski th { font-size: 11pt; padding: 2.4mm 2mm } .tr-baski th { width: auto }
