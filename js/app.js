@@ -220,6 +220,41 @@
     <rect x="14" y="179" width="92" height="4" rx="2" fill="#fff" opacity=".25"/>
   </g>
 </svg></div>`;
+  // Çocukların gözleri fareyi izler: her göz, resmin aynı piksellerinden kesilmiş iki katman (iris silinmiş göz akı +
+  // iris). Iris göz açıklığına kırpılı olarak birkaç piksel kayar; durunca yavaşça ortaya döner.
+  const GOZ_KUTU = [[18.455, 25.784], [24.909, 22.92], [45.455, 21.282], [52.091, 18.827]];
+  const GOZLER = GOZ_KUTU.map(([sol, ust], i) => `<div class="hg-goz" style="left:${sol}%;top:${ust}%;background-image:url(img/ana/goz/g${i + 1}-zemin.webp);-webkit-mask-image:url(img/ana/goz/g${i + 1}-zemin.webp);mask-image:url(img/ana/goz/g${i + 1}-zemin.webp)"><div class="hg-iris" style="background-image:url(img/ana/goz/g${i + 1}-iris.webp)"></div></div>`).join("");
+  const gozTakip = () => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const gozler = [...document.querySelectorAll(".hg-goz")];
+    if (!gozler.length) return;
+    const iris = gozler.map((g) => g.firstElementChild), konum = gozler.map(() => [0, 0]);
+    const MX = 5 / 64 * 100, MY = 3 / 50 * 100; // en çok kayma: kutunun yüzdesi (5 ve 3 resim pikseli)
+    let fx = null, fy = null, son = 0, calisiyor = false;
+    const basla = () => { if (!calisiyor) { calisiyor = true; requestAnimationFrame(adim); } };
+    const hareket = (e) => { fx = e.clientX; fy = e.clientY; son = performance.now(); basla(); };
+    const ayril = () => { son = 0; basla(); };
+    const birak = () => { removeEventListener("pointermove", hareket); document.documentElement.removeEventListener("mouseleave", ayril); calisiyor = false; };
+    function adim(t) {
+      if (!gozler[0].isConnected) return birak();
+      const bos = fx === null || t - son > 3500; // fare durunca ya da sayfadan çıkınca bakış ortaya döner
+      let suruyor = false;
+      gozler.forEach((g, i) => {
+        let hx = 0, hy = 0;
+        if (!bos) {
+          const r = g.getBoundingClientRect(), dx = fx - (r.left + r.width / 2), dy = fy - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 240);
+          hx = (dx / d) * k; hy = (dy / d) * k;
+        }
+        const c = konum[i], hiz = bos ? 0.035 : 0.15;
+        c[0] += (hx - c[0]) * hiz; c[1] += (hy - c[1]) * hiz;
+        if (Math.abs(hx - c[0]) + Math.abs(hy - c[1]) > 0.003) suruyor = true;
+        iris[i].style.transform = `translate(${(c[0] * MX).toFixed(2)}%,${(c[1] * MY).toFixed(2)}%)`;
+      });
+      if (suruyor || !bos) requestAnimationFrame(adim); else calisiyor = false;
+    }
+    addEventListener("pointermove", hareket, { passive: true });
+    document.documentElement.addEventListener("mouseleave", ayril);
+  };
   // Gerçekçi 3B kum saati (js/kum3b.js, ~500 KB): yalnız geniş ekranda, hareket azaltma kapalıyken yüklenir;
   // WebGL yoksa ya da yavaşsa KumSaati3B.kur false döner ve SVG kum saati kalır.
   let kumYuk = null;
@@ -248,7 +283,7 @@
           <div class="hg-ist">${ist.map(([d, n, e, r]) => `<div><span class="hg-ist-ikon ${r}">${ikon(d)}</span><span><b>${sayi(n)}</b><small>${e}</small></span></div>`).join("")}</div>
           <div class="hg-dugmeler"><a class="hg-dugme ana" href="#kurulum/yeni">${ikon(IK.arti)}Planımı Oluştur${ikon(IK.ok)}</a><a class="hg-dugme" href="#oyunlar">${ikon(IK.oyun)}Oyunları İncele${ikon(IK.ok)}</a></div>
         </div>
-        <div class="hg-resim" aria-hidden="true"><img class="hg-cocuk" src="img/ana/cocuklar-oda.webp" alt="">${KUM_SAATI}</div>
+        <div class="hg-resim" aria-hidden="true"><div class="hg-cocuk-kap"><img class="hg-cocuk" src="img/ana/cocuklar-oda.webp" alt="">${GOZLER}</div>${KUM_SAATI}</div>
         <article class="hg-ders">
           <div class="hg-ders-ust">${ikon(IK.kitap)}${ders.ust}</div>
           <div class="hg-ders-ic">
@@ -265,6 +300,7 @@
       <nav class="hg-oneri" aria-label="Bugün ne yapsak">${ONERI.map(([g, ad, h, r]) => `<a class="${r}" href="${h}"><img src="img/ana/kat-${g}.webp" alt="" aria-hidden="true" loading="lazy"><b>${ad}</b></a>`).join("")}</nav></section>
     </div>`);
     kum3b();
+    gozTakip();
   };
 
   // ---------- plan ayarları (sihirbaz) ----------
