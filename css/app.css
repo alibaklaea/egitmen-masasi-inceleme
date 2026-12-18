@@ -405,3 +405,94 @@ body.sinif-modu #sinifCikis.doluyor { opacity: 1; background-position: 0 0; tran
 
 /* klavye ve kumandayla gezinirken seçili öğe belli olsun (inceleme 3.4) */
 :focus-visible { outline: 3px solid #f08a24; outline-offset: 2px; border-radius: 6px }
+
+/* ================= mor/turuncu tema: iç sayfalar ana sayfayla aynı dilde =================
+   Renkler ekranda body değişkenleriyle değişir; yazdırılan kâğıtlar (.a4) eski değerleri korur. */
+body {
+  --zemin: #f6f4ff; --kart: #fff; --cizgi: #ebe5fb; --murekkep: #1b1d4f; --soluk: #5b5f80;
+  --ana: #5b2fd6; --ana2: #6a3df0; --vurgu: #f0700f; --lac: #15174a;
+  --golge: 0 2px 6px rgba(70, 50, 160, .06), 0 14px 34px rgba(70, 50, 160, .10); --r: 22px;
+}
+.a4 { --zemin: #f4f1ea; --kart: #fffdf8; --cizgi: #e3dccd; --murekkep: #1d2330; --soluk: #5d6575; --ana: #1f4e79; --ana2: #2f6db5; --vurgu: #c8553d;
+  --golge: 0 1px 2px rgba(30, 30, 50, .06), 0 6px 18px rgba(30, 30, 50, .07); --r: 14px }
+html { background: radial-gradient(1200px 600px at 8% 0%, #e9e6ff 0%, transparent 60%), radial-gradient(900px 600px at 80% 10%, #efe2ff 0%, transparent 60%), linear-gradient(180deg, #f6f4ff 0%, #fbf8ff 100%) fixed }
+body { background: transparent }
+a { color: var(--ana2) }
+h1, h2, h3 { color: var(--lac) }
+.sayfa-ust h1, main > h1, main > div > h1:first-child { font-size: clamp(1.75rem, 2.3vw, 2.45rem); font-weight: 800; letter-spacing: -.01em }
+.sayfa-ust { align-items: flex-end; margin-bottom: 22px } .sayfa-ust p { color: var(--soluk) }
+.ust-yazi { color: var(--vurgu); letter-spacing: .1em }
+.bugun-serit { background: rgba(255, 255, 255, .6); border-bottom: 1px solid #e6defa; backdrop-filter: blur(6px) }
+.bugun-serit b { color: var(--ana) } .bugun-serit a { color: var(--ana) } .bugun-serit .rozet { background: #fff4df; border: 1px solid #f6dcae; color: #9a5a00 }
+
+/* kart, düğme, rozet */
+.kart { border-color: var(--cizgi); padding: 22px }
+.dugme { border-radius: 14px; border-color: #e6e0f7; min-height: 46px; padding: 10px 18px; font-family: var(--baslik); font-weight: 600; color: var(--lac); box-shadow: 0 2px 6px rgba(70, 50, 160, .06); transition: transform .15s, box-shadow .15s, border-color .15s }
+.dugme:hover { border-color: #cfc3f4; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(70, 50, 160, .12) }
+.dugme.ana, .filtre button.ana, .sekme button.ana { background: linear-gradient(135deg, #5a24d8, #7d43ff); border-color: transparent; color: #fff; box-shadow: 0 8px 20px rgba(91, 47, 214, .3) }
+.dugme.ana:hover { background: linear-gradient(135deg, #4f1fc4, #7038f5) }
+.dugme.vurgu { background: linear-gradient(135deg, #ff7a1a, #ff9d2e); border-color: transparent; color: #fff; box-shadow: 0 8px 20px rgba(255, 122, 26, .28) }
+.dugme.kucuk { border-radius: 12px; min-height: 36px; padding: 6px 12px; font-size: .88rem }
+.dugme .rozet, .dugme.kucuk .rozet { background: #efe9ff; color: var(--ana) }
+.dugme:disabled:hover { transform: none; box-shadow: none }
+.rozet { background: #efeaff; color: #4b3a99; padding: 3px 10px }
+.rozet.sik { background: #ece4ff; color: #5b2fd6 }
+.uyari { background: #fff7e6; border-color: #f7dca6; border-radius: 16px; padding: 14px 16px }
+.bilgi-kutu { background: #f3effe; border-color: #e0d6fb; border-radius: 16px; padding: 14px 16px }
+.not { color: var(--soluk) }
+
+/* tablolar */
+table.tablo { border-radius: 16px; box-shadow: 0 0 0 1px var(--cizgi) }
+.tablo th, .tablo td { border-bottom-color: #f0ebfc; padding: 10px 12px }
+.tablo th { background: #f4f0ff; color: #5b5f80 }
+.tablo tr.ay td { background: linear-gradient(90deg, #1e1a6e, #3a24a8); color: #fff }
+.tablo tr.bu td { background: #fff3e6 } .tablo tr.tatil td { background: #fff3f2 }
+
+/* istatistik şeritleri ana sayfadaki kartlar gibi */
+.istatistik div, .saat-serit { border-color: var(--cizgi); border-radius: 18px; box-shadow: var(--golge) }
+.istatistik div { padding: 14px 16px } .istatistik b, .saat-serit b { color: var(--lac) }
+.saat-serit { padding: 16px 20px }
+
+/* form ve seçim kartları */
+.form input, .form select, .form textarea, .alan, .veli-ek textarea, .veli-satir input { border-color: #ddd5f5; border-radius: 12px }
+.form input:focus, .form select:focus, .form textarea:focus, .alan:focus, textarea:focus { outline: none; border-color: var(--ana2); box-shadow: 0 0 0 3px rgba(106, 61, 240, .15) }
+.adim-ust span { background: #efeaff; color: #4b3a99 } .adim-ust span.aktif { background: var(--ana); color: #fff }
+.secim, .gun-sec label, .veli-grup { border-color: var(--cizgi); border-radius: 16px }
+.secim input[type=radio], .secim input[type=checkbox], .gun-sec input, .oyun-sec input[type=checkbox] { accent-color: var(--ana) }
+.secim:has(input:checked), .gun-sec label:has(input:checked) { border-color: var(--ana); background: #f5f1ff }
+.oyun-sec label { border-color: var(--cizgi); border-radius: 14px }
+.oyun-sec label:has(input:checked) { border-color: var(--ana2); box-shadow: 0 0 0 2px #ddd2fb }
+.oyun-sec img, .oyun-sec .mini-yok { background: #f6f3fe }
+.veli-grup.secili { border-color: var(--vurgu); background: #fff1e6 }
+.saat-ozet { background: linear-gradient(90deg, #1e1a6e, #3a24a8) }
+.pencere { border-radius: 24px } .pencere .secenek { border-color: var(--cizgi); border-radius: 16px } .pencere .secenek.ana { border-color: var(--ana); background: #f5f1ff }
+.pencere-arka { background: rgba(21, 23, 74, .5) }
+
+/* oyun kataloğu: görsel kartın içinde açık lila panelde */
+.filtre button { border-radius: 999px }
+.oyun-kart { padding: 10px; gap: 4px; transition: transform .15s, box-shadow .15s }
+.oyun-kart:hover { transform: translateY(-3px); box-shadow: 0 6px 12px rgba(70, 50, 160, .1), 0 22px 40px rgba(70, 50, 160, .16) }
+.oyun-kart .gorsel { border: 0; border-radius: 16px; background: #f6f3fe }
+.oyun-kart .icerik { padding: 10px 8px 6px } .oyun-kart h3 { font-size: 1.15rem }
+.hafta-kart img, .oyun-gorsel, .galeri img { border-color: var(--cizgi); border-radius: 16px; background: #fff }
+.gorsel-yok { background: repeating-linear-gradient(45deg, #f6f3fe, #f6f3fe 10px, #eee8fd 10px, #eee8fd 20px); color: #7a6fb0; border-color: #d8ccf6; border-radius: 16px }
+
+/* yıllık plan */
+.ay-blok > h2 { display: flex; align-items: center; gap: 12px; font: 700 1.05rem var(--baslik); letter-spacing: .04em; color: var(--lac); border: 0; padding: 0 }
+.ay-blok > h2::after { content: ""; flex: 1; height: 2px; background: #e3dafb; border-radius: 2px }
+.hk { border-radius: 20px } .hk:hover { border-color: #cfc3f4 }
+.hk-no { color: var(--ana) } .hk-ad { color: var(--lac); font-weight: 700 }
+.hk.simdi { border: 2px solid var(--vurgu); background: linear-gradient(#fff1e6, #fff 60%) }
+
+/* hafta, günlük plan, kâğıt listeleri, dokunmatik */
+.bolum { border-left-color: var(--ana2); border-radius: 0 14px 14px 0 }
+.kagit-liste > div, .duzen > div, .dk-kart { border-color: var(--cizgi); border-radius: 16px }
+.dk-kart { transition: transform .15s, box-shadow .15s } .dk-kart:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(70, 50, 160, .1), 0 18px 34px rgba(70, 50, 160, .14) }
+.dk-tahta { border-color: var(--cizgi); border-radius: 20px }
+.video, .video-yok, .anim { border-radius: 18px }
+.video-yok, .anim { background: radial-gradient(120% 90% at 20% 10%, #2c2a7a, #14123f 70%) }
+.an-nokta i.etkin { background: #ffb21e } .an-etiket { color: #ffb21e }
+details.kart summary { color: var(--lac) }
+@media (prefers-reduced-motion: reduce) { .dugme, .oyun-kart, .dk-kart { transition: none } .dugme:hover, .oyun-kart:hover, .dk-kart:hover { transform: none } }
+.hk-alt .rozet { white-space: normal; max-width: 100% }
+@media print { html { background: #fff } }
