@@ -140,7 +140,15 @@
     sinifSecCiz(); bugunCiz(); $("#sahne").onclick = null; $("#sahne").oninput = null; $("#sahne").onchange = null; const lm = $("#lisansMenu span"); if (lm) lm.textContent = demo() ? "Lisans (deneme)" : "Lisans";
     document.documentElement.style.setProperty("--ust-h", $("#ust").offsetHeight + "px");
     const f = sayfalar[ad] || (() => sahne(`<div class="kart" style="max-width:640px"><h1>Sayfa bulunamadı</h1><p>Bu bağlantı eskimiş ya da yanlış yazılmış olabilir.</p><div class="dugmeler"><a class="dugme ana" href="#ana">Bu haftaya git</a><a class="dugme" href="#hosgeldin">Ana sayfa</a></div></div>`));
-    if (!sinif() && !["turnuva", "gozlem", "gorevler", "kurulum", "oyunlar", "oyun", "ekle", "eksikler", "ustasindan", "kagitlar", "kagitkalem", "dokun", "lisans", "anlat", "veli", "hesap", "yedek"].includes(ad)) { $$(".yan a[data-s]").forEach((a) => a.classList.toggle("secili", a.dataset.s === "hosgeldin")); sayfalar.hosgeldin(); return; }
+    if (!sinif() && !["turnuva", "gozlem", "gorevler", "kurulum", "oyunlar", "oyun", "ekle", "eksikler", "ustasindan", "kagitlar", "kagitkalem", "dokun", "lisans", "anlat", "veli", "hesap", "yedek"].includes(ad)) {
+      // plana bağlı sayfalar sessizce ana sayfaya düşmez: sayfanın adıyla "önce planı kurun" kartı açılır
+      const PG = { yillik: ["Yıllık plan", "37 haftalık yıllık plan, öğrenme çıktıları ve A4 yatay baskı"], ana: ["Bu hafta", "haftanın dersi, istasyon düzeni ve kâğıtlar"], haftalar: ["Günlük planlar", "her ders saatinin günlük planı ve baskısı"],
+        hafta: ["Hafta", "haftanın dersi ve günlük planı"], gunluk: ["Günlük plan", "ders saatinin günlük planı"], kk: ["Kâğıt-kalem sayfaları", "haftanın kâğıt-kalem ısınması"], kagit: ["Etkinlik kâğıtları", "haftanın 5 etkinlik kâğıdı"], sunum: ["Ders anlatımı", "akıllı tahta sunumu"] }[ad];
+      if (!PG) { $$(".yan a[data-s]").forEach((a) => a.classList.toggle("secili", a.dataset.s === "hosgeldin")); sayfalar.hosgeldin(); return; }
+      sahne(`<div class="sayfa-ust"><div><h1>${PG[0]}</h1></div></div><div class="kart plan-gerek"><h2>Önce planınızı oluşturun</h2><p>Bu sayfa (${PG[1]}) sınıfınızın planından hazırlanır. Sınıfınızı, haftalık ders saatinizi ve oyunlarınızı seçin; plan birkaç saniyede hazırlanır.</p>
+        <div class="dugmeler"><a class="dugme ana" href="#kurulum/yeni">+ Planımı oluştur</a><a class="dugme" href="#hosgeldin">Ana sayfa</a></div></div>`);
+      return;
+    }
     const eksik = PLAN.etkEksik(etkGerek(ad, arg)), tur = ++yonTur;
     if (eksik.length) { // soru dosyaları gelince, arada başka çizim olmadıysa aynı sayfayı yeniden çiz
       sahne('<div class="kart yukleniyor" role="status"><p>Etkinlik soruları yükleniyor…</p></div>');
