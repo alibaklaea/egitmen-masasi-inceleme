@@ -1544,16 +1544,16 @@
       etkinlik: () => E ? `<p class="not">${soruTop} soru; cevaplar oyun motoruyla hesaplandı. Konuya dokunarak tahtada çözün ya da kâğıdını yazdırın.</p>
         <div class="oy-konular">${E.map((k) => `<div class="oy-konu"><span><b>${esc(k.ad)}</b><small>${PLAN.soruN(k)} soru</small></span><a class="dugme kucuk" href="#dokun/k/${o.id}/${k.id}">☝ Tahtada</a><a class="dugme kucuk" href="#kagitlar/${o.id}/${k.id}">✎ Kâğıt</a></div>`).join("")}</div>`
         : o.kat === "turnuva" ? `<div class="uyari">Bu oyun için etkinlik kâğıdı henüz hazırlanamadı. Bilgi gelince eklenecek; plan bu haftalarda öteki turnuva oyunlarının taktikleriyle devam eder.</div>` : `<p class="not">Bu oyun için etkinlik kâğıdı yok.</p>`,
-      video: () => `<div style="max-width:720px">${video}</div>`,
+      video: () => `<div class="oy-video">${video}</div>`,
       tazof: () => `<div class="kart"><h2>TAZOF ${esc(o.tazof)} turnuva kuralları <small class="not">rev. ${esc(tz.revizyon)}</small></h2><ol class="kural-liste">${tz.maddeler.map(([n, t]) => `<li value="${n}">${esc(t)}</li>`).join("")}</ol><a href="${esc(tz.pdf)}" target="_blank" rel="noopener">Resmî PDF</a></div>`
     };
-    sahne(`<div class="sayfa-ust"><a class="dugme" href="#oyunlar">‹ Oyunlar</a><a class="dugme ana" href="#anlat/${o.id}">◩ Tahtada anlat</a>${o.id === "kulami" ? '<a class="dugme ana" href="#hesap/kulami">📷 Puan hesapla</a>' : ""}</div>
-      <div class="oy-ust"><div class="oy-resim">${gorselHTML(o)}${g.length > 1 ? `<div class="galeri">${g.map((x) => `<img src="${esc(x)}" alt="" onclick="this.closest('.oy-resim').querySelector('.oyun-gorsel').src=this.src">`).join("")}</div>` : ""}</div>
-        <div><div class="dugmeler" style="gap:6px">${rozetKat(o.kat)}<span class="rozet ${o.bilgi}">${BILGI[o.bilgi]}</span>${(o.beceri || []).map((b) => `<span class="rozet">${BECERI[b]}</span>`).join("")}</div>
+    sahne(`<div class="oy-ust"><div class="oy-resim">${gorselHTML(o)}${g.length > 1 ? `<div class="galeri">${g.map((x) => `<img src="${esc(x)}" alt="" onclick="this.closest('.oy-resim').querySelector('.oyun-gorsel').src=this.src">`).join("")}</div>` : ""}</div>
+        <div class="oy-bilgi"><a class="oy-geri" href="#oyunlar">‹ Oyunlar</a><div class="dugmeler" style="gap:6px">${rozetKat(o.kat)}<span class="rozet ${o.bilgi}">${BILGI[o.bilgi]}</span>${(o.beceri || []).map((b) => `<span class="rozet">${BECERI[b]}</span>`).join("")}</div>
           <h1>${esc(o.ad)}</h1><p class="oy-amac">${esc(o.amac)}</p>
           <div class="oy-cip"><span>👥 ${esc(o.oyuncu)} oyuncu</span><span>🎂 ${esc(o.yas)} yaş</span><span>⏱ ${o.sure || "-"} dk</span></div>
           ${o.malzeme ? `<p class="oy-malzeme"><b>Malzeme:</b> ${esc(o.malzeme)}</p>` : ""}
-          ${notlar.length ? `<details class="oy-not"><summary>Notlar (${notlar.length})</summary>${notlar.join("")}</details>` : ""}</div></div>
+          ${notlar.length ? `<details class="oy-not"><summary>Notlar (${notlar.length})</summary>${notlar.join("")}</details>` : ""}</div>
+        <div class="oy-eylem"><a class="dugme ana" href="#anlat/${o.id}">◩ Tahtada anlat</a>${o.id === "kulami" ? '<a class="dugme ana" href="#hesap/kulami">📷 Puan hesapla</a>' : ""}</div></div>
       <nav class="oy-sekme">${S.map(([k, ad, n]) => `<a href="#oyun/${o.id}/${k}"${k === sk ? ' class="ana" aria-current="page"' : ""}>${ad}${n !== "" ? ` <small>${n}</small>` : ""}</a>`).join("")}</nav>
       <div class="oy-icerik">${icerik[sk]()}</div>`);
   };
@@ -1757,7 +1757,9 @@
     window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#dokun/") && !/^#turnuva\/[^/]+\/tahta/.test(location.hash)) document.body.classList.remove("sinif-modu"); }); })();
   $("#tamEkran").onclick = () => { const hata = () => bildir("Tam ekran bu tarayıcıda açılamadı."); try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(hata); } catch (e) { hata(); } };
   document.addEventListener("fullscreenchange", () => $("#tamEkran").setAttribute("aria-pressed", !!document.fullscreenElement));
-  window.addEventListener("resize", () => document.documentElement.style.setProperty("--ust-h", $("#ust").offsetHeight + "px"));
+  // yan menü: açılan grup bütün alt öğeleriyle görünsün (ekran kısaysa menü kendiliğinden kayar)
+  $$(".yan .acilir").forEach((d) => d.addEventListener("toggle", () => { if (!d.open) return; const son = d.querySelector(".acilir-liste a:last-child"); if (son) setTimeout(() => son.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30); }));
+  { const ustH = () => document.documentElement.style.setProperty("--ust-h", $("#ust").offsetHeight + "px"); window.addEventListener("resize", ustH); if (window.ResizeObserver) new ResizeObserver(ustH).observe($("#ust")); } // üst çubuk yazı tipi/geniş ekran kuralıyla sonradan büyüyebilir
   // dar ekran: menü düğmesi sol menüyü kaydırarak açar; perdeye dokununca kapanır (yonlendir de kapatır)
   const menuAc = (acik) => { document.body.classList.toggle("menu-acik", acik); $("#menuAc").setAttribute("aria-expanded", acik); $("#yanPerde").hidden = !acik; };
   $("#menuAc").onclick = () => menuAc(!document.body.classList.contains("menu-acik"));
