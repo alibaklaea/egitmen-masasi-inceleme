@@ -260,7 +260,7 @@
   let kumYuk = null;
   const kum3b = () => {
     const kap = $(".hg-kum");
-    if (!kap || !matchMedia("(min-width: 1301px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!kap || !matchMedia("(min-width: 701px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!kumYuk) kumYuk = new Promise((ok, hata) => { const sc = document.createElement("script"); sc.src = `js/kum3b.js?v=${(window.URUN || {}).surum || ""}.1`; sc.onload = ok; sc.onerror = hata; document.head.appendChild(sc); });
     kumYuk.then(() => { if (kap.isConnected && window.KumSaati3B) window.KumSaati3B.kur(kap); }).catch(() => {});
   };

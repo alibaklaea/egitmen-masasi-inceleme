@@ -1054,3 +1054,12 @@ body.sinif-modu::after, body.yazdir::after { display: none }
   .an-tahta > svg:first-child { max-height: calc(100vh / var(--z, 1) - 210px) }
   .an-kutu { max-height: calc(100vh / var(--z, 1) - 200px) }
 }
+
+/* 701-1300 px (tablet, telefonun masaüstü görünümü): çocuklar ve kum saati de görünür;
+   başlık üstte tam genişlik, altında resim ile örnek ders yan yana */
+@media (min-width: 701px) and (max-width: 1300px) {
+  .hg-kahraman { grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); grid-template-areas: "sol sol" "resim ders"; align-items: center; gap: 14px 22px }
+  .hg-sol { grid-area: sol; padding-top: 0 } .hg-sol h1 { padding-right: 0 }
+  .hg-resim { display: block; grid-area: resim; width: 100%; max-width: none; margin: 0; justify-self: stretch }
+  .hg-ders { grid-area: ders; margin-top: 0 }
+}
