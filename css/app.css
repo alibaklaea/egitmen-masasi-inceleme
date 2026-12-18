@@ -1233,3 +1233,32 @@ body.sinif-modu::after, body.yazdir::after { display: none }
   .oy-iki, .oy-birim-ic { grid-template-columns: 1fr } .oy-ornek { width: 100%; max-width: 280px }
   .oy-birim summary { grid-template-columns: auto 1fr } .oy-ozet { grid-column: 1 / -1 } .oy-birim summary::after { display: none }
 }
+/* Kulami puan hesaplayıcı: tek ekrana sığan düzen */
+.kh-sayfa .sayfa-ust { margin-bottom: 10px } .kh-sayfa .sayfa-ust h1 { font-size: 1.6rem; margin: 2px 0 } .kh-sayfa .sayfa-ust p { font-size: .9rem }
+.kh-alan { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start }
+.kh-alan > .kart { flex: 1 1 320px; min-width: 0; padding: 14px }
+.kh-alan > .kh-tahta { flex: 0 1 auto }
+.kh-tahta #khTahta { padding: 4px; margin: 6px 0 }
+.kh-tahta #khTahta svg { display: block; width: auto; max-width: 100%; height: clamp(280px, calc(100vh / var(--z, 1) - 350px), 520px); max-height: none; margin: 0 auto }
+.kh-alan > .kh-foto { flex-basis: 300px } .kh-foto canvas { max-height: calc(100vh / var(--z, 1) - 300px); object-fit: contain }
+#khSonuc .kh-oyuncu { padding: 10px; gap: 2px } #khSonuc .kh-ad { font-size: 1rem } #khSonuc .kh-satir { font-size: .92rem }
+#khSonuc .kh-toplam { font-size: 1.05rem } #khSonuc .kh-toplam b { font-size: 1.35rem }
+#khSonuc .kh-karar { margin: 10px 0; padding: 8px; font-size: 1.05rem }
+#khSonuc .kh-tabla { width: 36px; height: 36px; border-radius: 8px; font-size: .9rem }
+@media (max-width: 700px) { .kh-alan > .kh-tahta { flex: 1 1 100% } .kh-tahta #khTahta svg { width: 100%; height: auto } }
+/* yan menü: son öğeler alt dalganın altında kalmasın (menü dalganın üstüne kadar kayar) */
+@media (min-width: 1101px) { .yan { padding-bottom: calc(var(--dalga-h, 120px) + 8px); scroll-padding-bottom: calc(var(--dalga-h, 120px) + 8px) } }
+/* dokunmatik etkinlik: oyun sekmeleri + sık konu kartları */
+.dk-izgara { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px }
+.dk-kart { padding: 10px 12px; gap: 2px } .dk-kart .dk-ad { font-size: .98rem }
+/* diğer oyun ekle: okunur genişlik, metin alanları yan yana */
+.ekle-form { max-width: 1180px }
+.ekle-form > .form:first-child { grid-template-columns: 2fr 1.4fr repeat(3, 1fr) }
+.ekle-alt { margin-top: 12px; grid-template-columns: 1fr 1fr }
+.ekle-alt textarea { min-height: 110px }
+@media (max-width: 900px) { .ekle-form > .form:first-child, .ekle-alt { grid-template-columns: 1fr } }
+/* oyun kataloğu: daha küçük görsel, daha sık ızgara */
+.oyunlar-izgara, #sahne .izgara:has(> .oyun-kart) { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px }
+.oyun-kart .gorsel { height: 110px } .oyun-kart .gorsel img { max-height: 100px }
+.oyun-kart .icerik { padding: 6px 6px 4px } .oyun-kart h3 { font-size: 1.02rem; margin: 2px 0 } .oyun-kart p { font-size: .82rem; margin: 2px 0 }
+.dk-sekme { position: static; flex-wrap: wrap; overflow: visible; gap: 4px } .dk-sekme a { padding: 5px 10px; font-size: .9rem }

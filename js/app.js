@@ -135,6 +135,7 @@
     const ma = $("#menuAc"); if (ma) ma.setAttribute("aria-expanded", "false"); $("#yanPerde").hidden = true;
     // sol menü: seçili alt bağlantısı olan grup açık ve vurgulu kalır
     $$(".yan .acilir").forEach((d) => { const s = !!d.querySelector(".acilir-liste a.secili"); d.classList.toggle("secili", s); d.open = s; });
+    { const sec = $(".yan .acilir-liste a.secili"), yp = $("#yanPanel"); if (sec) requestAnimationFrame(() => sec.closest(".acilir").querySelector(".acilir-liste a:last-child").scrollIntoView({ block: "nearest" })); else if (yp) yp.scrollTop = 0; } // açık grubun bütün öğeleri görünsün
     const g0 = genel(), kul = $("#kullanici"); kul.querySelector(".ad").textContent = g0.ogretmen ? g0.ogretmen + " Hocam" : "Plan ayarları";
     if (ad !== "anlat") { const an = document.getElementById("anlatim"); if (an) an.hidden = true; }
     sinifSecCiz(); bugunCiz(); $("#sahne").onclick = null; $("#sahne").oninput = null; $("#sahne").onchange = null; const lm = $("#lisansMenu span"); if (lm) lm.textContent = demo() ? "Lisans (deneme)" : "Lisans";
@@ -1460,12 +1461,14 @@
       return dokunCoz(L, `${h.no}. hafta · ${h.ana.ad}`, `#hafta/${h.no}`, "h" + h.no); }
     if (tur === "k" && demo() && (PLAN.etkL(oyun(a)) || []).findIndex((k) => k.id === b) >= DEMO.dokunKonu) { sahne(kilitKart()); return; }
     if (tur === "k") { const K = konuBul(a, b); if (K) return dokunCoz(K.sorular.map((q) => ({ ...q, _oyun: a, _konu: K.ad })), `${oyun(a).ad} · ${K.ad}`, "#dokun", a + "/" + b, K.yonerge); }
-    const D = dkDurum(), bu = P && buHafta(P);
+    const D = dkDurum(), bu = P && buHafta(P), OY = etkOyunlari().filter((id) => PLAN.etkL(oyun(id)));
+    const secOy = tur === "o" && OY.includes(a) ? a : (bu && OY.includes(bu.ana.oyun) ? bu.ana.oyun : OY[0]);
     sahne(`<div class="sayfa-ust"><div><h1>Dokunmatik etkinlik</h1><p>Kâğıt gerekmez: öğrenci akıllı tahtaya gelir, karelere dokunur ya da seçeneği seçer, "Doğru mu?" ile kontrol eder.</p></div></div>
-      ${bu ? `<div class="dugmeler" style="margin-bottom:16px"><a class="dugme ana" href="#dokun/h/${bu.no}">Bu haftanın soruları (${bu.no}. hafta)</a></div>` : ""}
-      ${etkOyunlari().map((id) => { const o = oyun(id), L = PLAN.etkL(o); if (!L) return "";
+      ${bu ? `<div class="dugmeler" style="margin-bottom:10px"><a class="dugme ana" href="#dokun/h/${bu.no}">Bu haftanın soruları (${bu.no}. hafta)</a></div>` : ""}
+      <nav class="oy-sekme dk-sekme">${OY.map((id) => `<a href="#dokun/o/${id}"${id === secOy ? ' class="ana" aria-current="page"' : ""}>${esc(oyun(id).ad)} <small>${PLAN.etkL(oyun(id)).length}</small></a>`).join("")}</nav>
+      ${[secOy].filter(Boolean).map((id) => { const o = oyun(id), L = PLAN.etkL(o); if (!L) return "";
         const L0 = [...L.filter((k) => /^[a-z]+0$/i.test(k.id)), ...L.filter((k) => !/^[a-z]+0$/i.test(k.id))];
-        return `<h2 style="margin-top:18px">${esc(o.ad)}</h2><div class="dk-izgara">${L0.map((k) => { const d = D[dkA(id + "/" + k.id)] || D[id + "/" + k.id]; return `<a class="dk-kart${d && d.bitti ? " bitti" : ""}" href="#dokun/k/${id}/${k.id}"><b class="dk-ad">${esc(k.ad)}</b><small class="dk-kod">${/^[a-z]+0$/i.test(k.id) ? "Kurallar · " : ""}${esc(k.id.toUpperCase())}</small><small class="not">${PLAN.soruN(k)} soru${d && d.bitti ? ` · ✓ ${d.bitti}` : d && d.i ? ` · ${d.i + 1}. soruda kaldı` : ""}</small></a>`; }).join("")}</div>`; }).join("")}`);
+        return `<div class="dk-izgara">${L0.map((k) => { const d = D[dkA(id + "/" + k.id)] || D[id + "/" + k.id]; return `<a class="dk-kart${d && d.bitti ? " bitti" : ""}" href="#dokun/k/${id}/${k.id}"><b class="dk-ad">${esc(k.ad)}</b><small class="dk-kod">${/^[a-z]+0$/i.test(k.id) ? "Kurallar · " : ""}${esc(k.id.toUpperCase())}</small><small class="not">${PLAN.soruN(k)} soru${d && d.bitti ? ` · ✓ ${d.bitti}` : d && d.i ? ` · ${d.i + 1}. soruda kaldı` : ""}</small></a>`; }).join("")}</div>`; }).join("")}`);
   };
   function dokunCoz(Q, baslik, geri, kayit, yonerge) {
     if (!Q.length) { sahne(`<div class="kart"><h1>Soru bulunamadı</h1><a class="dugme" href="${geri}">Geri</a></div>`); return; }
@@ -1589,14 +1592,14 @@
     const eski = duzenleId ? (window.EK_OYUNLAR || []).find((x) => x.id === duzenleId) : null, ekA = oku("ekAkis", {});
     const kv = eski ? { ...eski, kurallar: (eski.oynanis || []).join("\n"), taktikler: (ekA[eski.id] || []).filter((u) => u.tur === "taktik").map((u) => `${u.ad}: ${u.ozet}`).join("\n") } : {};
     sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">Listede olmayan oyunlar için</div><h1>Diğer oyun ekle</h1><p>Oyunun kurallarını ve görsellerini girin: oyun kataloğa ve plan sihirbazına gelir, kurallardan ders akışı (tanışma, uygulama, taktikler), günlük plan ve ders anlatımı üretilir. Etkinlik kâğıdı hazırlanamayan oyunlarda o haftalar turnuva oyunlarının taktik etkinlikleriyle devam eder.</p></div></div>
-      <form id="ekleF" class="kart"><div class="form">
+      <form id="ekleF" class="kart ekle-form"><div class="form">
         <label>Oyunun adı<input name="ad" required value="${esc(kv.ad || "")}"></label>
         <label>Kategori<select name="kat">${Object.keys(KAT).map((k) => `<option value="${k}"${kv.kat === k ? " selected" : ""}>${esc(KAT[k].ad)}</option>`).join("")}</select></label>
         <label>Oyuncu sayısı<input name="oyuncu" placeholder="2 ya da 2-4" value="${esc(kv.oyuncu || "2")}"></label>
         <label>Yaş<input name="yas" placeholder="7+" value="${esc(kv.yas || "")}"></label>
         <label>Bir maç kaç dakika?<input name="sure" type="number" value="${esc(kv.sure || 15)}"></label>
       </div>
-      <div class="form" style="grid-template-columns:1fr;margin-top:14px">
+      <div class="form ekle-alt">
         <label>Oyunun amacı<input name="amac" required value="${esc(kv.amac || "")}" placeholder="Örn. Rakibin bütün taşlarını almak"></label>
         <label>Malzeme / kutu içeriği<input name="malzeme" value="${esc(kv.malzeme || "")}"></label>
         <label>Kurallar (her satıra bir kural)<textarea name="kurallar" required placeholder="Oyuna siyah başlar.&#10;Sırası gelen ...">${esc(kv.kurallar || "")}</textarea></label>

@@ -84,7 +84,7 @@
       <div class="kh-tablalar"><b>Tablalar</b> <small class="not">(kimin çoğunlukta olduğu; sayı = çukur sayısı)</small><div>${tablalar}</div></div>`;
   }
   function ciz(kok) {
-    kok.innerHTML = `<div class="sayfa-ust"><div><div class="ust-yazi">Kulami · TAZOF puanlaması</div><h1>Kulami puan hesaplayıcı</h1><p>Oyun bitince tahtanın fotoğrafını çekin; bilyeler tanınır, puan kendiliğinden hesaplanır. Yanlış tanınan çukura dokunarak düzeltin. Fotoğraf cihazınızdan çıkmaz.</p></div>
+    kok.innerHTML = `<div class="kh-sayfa"><div class="sayfa-ust"><div><div class="ust-yazi">Kulami · TAZOF puanlaması</div><h1>Kulami puan hesaplayıcı</h1><p>Oyun bitince tahtanın fotoğrafını çekin; bilyeler tanınır, puan kendiliğinden hesaplanır. Yanlış tanınan çukura dokunarak düzeltin. Fotoğraf cihazınızdan çıkmaz.</p></div>
       <div class="dugmeler"><label class="dugme ana">📷 Fotoğraf çek / yükle<input type="file" accept="image/*" capture="environment" id="khFoto" hidden></label><button class="dugme" id="khElle">Elle gir (boş tahta)</button></div></div>
       <div class="kh-alan">
         <div class="kart kh-foto" ${D.foto ? "" : "hidden"}><div class="ust-yazi" id="khYon">${D.kose.length < 4 ? `Oyun alanının köşelerine sırayla dokunun: <b>${["sol üst", "sağ üst", "sağ alt", "sol alt"][D.kose.length]}</b> (${D.kose.length}/4)` : "Tanındı. Gerekirse sağdaki tahtada düzeltin."}</div>
@@ -92,7 +92,7 @@
         <div class="kart kh-tahta"><div class="ust-yazi">Tahta · çukura dokun: boş → siyah → kırmızı</div><div id="khTahta">${tahtaSVG()}</div>
           <label class="not"><input type="checkbox" id="khAlan"${D.alanGoster ? " checked" : ""}> En büyük alanları göster</label></div>
         <div class="kart" id="khSonuc">${sonucHTML()}</div>
-      </div>`;
+      </div></div>`;
     if (D.foto) tuvalCiz();
     kok.querySelector("#khFoto").onchange = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader();
       r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement("canvas"); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
