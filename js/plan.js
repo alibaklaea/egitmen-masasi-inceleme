@@ -34,13 +34,14 @@
   // yüklenir: her konunun sorular dizisi boştur, n soru sayısıdır. Sayılar için soruN; sorular için önce etkYukle.
   const soruN = (k) => (k ? k.sorular.length || k.n || 0 : 0);
   const yuklu = {}, yukleniyor = {};
-  G.ETKINLIK_PARCA = (anahtar, parca) => { (G.ETKINLIK[anahtar] || []).forEach((k) => { if (parca[k.id]) k.sorular = parca[k.id]; }); yuklu[anahtar] = true; };
+  // sayıyı gerçek veriye eşitle: özet ile parça farklı sürümden gelse bile soruN boş diziye kâğıt çizdirmesin
+  G.ETKINLIK_PARCA = (anahtar, parca) => { (G.ETKINLIK[anahtar] || []).forEach((k) => { k.sorular = parca[k.id] || []; k.n = k.sorular.length; }); yuklu[anahtar] = true; };
   const etkAnahtar = (o) => (o && (o.etk || o.tazof)) || "";
   function etkYukle(anahtarlar) { // Promise; zaten yüklü olanları atlar
     const D = G.ETKINLIK_DOSYA || {};
     return Promise.all([...new Set(anahtarlar)].filter((a) => D[a] && !yuklu[a]).map((a) => yukleniyor[a] || (yukleniyor[a] = new Promise((ok, red) => {
       const s = document.createElement("script"); s.src = `veri/etkinlik/${D[a]}.js?v=${(G.URUN && G.URUN.surum) || ""}`; s.async = true;
-      s.onload = () => (yuklu[a] ? ok() : red(new Error(a))); s.onerror = () => { delete yukleniyor[a]; s.remove(); red(new Error(a)); };
+      s.onload = () => { if (yuklu[a]) ok(); else { delete yukleniyor[a]; s.remove(); red(new Error(a)); } }; s.onerror = () => { delete yukleniyor[a]; s.remove(); red(new Error(a)); };
       document.head.appendChild(s); }))));
   }
   const etkEksik = (anahtarlar) => [...new Set(anahtarlar)].filter((a) => (G.ETKINLIK_DOSYA || {})[a] && !yuklu[a]);

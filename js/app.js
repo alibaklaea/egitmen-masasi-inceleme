@@ -124,6 +124,7 @@
 
   // ---------- yönlendirme ----------
   const sayfalar = {};
+  let yonTur = 0; // her çizim artırır; geç gelen yükleme eski sayfayı ezmesin
   function yonlendir() {
     document.body.classList.remove("menu-acik", "yazdir");
     const [ad, ...arg] = decodeURIComponent(location.hash.slice(1) || "ana").split("/");
@@ -136,27 +137,32 @@
     document.documentElement.style.setProperty("--ust-h", $("#ust").offsetHeight + "px");
     const f = sayfalar[ad] || sayfalar.ana;
     if (!sinif() && !["kurulum", "oyunlar", "oyun", "ekle", "eksikler", "ustasindan", "kagitlar", "kagitkalem", "dokun", "lisans", "anlat", "veli", "hesap", "yedek"].includes(ad)) { $$("#yan a").forEach((a) => a.classList.toggle("secili", a.dataset.s === "hosgeldin")); sayfalar.hosgeldin(); return; }
-    const eksik = PLAN.etkEksik(etkGerek(ad, arg));
-    if (eksik.length) { // soru dosyaları gelince aynı adresi yeniden çiz
-      const adres = location.hash; sahne('<div class="kart yukleniyor" role="status"><p>Etkinlik soruları yükleniyor…</p></div>');
-      PLAN.etkYukle(eksik).then(() => { if (location.hash === adres) yonlendir(); },
-        () => { if (location.hash === adres) sahne('<div class="uyari">Etkinlik soruları yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.</div>'); });
+    const eksik = PLAN.etkEksik(etkGerek(ad, arg)), tur = ++yonTur;
+    if (eksik.length) { // soru dosyaları gelince, arada başka çizim olmadıysa aynı sayfayı yeniden çiz
+      sahne('<div class="kart yukleniyor" role="status"><p>Etkinlik soruları yükleniyor…</p></div>');
+      PLAN.etkYukle(eksik).then(() => { if (tur === yonTur) yonlendir(); },
+        () => { if (tur === yonTur) sahne('<div class="uyari">Etkinlik soruları yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.</div>'); });
       return;
     }
     f(...arg); $("#sahne").focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
   // Hangi sayfa hangi oyunların sorularını okur (sorular oyun başına ayrı dosyada; bkz. PLAN.etkYukle)
-  const SORUSUZ = ["hosgeldin", "kurulum", "yillik", "haftalar", "kagitkalem", "oyunlar", "ekle", "eksikler", "lisans", "yedek", "hesap"];
+  const SORUSUZ = ["hosgeldin", "kurulum", "yillik", "haftalar", "kagitkalem", "oyunlar", "ekle", "eksikler", "lisans", "yedek", "hesap", "ustasindan", "veli"];
   function etkGerek(ad, arg) {
     const A = (id) => PLAN.etkAnahtar(oyun(id));
     if (SORUSUZ.includes(ad) || (ad === "kagitlar" && !arg[1]) || (ad === "dokun" && !arg[0]) || (ad === "anlat" && !arg[0])) return [];
     if (ad === "kagitlar") return [A(arg[0])];
     if (ad === "dokun" && arg[0] === "k") return [A(arg[1])];
     if (ad === "oyun" || ad === "anlat") return [A(arg[0]), arg[0] === "mangala" ? "Mangala" : ""];
-    if (ad === "ustasindan") return Object.keys(window.AKIS || {}).map(A);
-    // plana bağlı sayfalar (bu hafta, hafta, günlük, kâğıtlar, sunum, veli): sınıfın seçtiği oyunlar + turnuva oyunları
-    const s = sinif(); return s ? s.ayar.secili.concat(PLAN.TURNUVA_SIRA).map(A) : []; // sınıf yoksa bu sayfalar plan göstermez
+    const P = plan(); if (!P) return []; // sınıf yoksa bu sayfalar plan göstermez
+    if (HAFTALIK.includes(ad) || (ad === "dokun" && arg[0] === "h")) { // tek haftanın birimleri: o haftanın oyunları yeter
+      const no = ad === "ana" ? null : ad === "dokun" ? arg[1] : arg[0], h = P.plan.find((x) => x.no === +no) || buHafta(P);
+      return [h.ana, h.ikinci, h.ek, ...(h.kagitlar || []), ...(h.kkKagit || [])].filter((u) => u && u.oyun).map((u) => A(u.oyun));
+    }
+    return planOyunlari(P); // bilinmeyen plan sayfası: güvenli taraf, sınıfın bütün oyunları
   }
+  const HAFTALIK = ["ana", "hafta", "gunluk", "kk", "kagit", "sunum"];
+  const planOyunlari = (P) => [...new Set(P.plan.flatMap((h) => [h.ana, h.ikinci, h.ek, ...(h.kagitlar || []), ...(h.kkKagit || [])]).filter((u) => u && u.oyun).map((u) => PLAN.etkAnahtar(oyun(u.oyun))))];
   window.addEventListener("hashchange", yonlendir);
   const sahne = (h) => { $("#sahne").innerHTML = h; };
 
