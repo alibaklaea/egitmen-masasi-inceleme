@@ -30,6 +30,20 @@
   const etkL = (o) => (o && G.ETKINLIK && G.ETKINLIK[o.etk || o.tazof || ""]) || null;
   const etkVar = (id) => !!etkL(oyunBul(id));
   const konuBul = (oyunId, kid) => { const L = etkL(oyunBul(oyunId)); return L && L.find((k) => k.id === kid); };
+  // Sorular oyun başına ayrı dosyada (veri/etkinlik/, araclar/etkinlik-bol.mjs üretir). Açılışta yalnızca özet
+  // yüklenir: her konunun sorular dizisi boştur, n soru sayısıdır. Sayılar için soruN; sorular için önce etkYukle.
+  const soruN = (k) => (k ? k.sorular.length || k.n || 0 : 0);
+  const yuklu = {}, yukleniyor = {};
+  G.ETKINLIK_PARCA = (anahtar, parca) => { (G.ETKINLIK[anahtar] || []).forEach((k) => { if (parca[k.id]) k.sorular = parca[k.id]; }); yuklu[anahtar] = true; };
+  const etkAnahtar = (o) => (o && (o.etk || o.tazof)) || "";
+  function etkYukle(anahtarlar) { // Promise; zaten yüklü olanları atlar
+    const D = G.ETKINLIK_DOSYA || {};
+    return Promise.all([...new Set(anahtarlar)].filter((a) => D[a] && !yuklu[a]).map((a) => yukleniyor[a] || (yukleniyor[a] = new Promise((ok, red) => {
+      const s = document.createElement("script"); s.src = `veri/etkinlik/${D[a]}.js?v=${(G.URUN && G.URUN.surum) || ""}`; s.async = true;
+      s.onload = () => (yuklu[a] ? ok() : red(new Error(a))); s.onerror = () => { delete yukleniyor[a]; s.remove(); red(new Error(a)); };
+      document.head.appendChild(s); }))));
+  }
+  const etkEksik = (anahtarlar) => [...new Set(anahtarlar)].filter((a) => (G.ETKINLIK_DOSYA || {})[a] && !yuklu[a]);
 
   // ---------- yıllık plan ----------
   // ayar: { secili: [id], model: "ikili"|"tek", saat, dk, mevcut, bicim: "istasyon"|"tek", sinif }
@@ -136,9 +150,9 @@
   // Turnuva oyunu haftasında o haftanın konuları; ötekilerde öğrenilmiş turnuva oyunlarının sıradaki taktik konuları.
   function kagitDagit(plan, Tn) {
     const imlec = {}, ogretilen = []; // ogretilen: [oyun, konu] (anlatılmış konular, sırayla)
-    const boyut = (oyunId, kid) => { const k = konuBul(oyunId, kid); return k ? k.sorular.length : 0; };
+    const boyut = (oyunId, kid) => { const k = konuBul(oyunId, kid); return soruN(k); };
     const al = (oyunId, kid) => { const k = konuBul(oyunId, kid); if (!k) return null; const key = oyunId + "/" + kid; const i = imlec[key] || 0; imlec[key] = i + 6;
-      return { oyun: oyunId, konu: kid, ad: k.ad, bas: i % k.sorular.length, tekrar: i + 6 > k.sorular.length }; };
+      return { oyun: oyunId, konu: kid, ad: k.ad, bas: i % soruN(k), tekrar: i + 6 > soruN(k) }; };
     const taze = (o, k) => boyut(o, k) - (imlec[o + "/" + k] || 0); // kalan kullanılmamış soru
     const ogret = (o, L) => L.forEach((k) => { if (boyut(o, k) && !ogretilen.some(([x, y]) => x === o && y === k)) ogretilen.push([o, k]); });
     const oyunKul = {};
@@ -189,7 +203,7 @@
     const dz = kkDuzey(ayar.sinifSeviye), imlec = {}, ogrenilen = []; let yeniI = 0, haftaSay = 0, tekrarI = 0;
     const konu = (o) => o.id.replace(/^kk-/, "") + "-" + dz;
     const sayfa = (o) => { const K = konuBul(o.id, konu(o)); if (!K) return null; const key = o.id; const i = imlec[key] || 0; imlec[key] = i + kkSB(o.id);
-      return { oyun: o.id, konu: konu(o), ad: K.ad, bas: i % K.sorular.length, tekrar: i + kkSB(o.id) > K.sorular.length }; };
+      return { oyun: o.id, konu: konu(o), ad: K.ad, bas: i % soruN(K), tekrar: i + kkSB(o.id) > soruN(K) }; };
     for (const h of plan) {
       if (h.ana.tur === "turnuva" || h.ana.tur === "kapanis") { h.kk = null; h.kkKagit = []; continue; }
       let o, yeni = false;
@@ -288,5 +302,5 @@
     return { tur: "istasyon", satirlar: S.map((x, i) => ({ masa: i + 1, ...x, kisi: i < n % 4 || n % 4 === 0 ? 4 : 3 })), not: `${n} öğrenci, ${masaSay} masa. Her ${Math.max(5, Math.round((ayar.dk || 40) * 0.45 / 2))} dakikada masalar saat yönünde döner; konu masası öğretmenin yanında olur.` };
   }
 
-  G.PLAN = { ihtiyac, oyunSaati, KK_SIRA, KK_SAYFA, kkSB, kkDuzey, etkL, haftalar, yillikPlan, gunlukPlan, duzen, oyunBul, akis, konuBul, etkVar, TURNUVA_SIRA, iso, tarih };
+  G.PLAN = { ihtiyac, oyunSaati, KK_SIRA, KK_SAYFA, kkSB, kkDuzey, etkL, haftalar, yillikPlan, gunlukPlan, duzen, oyunBul, akis, konuBul, etkVar, soruN, etkYukle, etkEksik, etkAnahtar, TURNUVA_SIRA, iso, tarih };
 })(typeof window !== "undefined" ? window : globalThis);
