@@ -7,7 +7,9 @@
                 a = ilk oyuncu (beyaz / ilk hamle), b = ikinci; s: "1-0" | "0-1" | "½" | null (girilmedi)
                 yok: o turda gelmeyen öğrenciler (eşleşmez, puan almaz)
    Puan: galibiyet 1, beraberlik ½, yenilgi 0, bay 1.
-   Sıralama: puan → Buchholz (rakiplerin puan toplamı) → Sonneborn-Berger → galibiyet sayısı → kura sırası. */
+   Sıralama: puan → Buchholz (rakiplerin puan toplamı) → Sonneborn-Berger → galibiyet sayısı → kura sırası.
+   Buchholz'da oynanmayan tur (bay ya da gelmedi) "sanal rakip" sayılır: o turun başındaki puanı + (1 - o turda aldığı puan)
+   + her kalan tur için ½ (FIDE'nin uzun süre kullandığı kural). Böylece bay geçen öğrencinin Buchholz'u haksız yere düşmez. */
 (function (G) {
   "use strict";
   const BAY_PUAN = 1;
@@ -19,8 +21,10 @@
   // Oyuncuların o ana kadarki durumu
   function durum(oyuncular, turlar) {
     const D = {};
-    oyuncular.forEach((o, i) => { D[o.id] = { id: o.id, ad: o.ad, kura: i, puan: 0, rakip: [], renk: [], sonuc: [], bay: 0, galibiyet: 0 }; });
-    turlar.forEach((t) => {
+    oyuncular.forEach((o, i) => { D[o.id] = { id: o.id, ad: o.ad, kura: i, puan: 0, rakip: [], renk: [], sonuc: [], bay: 0, galibiyet: 0, oynanmayan: [] }; });
+    turlar.forEach((t, ti) => {
+      // oynanmayan tur: bay (puan alır) ya da gelmedi (puan almaz); sanal rakip için turun başındaki puan saklanır
+      Object.values(D).forEach((d) => { if (t.bay === d.id) d.oynanmayan.push({ tur: ti, once: d.puan, aldi: BAY_PUAN }); else if ((t.yok || []).includes(d.id)) d.oynanmayan.push({ tur: ti, once: d.puan, aldi: 0 }); });
       (t.masalar || []).forEach((m) => {
         const A = D[m.a], B = D[m.b]; if (!A || !B) return;
         A.rakip.push(m.b); B.rakip.push(m.a); A.renk.push("B"); B.renk.push("S");
@@ -35,9 +39,10 @@
 
   // Puan tablosu
   function tablo(oyuncular, turlar) {
-    const D = durum(oyuncular, turlar);
+    const D = durum(oyuncular, turlar), n = turlar.length;
     Object.values(D).forEach((d) => {
-      d.buchholz = d.rakip.reduce((t, r) => t + (D[r] ? D[r].puan : 0), 0);
+      d.buchholz = d.rakip.reduce((t, r) => t + (D[r] ? D[r].puan : 0), 0)
+        + d.oynanmayan.reduce((t, x) => t + x.once + (1 - x.aldi) + 0.5 * (n - x.tur - 1), 0);
       d.sb = d.sonuc.reduce((t, x) => t + (x.p === 1 ? D[x.r].puan : x.p === 0.5 ? D[x.r].puan / 2 : 0), 0);
     });
     const L = Object.values(D).sort((a, b) => b.puan - a.puan || b.buchholz - a.buchholz || b.sb - a.sb || b.galibiyet - a.galibiyet || a.kura - b.kura);

@@ -1115,3 +1115,43 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 @media (max-width: 700px) { .tr-tahta-ust { padding-right: 0 } }
 /* baskı */
 .tr-baski td, .tr-baski th { font-size: 11pt; padding: 2.4mm 2mm } .tr-baski th { width: auto }
+/* belgeler (A4 yatay, öğrenci başına bir sayfa) */
+.a4.tr-belge { display: grid; padding: 10mm; height: 210mm; min-height: 0; overflow: hidden }
+.tr-belge-ic { border: 2.5mm double #1f4e79; border-radius: 4mm; padding: 14mm 22mm 12mm; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4mm; position: relative }
+.tr-belge-ic::before { content: ""; position: absolute; inset: 3mm; border: .4mm solid #c9a227; border-radius: 2.5mm; pointer-events: none }
+.tr-belge-okul { font-size: 13pt; color: #444; letter-spacing: .04em }
+.tr-belge-baslik { font-size: 30pt; font-weight: 800; letter-spacing: .12em; color: #1f4e79; margin-top: 4mm }
+.tr-belge-ad { font-size: 34pt; font-weight: 700; margin: 6mm 0 2mm; padding: 0 12mm 2mm; border-bottom: .5mm solid #c9a227; font-family: Georgia, "Times New Roman", serif }
+.tr-belge p { font-size: 14pt; line-height: 1.5; max-width: 200mm; margin: 0 }
+.tr-belge-alt { margin-top: auto; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; font-size: 12pt }
+.tr-imza { text-align: center; min-width: 60mm; border-top: .3mm solid #000; padding-top: 1.5mm }
+/* gözlem formu */
+.tablo-kap { overflow-x: auto }
+.gz-ust .form { grid-template-columns: 170px repeat(3, 1fr) }
+@media (max-width: 1100px) { .gz-ust .form { grid-template-columns: 1fr } }
+.gz-arac { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between }
+.gz-tablo th { text-transform: none; letter-spacing: 0; font-size: .8rem; min-width: 150px; max-width: 220px }
+.gz-tablo th:first-child { min-width: 170px }
+.gz-tablo td { vertical-align: middle }
+.gz-tablo tr.gz-oner td:first-child { box-shadow: inset 4px 0 0 #c9a227 }
+.gz-sec { display: inline-flex; gap: 4px }
+.gz-sec button { min-width: 44px; min-height: 40px; border-radius: 10px; border: 1.5px solid #d9d1c1; background: #fff; font: inherit; font-weight: 700; font-size: .85rem; color: #555; cursor: pointer }
+.gz-sec button:hover { border-color: #8a8270 }
+.gz-sec button.secili.gz-d1, .gz-h1 { background: #fde7b0; border-color: #b7860b; color: #5c4300 }
+.gz-sec button.secili.gz-d2, .gz-h2 { background: #cfe0fb; border-color: #2f6db5; color: #163a6b }
+.gz-sec button.secili.gz-d3, .gz-h3 { background: #c9efd9; border-color: #1f8a55; color: #0d4a2c }
+.gz-not { width: 100%; min-width: 140px; padding: 8px 10px; border: 1px solid #d9d1c1; border-radius: 10px; font: inherit }
+.gz-harita td, .gz-harita th { text-align: center } .gz-harita td:first-child, .gz-harita th:first-child { text-align: left }
+.gz-harita tr.gz-ort td { border-top: 2px solid #d9d1c1 }
+.gz-lej { display: inline-block; padding: 1px 8px; border-radius: 6px; font-weight: 700 }
+.gz-bos td, .gz-bos th { font-size: 9.5pt; padding: 1.2mm 1.5mm } .gz-bos td { height: 7.4mm; white-space: nowrap } .gz-bos th { font-size: 8pt; white-space: normal } .gz-bos th:nth-child(2) { width: 40mm } .gz-bos th:last-child { width: 30mm } .gz-kutu { display: inline-block; border: .3mm solid #555; border-radius: 50%; padding: .4mm 1.2mm; margin: 0 .6mm; font-size: 7.5pt }
+/* performans görevleri */
+.gv-kart { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none }
+.gv-kart:hover { box-shadow: 0 0 0 2px var(--ana2, #2f6db5) }
+.gv-kart h3 { margin: 4px 0 0 } .gv-kart p { margin: 0; color: #555 } .gv-kart .rozet { align-self: flex-start; white-space: normal }
+.gv-adim li { margin: 0 0 6px } .gv-cikti { padding-left: 18px } .gv-cikti li { margin-bottom: 4px }
+.gv-tablo th { text-transform: none; letter-spacing: 0 } .gv-tablo td:first-child { min-width: 130px }
+.gv-baski td, .gv-baski th { font-size: 9.5pt; padding: 2mm; vertical-align: top } .gv-baski th:last-child { width: 14mm }
+.gv-ad { font-size: 10.5pt; margin: 1mm 0 3mm }
+.a4 h3 { font-size: 11.5pt; margin: 4mm 0 1.5mm }
+.gv-cizelge td { height: 5.4mm; padding: .4mm 1.5mm; font-size: 9pt; white-space: nowrap } .gv-cizelge th { font-size: 8.5pt } .gv-cizelge th:nth-child(2) { width: 50mm }

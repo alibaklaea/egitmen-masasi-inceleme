@@ -140,7 +140,7 @@
     sinifSecCiz(); bugunCiz(); $("#sahne").onclick = null; $("#sahne").oninput = null; $("#sahne").onchange = null; const lm = $("#lisansMenu span"); if (lm) lm.textContent = demo() ? "Lisans (deneme)" : "Lisans";
     document.documentElement.style.setProperty("--ust-h", $("#ust").offsetHeight + "px");
     const f = sayfalar[ad] || (() => sahne(`<div class="kart" style="max-width:640px"><h1>Sayfa bulunamadı</h1><p>Bu bağlantı eskimiş ya da yanlış yazılmış olabilir.</p><div class="dugmeler"><a class="dugme ana" href="#ana">Bu haftaya git</a><a class="dugme" href="#hosgeldin">Ana sayfa</a></div></div>`));
-    if (!sinif() && !["turnuva", "kurulum", "oyunlar", "oyun", "ekle", "eksikler", "ustasindan", "kagitlar", "kagitkalem", "dokun", "lisans", "anlat", "veli", "hesap", "yedek"].includes(ad)) { $$(".yan a[data-s]").forEach((a) => a.classList.toggle("secili", a.dataset.s === "hosgeldin")); sayfalar.hosgeldin(); return; }
+    if (!sinif() && !["turnuva", "gozlem", "gorevler", "kurulum", "oyunlar", "oyun", "ekle", "eksikler", "ustasindan", "kagitlar", "kagitkalem", "dokun", "lisans", "anlat", "veli", "hesap", "yedek"].includes(ad)) { $$(".yan a[data-s]").forEach((a) => a.classList.toggle("secili", a.dataset.s === "hosgeldin")); sayfalar.hosgeldin(); return; }
     const eksik = PLAN.etkEksik(etkGerek(ad, arg)), tur = ++yonTur;
     if (eksik.length) { // soru dosyaları gelince, arada başka çizim olmadıysa aynı sayfayı yeniden çiz
       sahne('<div class="kart yukleniyor" role="status"><p>Etkinlik soruları yükleniyor…</p></div>');
@@ -151,7 +151,7 @@
     f(...arg); $("#sahne").focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
   // Hangi sayfa hangi oyunların sorularını okur (sorular oyun başına ayrı dosyada; bkz. PLAN.etkYukle)
-  const SORUSUZ = ["turnuva", "hosgeldin", "kurulum", "yillik", "haftalar", "kagitkalem", "oyunlar", "ekle", "eksikler", "lisans", "yedek", "hesap", "ustasindan", "veli"];
+  const SORUSUZ = ["turnuva", "gozlem", "gorevler", "hosgeldin", "kurulum", "yillik", "haftalar", "kagitkalem", "oyunlar", "ekle", "eksikler", "lisans", "yedek", "hesap", "ustasindan", "veli"];
   function etkGerek(ad, arg) {
     const A = (id) => PLAN.etkAnahtar(oyun(id));
     if (SORUSUZ.includes(ad) || (ad === "kagitlar" && !arg[1]) || (ad === "dokun" && !arg[0]) || (ad === "anlat" && !arg[0])) return [];
@@ -525,7 +525,7 @@
     const tazof = o && o.tazof && window.TAZOF_KURAL[o.tazof];
     sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${h.no}. hafta · ${tarihYaz(h.pzt)} – ${tarihYaz(h.cuma, 1)}${h.notlar.length ? " · " + h.notlar.map(esc).join("; ") : ""}</div><h1>${esc(h.ana.ad)}</h1></div>
       <div class="dugmeler">${h.no > 1 ? `<a class="dugme" href="#hafta/${h.no - 1}">‹ Önceki</a>` : ""}${h.no < P.plan.length ? `<a class="dugme" href="#hafta/${h.no + 1}">Sonraki ›</a>` : ""}</div></div>
-      <div class="dugmeler" style="margin-bottom:16px">${h.ana.tur === "turnuva" ? `<a class="dugme vurgu" href="#turnuva/yeni/${h.no}">Turnuvayı başlat (eşleştirme)</a>` : ""}<a class="dugme ana" href="#sunum/${h.no}">▶ Ders anlatımı (akıllı tahta)</a><a class="dugme" href="#gunluk/${h.no}/${sn}">Günlük planı yazdır</a><a class="dugme" href="#gunluk/${h.no}/hepsi">Bütün saatleri yazdır</a>${h.kagitlar.length ? `<a class="dugme" href="#kagit/${h.no}">Kâğıtları yazdır</a><a class="dugme" href="#kagit/${h.no}/cevap">Cevap anahtarı</a>` : ""}${(h.ana.konular || []).length || (h.ek && (h.ek.konular || []).length) || h.kagitlar.length ? `<a class="dugme" href="#dokun/h/${h.no}">Dokunmatik etkinlik</a>` : ""}${h.ana.oyun ? `<a class="dugme" href="#anlat/${h.ana.oyun}">◩ Tahtada anlat</a>` : ""}</div>
+      <div class="dugmeler" style="margin-bottom:16px">${h.ana.tur === "turnuva" ? `<a class="dugme vurgu" href="#turnuva/yeni/${h.no}">Turnuvayı başlat (eşleştirme)</a>` : ""}<a class="dugme" href="#gozlem/${(() => { const b = PLAN.iso(new Date()); return b >= h.pzt && b <= h.cuma ? b : h.pzt; })()}">Gözlem formu</a><a class="dugme ana" href="#sunum/${h.no}">▶ Ders anlatımı (akıllı tahta)</a><a class="dugme" href="#gunluk/${h.no}/${sn}">Günlük planı yazdır</a><a class="dugme" href="#gunluk/${h.no}/hepsi">Bütün saatleri yazdır</a>${h.kagitlar.length ? `<a class="dugme" href="#kagit/${h.no}">Kâğıtları yazdır</a><a class="dugme" href="#kagit/${h.no}/cevap">Cevap anahtarı</a>` : ""}${(h.ana.konular || []).length || (h.ek && (h.ek.konular || []).length) || h.kagitlar.length ? `<a class="dugme" href="#dokun/h/${h.no}">Dokunmatik etkinlik</a>` : ""}${h.ana.oyun ? `<a class="dugme" href="#anlat/${h.ana.oyun}">◩ Tahtada anlat</a>` : ""}</div>
       <div class="iki"><div>
         <div class="kart">${birimKarti(h.ana)}${h.ana.soru ? `<p><b>Tartışma sorusu:</b> ${esc(h.ana.soru)}</p>` : ""}</div>
         <div class="kart" style="margin-top:14px"><h2>Günlük plan</h2>
@@ -688,7 +688,7 @@
   function trSonucTik(t, deger) {
     const [ti, mi, s] = deger.split("/"), m = t.turlar[+ti].masalar[+mi];
     if (+ti < t.turlar.length - 1 && t.sistem === "isvicre" && m.s && m.s !== s && !confirm("Bu sonuç sonraki turların eşleşmesinden önce girilmişti. Değiştirirsem puan tablosu güncellenir ama sonraki turların eşleşmeleri değişmez. Değiştireyim mi?")) return false;
-    m.s = m.s === s ? null : s; return trGuncelle(t);
+    m.s = m.s === s ? null : s; t.turlar[+ti].tarih = PLAN.iso(new Date()); return trGuncelle(t);
   }
 
   sayfalar.turnuva = (id, alt, ek) => {
@@ -699,6 +699,7 @@
     if (id && !t) { sahne(`<div class="kart"><h1>Turnuva bulunamadı</h1><p>Silinmiş ya da başka bir sınıfa ait olabilir.</p><a class="dugme" href="#turnuva">Turnuvalar</a></div>`); return; }
     if (t && alt === "tahta") return trTahta(t, ek);
     if (t && alt === "yazdir") return trYazdir(t);
+    if (t && alt === "belge") return trBelge(t, ek === "katilim");
     if (t) return trDetay(t);
     const L = trListe();
     sahne(`<div class="sayfa-ust"><div><h1>Sınıf turnuvası</h1><p>${sinif() ? esc(s.ad) + " · " : ""}İsviçre sistemi ya da herkes herkesle eşleştirme, puan tablosu, tahtada gösterim ve yazdırma.</p></div><a class="dugme ana" href="#turnuva/yeni">＋ Yeni turnuva</a></div>
@@ -762,7 +763,8 @@
     const lider = TR.tablo(t.oyuncular, t.turlar);
     sahne(`<div class="sayfa-ust"><div><h1>${esc(t.ad)}</h1><p>${SISTEM[t.sistem]} · ${t.oyuncular.length} öğrenci${t.oyun && oyun(t.oyun) ? ` · <a href="#oyun/${esc(t.oyun)}">${esc(oyun(t.oyun).ad)}</a>` : ""} · ${t.turSay} tur</p></div>
       <div class="dugmeler"><a class="dugme ana" href="#turnuva/${esc(t.id)}/tahta">⛶ Tahtada göster</a><a class="dugme" href="#turnuva/${esc(t.id)}/yazdir">Yazdır</a><a class="dugme" href="#turnuva">‹ Turnuvalar</a></div></div>
-      ${bitti ? `<div class="kart tr-podyum"><h2>Turnuva bitti</h2><ol>${lider.filter((d) => d.sira <= 3).map((d) => `<li class="tr-ilk${d.sira}"><b>${esc(ad(d.id))}</b> · ${puanYaz(d.puan)} puan</li>`).join("")}</ol></div>` : ""}
+      ${bitti ? `<div class="kart tr-podyum"><h2>Turnuva bitti</h2><ol>${lider.filter((d) => d.sira <= 3).map((d) => `<li class="tr-ilk${d.sira}"><b>${esc(ad(d.id))}</b> · ${puanYaz(d.puan)} puan</li>`).join("")}</ol>
+        <div class="dugmeler" style="margin-top:10px"><a class="dugme ana" href="#turnuva/${esc(t.id)}/belge">Başarı belgeleri (ilk üç)</a><a class="dugme" href="#turnuva/${esc(t.id)}/belge/katilim">Katılım belgeleri (herkes)</a></div></div>` : ""}
       <div class="tr-duzen"><section class="kart"><div class="tr-baslik"><h2>${ti + 1}. tur eşleşmeleri</h2><span class="rozet">${tur.masalar.filter((m) => m.s).length}/${tur.masalar.length} sonuç</span></div>
         ${tur.tekrar ? '<div class="uyari">Bu turda daha önce karşılaşmış öğrenciler yeniden eşleşti: tur sayısı öğrenci sayısına göre çok fazla.</div>' : ""}
         <p class="not">${t.renk !== false ? "Soldaki öğrenci beyaz taşlarla (ilk hamle) oynar. " : ""}Sonucu masanın ortasından seçin; yanlış seçimi düzeltmek için aynı düğmeye yeniden basın.</p>
@@ -797,6 +799,25 @@
     $("#sahne").onclick = (e) => { const b = e.target.closest("[data-tr-s]"); if (b && trSonucTik(t, b.dataset.trS)) trTahta(t, gorunum); };
   }
 
+  // Belgeler: A4 yatay, her sayfada bir öğrenci. Başarı belgesi sıralamadaki ilk üçe (eşit sıradakiler dahil).
+  function trBelge(t, katilim) {
+    const g = genel(), tab = TR.tablo(t.oyuncular, t.turlar), ad = trAd(t), o = t.oyun && oyun(t.oyun);
+    const L = katilim ? tab : tab.filter((d) => d.sira <= 3);
+    const derece = ["", "birinci", "ikinci", "üçüncü"], d0 = PLAN.tarih(t.turlar.reduce((m, x) => (x.tarih && x.tarih > m ? x.tarih : m), t.tarih));
+    const tarih = `${d0.getDate()} ${AYLAR[d0.getMonth()]} ${d0.getFullYear()}`;
+    // "3-A sınıfında düzenlenen Küre turnuvasında 5 tur sonunda ..."
+    let baslik = (t.ad || "Sınıf turnuvası").replace(/^Örnek turnuva: /, ""); if (!/turnuva/i.test(baslik)) baslik += " turnuvası";
+    const ek = /turnuvası$/i.test(baslik) ? "nda" : " adlı turnuvada", yer = sinif() ? `${trSinif().ad} sınıfında` : "Sınıfımızda", tur = t.turlar.filter(TR.turTamam).length;
+    const html = L.map((d) => `<div class="a4 yatay tr-belge"><div class="tr-belge-ic">
+      ${g.okul ? `<div class="tr-belge-okul">${esc(g.okul)}</div>` : ""}<div class="tr-belge-baslik">${katilim ? "KATILIM BELGESİ" : "BAŞARI BELGESİ"}</div>
+      <div class="tr-belge-ad">${esc(ad(d.id))}</div>
+      <p>${esc(yer)} düzenlenen <b>${esc(baslik)}</b>${esc(ek)} ${tur} tur sonunda
+      ${katilim ? `${puanYaz(d.puan)} puan toplayarak sportmenlik ve azimle yer almıştır.` : `${puanYaz(d.puan)} puanla <b>${derece[d.sira]}</b> olmuştur.`}</p>
+      <p>Akıl ve zekâ oyunlarındaki gayretinizi kutlar, başarılarınızın devamını dileriz.</p>
+      <div class="tr-belge-alt"><span>${tarih}</span><span class="tr-imza">${esc(g.ogretmen || "")}<br><small>Ders öğretmeni</small></span></div></div></div>`).join("");
+    onizle(html, `#turnuva/${t.id}`, `${t.ad} · ${katilim ? "katılım" : "başarı"} belgeleri (${L.length})`, `#turnuva/${t.id}/belge${katilim ? "" : "/katilim"}`, katilim ? "Başarı belgeleri" : "Katılım belgeleri");
+  }
+
   // Baskı: o turun eşleşme kâğıdı (masalara asılır / hakem sonucu yazar) ve puan tablosu
   function trYazdir(t) {
     const ti = trSimdiki(t), tur = t.turlar[ti], ad = trAd(t), g = genel(), D = TR.durum(t.oyuncular, t.turlar.slice(0, ti));
@@ -808,6 +829,183 @@
     const tab = `<div class="a4">${ust("Puan tablosu")}<h1>Puan tablosu · ${t.turlar.filter(TR.turTamam).length}/${t.turSay} tur</h1>${trTabloHTML(t).replace('class="tablo tr-tablo"', 'class="gp tr-baski"')}
       <p class="k-alt" style="position:static;margin-top:4mm">Eşit puanda: Buchholz (rakiplerin puan toplamı), Sonneborn-Berger (S-B), galibiyet sayısı.</p></div>`;
     onizle(esl + tab, `#turnuva/${t.id}`, `${t.ad} · ${ti + 1}. tur`);
+  }
+
+  // ---------- performans görevleri (her tema sonunda; veri/gorevler.js) ----------
+  const GV_DUZEY = ["", "Düzey I", "Düzey II"];
+  sayfalar.gorevler = (a, b) => {
+    const g = (window.GOREVLER || []).find((x) => x.id === a);
+    if (g && b === "yazdir") return gvYazdir(g);
+    if (g && b === "cizelge") return gvCizelge(g);
+    if (g) return gvDetay(g);
+    const dz = a === "2" ? 2 : 1, L = (window.GOREVLER || []).filter((x) => x.duzey === dz);
+    sahne(`<div class="sayfa-ust"><div><h1>Performans görevleri</h1><p>Program her tema sonunda bir performans görevi ister. Her görevde öğrenci yönergesi ve 4 ölçütlü dereceli puanlama anahtarı var; ölçütler D1/D2/D3 düzeylerine göre yazıldı.</p></div>
+      <div class="sekme">${[1, 2].map((d) => `<a class="dugme kucuk${d === dz ? " ana" : ""}" href="#gorevler/${d}">${GV_DUZEY[d]}</a>`).join("")}</div></div>
+      <div class="izgara">${L.map((x) => `<a class="kart gv-kart" href="#gorevler/${x.id}"><span class="rozet">${x.tema}. tema · ${esc(TEMALAR[x.tema])}</span><h3>${esc(x.ad)}</h3><p>${esc(x.amac)}</p><small class="not">${esc(x.sure)} · ${esc(x.grup)}</small></a>`).join("")}</div>
+      <p class="not" style="margin-top:14px">Değerler, eğilimler, okuryazarlık ve sosyal-duygusal öğrenme becerileri programa göre notla değerlendirilmez; ölçütler yalnız beceriyi ve ürünü kapsar.</p>`);
+  };
+  const gvCikti = (g) => g.cikti.map((k) => `<li><b>${esc(k)}</b> ${esc(CIKTI[k] || "")}</li>`).join("");
+  const gvAnahtar = (g, baski) => `<table class="${baski ? "gp tr-baski gv-baski" : "tablo gv-tablo"}"><tr><th>Ölçüt</th><th>D1 Başlangıç (1 puan)</th><th>D2 Orta (2 puan)</th><th>D3 İleri (3 puan)</th>${baski ? "<th>Puan</th>" : ""}</tr>
+    ${g.olcut.map((o) => `<tr><td><b>${esc(o.ad)}</b></td><td>${esc(o.d1)}</td><td>${esc(o.d2)}</td><td>${esc(o.d3)}</td>${baski ? "<td></td>" : ""}</tr>`).join("")}
+    ${baski ? `<tr><td colspan="4" style="text-align:right"><b>Toplam (en çok ${g.olcut.length * 3})</b></td><td></td></tr>` : ""}</table>`;
+  function gvDetay(g) {
+    const oy = (g.oyunlar || []).map((id) => oyun(id)).filter(Boolean);
+    sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${g.tema}. tema · ${esc(TEMALAR[g.tema])} · ${GV_DUZEY[g.duzey]}</div><h1>${esc(g.ad)}</h1><p>${esc(g.amac)}</p></div>
+      <div class="dugmeler"><a class="dugme ana" href="#gorevler/${g.id}/yazdir">Yönerge ve anahtarı yazdır</a><a class="dugme" href="#gorevler/${g.id}/cizelge">Sınıf puanlama çizelgesi</a><a class="dugme" href="#gorevler/${g.duzey}">‹ Görevler</a></div></div>
+      <div class="iki"><div>
+        <div class="kart"><h2>Öğrenciye yönerge</h2><ol class="gv-adim">${g.adimlar.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><p><b>Ürün:</b> ${esc(g.urun)}</p></div>
+      </div><div>
+        <div class="kart"><p><b>Süre:</b> ${esc(g.sure)}<br><b>Çalışma:</b> ${esc(g.grup)}<br><b>Malzeme:</b> ${esc(g.malzeme)}</p>
+          <h3>Öğrenme çıktıları</h3><ul class="gv-cikti">${gvCikti(g)}</ul>
+          ${oy.length ? `<h3>İlgili oyunlar</h3><p>${oy.map((o) => `<a href="#oyun/${esc(o.id)}">${esc(o.ad)}</a>`).join(", ")}</p>` : ""}</div>
+        <div class="uyari"><b>Öğretmene not:</b> ${esc(g.ogretmen)}</div>
+      </div></div>
+        <div class="kart"><h2>Dereceli puanlama anahtarı</h2><div class="tablo-kap">${gvAnahtar(g)}</div><p class="not" style="margin:10px 0 0">Her ölçüt 1-3 puan; toplam ${g.olcut.length * 3} puan. 100'lük karşılık: toplam ÷ ${g.olcut.length * 3} × 100.</p></div>`);
+  }
+  function gvYazdir(g) {
+    const gl = genel(), s = sinif();
+    const ust = (b) => `<div class="k-ust"><b>${gl.okul ? esc(gl.okul) + " · " : ""}Akıl ve Zeka Oyunları · Performans görevi</b><span>${s ? esc(s.ad) + " · " : ""}${b}</span></div>`;
+    const ad = '<p class="gv-ad">Adı soyadı: ________________________________ &nbsp; No: ______ &nbsp; Teslim tarihi: ____ / ____ / ________</p>';
+    onizle(`<div class="a4">${ust(`${g.tema}. tema · ${GV_DUZEY[g.duzey]}`)}<h1>${esc(g.ad)}</h1>${ad}
+      <p class="k-yon"><b>Amaç:</b> ${esc(g.amac)}<br><b>Süre:</b> ${esc(g.sure)} · <b>Çalışma:</b> ${esc(g.grup)}<br><b>Malzeme:</b> ${esc(g.malzeme)}</p>
+      <h3>Ne yapacağım?</h3><ol class="gv-adim">${g.adimlar.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+      <h3>Teslim edeceğim ürün</h3><p>${esc(g.urun)}</p>
+      <h3>Nasıl değerlendirileceğim?</h3><p>Çalışman ${g.olcut.length} ölçüte göre değerlendirilecek: ${g.olcut.map((o) => esc(o.ad).toLocaleLowerCase("tr")).join(", ")}. Puanlama anahtarı bir sonraki sayfada.</p></div>
+      <div class="a4">${ust("Dereceli puanlama anahtarı")}<h1>${esc(g.ad)}</h1>${ad}${gvAnahtar(g, true)}
+      <p style="margin-top:4mm">100'lük karşılık: toplam ÷ ${g.olcut.length * 3} × 100 = ________</p>
+      <p class="k-alt" style="position:static;margin-top:3mm">Öğrenme çıktıları: ${g.cikti.map((k) => `${esc(k)} ${esc(CIKTI[k] || "")}`).join(" ")} Değerler, eğilimler, okuryazarlık ve sosyal-duygusal beceriler notla değerlendirilmez.</p></div>`, `#gorevler/${g.id}`, `${g.ad} · yönerge ve puanlama anahtarı`, `#gorevler/${g.id}/cizelge`, "Sınıf çizelgesi");
+  }
+  function gvCizelge(g) {
+    const gl = genel(), s = sinif(), O = gzOgrenciler(gzVeri()), n = g.olcut.length * 3;
+    const satir = O.length ? O.map((o, i) => [i + 1, o.ad]) : Array.from({ length: 30 }, (_, i) => [i + 1, ""]);
+    onizle(`<div class="a4 yatay"><div class="k-ust"><b>${gl.okul ? esc(gl.okul) + " · " : ""}Akıl ve Zeka Oyunları · Performans görevi</b><span>${s ? esc(s.ad) + " · " : ""}Sınıf puanlama çizelgesi</span></div>
+      <h1>${esc(g.ad)}</h1><p class="k-yon">${g.tema}. tema · ${esc(TEMALAR[g.tema])} · ${GV_DUZEY[g.duzey]}. Her ölçüt 1-3 puan; 100'lük not = toplam ÷ ${n} × 100.</p>
+      <table class="gp tr-baski gv-cizelge"><tr><th>No</th><th>Öğrenci</th>${g.olcut.map((o) => `<th>${esc(o.ad)}</th>`).join("")}<th>Toplam (${n})</th><th>Not (100)</th></tr>
+      ${satir.map(([no, ad]) => `<tr><td>${no}</td><td>${esc(ad)}</td>${g.olcut.map(() => "<td></td>").join("")}<td></td><td></td></tr>`).join("")}</table></div>`, `#gorevler/${g.id}`, `${g.ad} · sınıf puanlama çizelgesi`, `#gorevler/${g.id}/yazdir`, "Yönerge ve anahtar");
+  }
+
+  // ---------- gözlem formu (programın temel ölçme aracı) ----------
+  // Öğretmen her derste birkaç öğrenciyi haftanın ölçütlerine göre D1/D2/D3 düzeyinde işaretler.
+  // Değerler ve eğilimler notlandırılmaz (program); yalnız oyun sürecindeki beceri gözlenir.
+  // Veri: "gozlem.<sınıf|_>" = { liste: "ad\nad" (sınıf listesi yoksa), gun: { "YYYY-AA-GG": { baslik, kriter:[3], d:{öğrenci:[0-3,0-3,0-3]}, not:{öğrenci:metin} } } }
+  const DUZEY = [null, ["D1", "Başlangıç", "kuralları öğrenir, temel bilgi ve becerileri kazanır"], ["D2", "Orta", "mantıksal çıkarım yapar, doğru yerden başlar, temel stratejileri uygular"], ["D3", "İleri", "özgün strateji geliştirir, analiz eder, değerlendirir, genelleme yapar"]];
+  const GZ_GENEL = ["Oyunun kurallarını açıklar ve uygular.", "Hamlesini ya da çözüm yolunu önceden planlar.", "Hamlesinin ya da çözümünün gerekçesini açıklar."];
+  const gzAnahtar = () => "gozlem." + (sinif() ? aktif : "_");
+  const gzVeri = () => { const V = oku(gzAnahtar(), {}); V.gun = V.gun || {}; return V; };
+  const gzKaydet = (V) => yaz(gzAnahtar(), V);
+  const gzOgrenciler = (V) => { const s = sinif(), R = s && (s.veliler || []).length ? s.veliler : veliListesiOku(V.liste || ""); return R.map((v) => ({ id: v.id, ad: v.ogrenci })); };
+  const gzTarih = (iso) => { const d = PLAN.tarih(iso); return `${d.getDate()} ${AYLAR[d.getMonth()]}`; };
+  function gzKriter(tarih) {
+    let P = null; try { P = sinif() && plan(); } catch (e) {}
+    const h = P && P.plan.find((x) => tarih <= x.cuma), o = h && birimOyun(h.ana);
+    let k = o ? (h.ana.tur === "taktik" ? kazanimlar(h.ana) : (o.kazanim || []).slice(0, 3)) : [];
+    if (k.length < 3) k = [...k, ...GZ_GENEL.filter((x) => !k.includes(x))].slice(0, 3);
+    return { baslik: h ? `${h.no}. hafta · ${h.ana.ad}` : "Serbest gözlem", kriter: k };
+  }
+  // Bugün gözlenecekler: en az gözlenen, en uzun süredir gözlenmeyen öğrenciler (o günün kaydı sayılmaz; işaretledikçe liste kaymaz)
+  function gzSayim(V, haric) {
+    const say = {}, son = {};
+    Object.entries(V.gun).forEach(([g, k]) => { if (g === haric) return; Object.entries(k.d || {}).forEach(([id, L]) => { if ((L || []).some(Boolean)) { say[id] = (say[id] || 0) + 1; if (!son[id] || g > son[id]) son[id] = g; } }); });
+    return { say, son };
+  }
+  function gzOneri(V, O, tarih) {
+    const { say, son } = gzSayim(V, tarih), n = O.length, k = n <= 8 ? Math.min(3, n) : n >= 24 ? 6 : 5;
+    return new Set(O.map((o, i) => ({ id: o.id, i })).sort((a, b) => (say[a.id] || 0) - (say[b.id] || 0) || (son[a.id] || "").localeCompare(son[b.id] || "") || a.i - b.i).slice(0, k).map((x) => x.id));
+  }
+  const gzOrt = (L) => { const x = (L || []).filter(Boolean); return x.length ? x.reduce((a, b) => a + b, 0) / x.length : 0; };
+  const gzSayi = (x) => x.toFixed(1).replace(".", ",");
+
+  sayfalar.gozlem = (a, b) => {
+    if (a === "harita") return gzHarita();
+    if (a === "ogrenci") return gzKart(b);
+    if (a === "yazdir") return gzBos(b || PLAN.iso(new Date()));
+    return gzForm(/^\d{4}-\d\d-\d\d$/.test(a || "") ? a : PLAN.iso(new Date()), b === "hepsi");
+  };
+
+  function gzForm(tarih, hepsi) {
+    const V = gzVeri(), O = gzOgrenciler(V), s = sinif();
+    const K = V.gun[tarih] || { ...gzKriter(tarih), d: {}, not: {} }, oner = gzOneri(V, O, tarih), { say } = gzSayim(V, tarih);
+    const gosterilen = hepsi ? O : O.filter((o) => oner.has(o.id) || (K.d[o.id] || []).some(Boolean) || K.not[o.id]);
+    const satir = (o) => `<tr${oner.has(o.id) ? ' class="gz-oner"' : ""}><td><a href="#gozlem/ogrenci/${esc(o.id)}">${esc(o.ad)}</a>${oner.has(o.id) ? ' <span class="rozet">Bugün</span>' : ""}<br><small class="not">${say[o.id] || 0} gözlem</small></td>
+      ${K.kriter.map((_, ki) => `<td><div class="gz-sec">${[1, 2, 3].map((l) => `<button type="button" class="gz-d${l}${(K.d[o.id] || [])[ki] === l ? " secili" : ""}" data-g="${esc(o.id)}/${ki}/${l}" aria-pressed="${(K.d[o.id] || [])[ki] === l}" title="${DUZEY[l][1]}">${DUZEY[l][0]}</button>`).join("")}</div></td>`).join("")}
+      <td><input class="gz-not" data-not="${esc(o.id)}" value="${esc(K.not[o.id] || "")}" placeholder="kısa not" aria-label="${esc(o.ad)} için not"></td></tr>`;
+    sahne(`<div class="sayfa-ust"><div><h1>Gözlem formu</h1><p>${s ? esc(s.ad) + " · " : ""}${esc(K.baslik)}</p></div>
+      <div class="dugmeler"><a class="dugme" href="#gozlem/yazdir/${tarih}">Boş form yazdır</a><a class="dugme" href="#gozlem/harita">Sınıf ısı haritası</a></div></div>
+      <div class="kart gz-ust"><div class="form">
+        <label>Ders tarihi<input type="date" id="gzTarih" value="${tarih}"></label>
+        ${K.kriter.map((k, i) => `<label>${i + 1}. ölçüt<input data-kriter="${i}" value="${esc(k)}"></label>`).join("")}
+      </div><p class="not" style="margin:10px 0 0">${[1, 2, 3].map((l) => `<b>${DUZEY[l][0]} ${DUZEY[l][1]}:</b> ${DUZEY[l][2]}`).join(" · ")}. Aynı düğmeye yeniden basmak işareti kaldırır. Değerler ve eğilimler notlandırılmaz.</p></div>
+      ${O.length ? `<div class="kart"><div class="gz-arac"><b>${hepsi ? `Bütün sınıf (${O.length})` : `Bugün gözlenecekler (${gosterilen.length})`}</b>
+        <a class="dugme kucuk" href="#gozlem/${tarih}${hepsi ? "" : "/hepsi"}">${hepsi ? "Yalnız bugün gözlenecekler" : "Bütün sınıfı göster"}</a></div>
+        <p class="not" style="margin:4px 0 10px">Uygulama her derste az gözlenmiş ${oner.size} öğrenci önerir; dönem içinde herkes eşit sıklıkla gözlenir.</p>
+        <div class="tablo-kap"><table class="tablo gz-tablo"><tr><th>Öğrenci</th>${K.kriter.map((k, i) => `<th title="${esc(k)}">${i + 1}. ${esc(k)}</th>`).join("")}<th>Not</th></tr>${gosterilen.map(satir).join("")}</table></div></div>` : ""}
+      ${!s || !(s.veliler || []).length ? `<details class="kart"${O.length ? "" : " open"}><summary><b>Öğrenci listesi</b> <small class="not">(${s ? "sınıfın veli listesi boş; buraya yazabilirsiniz" : "sınıf kurmadan kullanım"})</small></summary>
+        <textarea id="gzListe" rows="8" placeholder="Ayşe Yılmaz&#10;Mehmet Demir" style="width:100%;margin-top:8px">${esc(V.liste || "")}</textarea><button class="dugme ana" type="button" id="gzListeKaydet" style="margin-top:8px">Listeyi kaydet</button></details>` : ""}`);
+    const kaydet = () => { const W = gzVeri(); const dolu = Object.values(K.d).some((L) => (L || []).some(Boolean)) || Object.values(K.not).some(Boolean); if (dolu) W.gun[tarih] = K; else delete W.gun[tarih]; gzKaydet(W); };
+    $("#sahne").onclick = (e) => {
+      const g = e.target.closest("[data-g]");
+      if (g) { const [id, ki, l] = g.dataset.g.split("/"), L = (K.d[id] = K.d[id] || [0, 0, 0]); L[+ki] = L[+ki] === +l ? 0 : +l; kaydet();
+        g.parentNode.querySelectorAll("button").forEach((x) => { const on = x === g && L[+ki] === +l; x.classList.toggle("secili", on); x.setAttribute("aria-pressed", on); }); return; }
+      if (e.target.id === "gzListeKaydet") { const W = gzVeri(); W.liste = $("#gzListe").value; gzKaydet(W); bildir("Öğrenci listesi kaydedildi."); yonlendir(); }
+    };
+    $("#sahne").onchange = (e) => {
+      if (e.target.id === "gzTarih" && e.target.value) { location.hash = "#gozlem/" + e.target.value; return; }
+      if (e.target.dataset.kriter) { K.kriter[+e.target.dataset.kriter] = e.target.value.trim() || K.kriter[+e.target.dataset.kriter]; kaydet(); }
+      if (e.target.dataset.not) { K.not[e.target.dataset.not] = e.target.value.trim(); kaydet(); }
+    };
+  }
+
+  // Isı haritası: satırda öğrenci, sütunda ders günü; hücre o günün ortalama düzeyi
+  function gzHaritaHTML(V, O, baski) {
+    const G = Object.keys(V.gun).sort();
+    const hucre = (L) => { const x = gzOrt(L); return x ? `<td class="gz-h${Math.round(x)}">${gzSayi(x)}</td>` : "<td></td>"; };
+    return `<table class="${baski ? "gp tr-baski" : "tablo"} gz-harita"><tr><th>Öğrenci</th>${G.map((g) => `<th title="${esc(V.gun[g].baslik)}">${gzTarih(g)}</th>`).join("")}<th>Gözlem</th><th>Ortalama</th></tr>
+      ${O.map((o) => { const T = G.map((g) => V.gun[g].d[o.id]).filter((L) => (L || []).some(Boolean)), ort = gzOrt(T.flat());
+        return `<tr><td>${baski ? esc(o.ad) : `<a href="#gozlem/ogrenci/${esc(o.id)}">${esc(o.ad)}</a>`}</td>${G.map((g) => hucre(V.gun[g].d[o.id])).join("")}<td>${T.length}</td>${ort ? `<td class="gz-h${Math.round(ort)}"><b>${gzSayi(ort)}</b></td>` : "<td></td>"}</tr>`; }).join("")}
+      <tr class="gz-ort"><td><b>Sınıf ortalaması</b></td>${G.map((g) => hucre(Object.values(V.gun[g].d).flat())).join("")}<td></td><td></td></tr></table>`;
+  }
+  function gzHarita() {
+    const V = gzVeri(), O = gzOgrenciler(V), s = sinif(), G = Object.keys(V.gun);
+    sahne(`<div class="sayfa-ust"><div><h1>Sınıf ısı haritası</h1><p>${s ? esc(s.ad) + " · " : ""}${G.length} ders günü, ${O.length} öğrenci. Hücrede o günkü ölçütlerin ortalama düzeyi (1 = D1, 3 = D3).</p></div>
+      <div class="dugmeler">${G.length ? '<button class="dugme" type="button" id="gzHYaz">Yazdır</button><a class="dugme" href="#gozlem/ogrenci/hepsi">Bütün gelişim kartları</a>' : ""}<a class="dugme" href="#gozlem">‹ Gözlem formu</a></div></div>
+      ${G.length && O.length ? `<div class="kart"><div class="tablo-kap">${gzHaritaHTML(V, O)}</div><p class="not" style="margin:10px 0 0"><span class="gz-h1 gz-lej">D1</span> <span class="gz-h2 gz-lej">D2</span> <span class="gz-h3 gz-lej">D3</span> Boş hücre: o gün gözlenmedi. Öğrencinin adına basınca gelişim kartı açılır.</p></div>`
+        : `<div class="kart"><h2>Henüz gözlem yok</h2><p>Gözlem formunda öğrencileri işaretledikçe harita dolar.</p><a class="dugme ana" href="#gozlem">Gözlem formunu aç</a></div>`}`);
+    const y = $("#gzHYaz"); if (y) y.onclick = () => { const g = genel(); onizle(`<div class="a4 yatay"><div class="k-ust"><b>${g.okul ? esc(g.okul) + " · " : ""}Akıl ve Zeka Oyunları</b><span>${s ? esc(s.ad) + " · " : ""}Gözlem ısı haritası</span></div><h1>Sınıf ısı haritası</h1>${gzHaritaHTML(V, O, true)}<p class="k-alt" style="position:static;margin-top:4mm">1 = D1 başlangıç, 2 = D2 orta, 3 = D3 ileri. Değerler ve eğilimler notlandırılmaz.</p></div>`, "#gozlem/harita", "Sınıf ısı haritası"); };
+  }
+
+  // Öğrenci gelişim kartı (A4): gözlem günleri, ölçüt düzeyleri, notlar ve gidişat
+  function gzKartHTML(V, o) {
+    const g = genel(), s = sinif(), G = Object.keys(V.gun).sort().filter((x) => (V.gun[x].d[o.id] || []).some(Boolean) || V.gun[x].not[o.id]);
+    const hepsi = G.map((x) => (V.gun[x].d[o.id] || []).filter(Boolean)).flat();
+    const dag = [1, 2, 3].map((l) => hepsi.filter((x) => x === l).length), yari = Math.ceil(G.length / 2);
+    const ilk = gzOrt(G.slice(0, yari).map((x) => V.gun[x].d[o.id] || []).flat()), son = gzOrt(G.slice(yari).map((x) => V.gun[x].d[o.id] || []).flat());
+    const gidis = G.length < 2 || !ilk || !son ? "Gidişatı görmek için en az iki ders günü gözlem gerekir." : son - ilk >= 0.3 ? `İlk gözlemlerde ortalama ${gzSayi(ilk)}, son gözlemlerde ${gzSayi(son)}: gelişim gösteriyor.` : ilk - son >= 0.3 ? `İlk gözlemlerde ortalama ${gzSayi(ilk)}, son gözlemlerde ${gzSayi(son)}: desteklenmesi iyi olur.` : `Ortalama düzey ${gzSayi((ilk + son) / 2)} civarında, istikrarlı.`;
+    return `<div class="a4"><div class="k-ust"><b>${g.okul ? esc(g.okul) + " · " : ""}Akıl ve Zeka Oyunları</b><span>${s ? esc(s.ad) + " · " : ""}Öğrenci gelişim kartı</span></div>
+      <h1>${esc(o.ad)}</h1><p class="k-yon">${G.length} ders gününde gözlendi · D1: ${dag[0]}, D2: ${dag[1]}, D3: ${dag[2]} işaret. ${gidis}</p>
+      ${G.length ? `<table class="gp tr-baski"><tr><th>Tarih</th><th>Hafta / oyun</th><th>Ölçüt</th><th>Düzey</th></tr>
+        ${G.map((x) => { const k = V.gun[x], L = k.d[o.id] || [], R = k.kriter.map((kr, i) => [kr, L[i]]).filter((r) => r[1]);
+          const satirlar = R.map((r, i) => `<tr>${i ? "" : `<td rowspan="${R.length + (k.not[o.id] ? 1 : 0)}">${gzTarih(x)}</td><td rowspan="${R.length + (k.not[o.id] ? 1 : 0)}">${esc(k.baslik)}</td>`}<td>${esc(r[0])}</td><td><b>${DUZEY[r[1]][0]}</b> ${DUZEY[r[1]][1]}</td></tr>`).join("");
+          const not = k.not[o.id] ? `<tr>${R.length ? "" : `<td>${gzTarih(x)}</td><td>${esc(k.baslik)}</td>`}<td colspan="2"><i>Not:</i> ${esc(k.not[o.id])}</td></tr>` : "";
+          return satirlar + not; }).join("")}</table>` : "<p>Bu öğrenci için henüz gözlem kaydı yok.</p>"}
+      <p class="k-alt" style="position:static;margin-top:4mm">D1 başlangıç: ${DUZEY[1][2]}. D2 orta: ${DUZEY[2][2]}. D3 ileri: ${DUZEY[3][2]}. Kart, öğrencinin oyun sürecinde gözlenen becerilerini gösterir; değerler ve eğilimler notlandırılmaz.</p></div>`;
+  }
+  function gzKart(id) {
+    const V = gzVeri(), O = gzOgrenciler(V);
+    if (id === "hepsi") { const L = O.filter((o) => Object.values(V.gun).some((k) => (k.d[o.id] || []).some(Boolean))); onizle(L.map((o) => gzKartHTML(V, o)).join("") || '<div class="a4"><p>Henüz gözlem yok.</p></div>', "#gozlem/harita", `Gelişim kartları (${L.length} öğrenci)`); return; }
+    const o = O.find((x) => x.id === id); if (!o) { location.hash = "#gozlem"; return; }
+    onizle(gzKartHTML(V, o), "#gozlem/harita", `${o.ad} · gelişim kartı`, "#gozlem/ogrenci/hepsi", "Bütün kartlar");
+  }
+
+  // Boş A4 form: kalemle doldurmak için; önerilen öğrenciler yıldızlı
+  function gzBos(tarih) {
+    const V = gzVeri(), O = gzOgrenciler(V), g = genel(), s = sinif(), K = V.gun[tarih] || gzKriter(tarih), oner = gzOneri(V, O, tarih);
+    const satirlar = O.length ? O.map((o, i) => [i + 1, (oner.has(o.id) ? "★ " : "") + o.ad]) : Array.from({ length: 30 }, (_, i) => [i + 1, ""]);
+    const kutu = '<span class="gz-kutu">D1</span><span class="gz-kutu">D2</span><span class="gz-kutu">D3</span>';
+    onizle(`<div class="a4"><div class="k-ust"><b>${g.okul ? esc(g.okul) + " · " : ""}Akıl ve Zeka Oyunları</b><span>${s ? esc(s.ad) + " · " : ""}Gözlem formu</span></div>
+      <h1>Gözlem formu · ${gzTarih(tarih)}</h1><p class="k-yon">${esc(K.baslik)}. Her ölçüt için gözlenen düzeyi daire içine alın. ${O.length ? "★ bugün gözlenmesi önerilen öğrenciler." : ""}</p>
+      <table class="gp tr-baski gz-bos"><tr><th>No</th><th>Öğrenci</th>${K.kriter.map((k, i) => `<th>${i + 1}. ${esc(k)}</th>`).join("")}<th>Not</th></tr>
+      ${satirlar.map(([n, ad]) => `<tr><td>${n}</td><td>${esc(ad)}</td>${K.kriter.map(() => `<td>${kutu}</td>`).join("")}<td></td></tr>`).join("")}</table>
+      <p class="k-alt" style="position:static;margin-top:3mm">D1 başlangıç: ${DUZEY[1][2]}. D2 orta: ${DUZEY[2][2]}. D3 ileri: ${DUZEY[3][2]}. Değerler ve eğilimler notlandırılmaz.</p></div>`, `#gozlem/${tarih}`, `Boş gözlem formu · ${gzTarih(tarih)}`);
   }
 
   // ---------- veli bilgi notu ----------
@@ -866,6 +1064,26 @@
     const A = (U && U.uygulama) || {}; if (kk && A.adres) ev.push(`${kk.ad} bulmacalarına çocuğunuz telefon uygulamamızdan devam edebilir: ${A.adres}`);
     return { M, ev };
   }
+  // Turnuva: o gün sonucu girilen turlar. Öğrenci kimlikleri veli listesiyle aynı yoldan üretildiği için eşleşir.
+  function trVeliSatir(s, gun, kisi) {
+    const L = oku("turnuva." + s.id, []), R = [];
+    L.forEach((t) => {
+      const bugun = t.turlar.map((x, i) => (x.tarih === gun ? i : -1)).filter((i) => i >= 0); if (!bugun.length) return;
+      const turAd = bugun.length > 1 ? `${bugun[0] + 1}-${bugun[bugun.length - 1] + 1}. turlarını` : `${bugun[0] + 1}. turunu`;
+      const ad = (t.ad || "Sınıf turnuvası").replace(/^Örnek turnuva: /, "");
+      const genel = `🏆 ${/turnuvası$/i.test(ad) ? ad + "nın" : `Sınıf turnuvamızın (${ad})`} ${turAd} oynadık.`;
+      if (!kisi) { R.push(genel); return; }
+      const o = t.oyuncular.find((x) => x.id === kisi.id); if (!o) { R.push(genel); return; }
+      let mac = 0, puan = 0, bay = 0;
+      bugun.forEach((i) => { const tur = t.turlar[i]; if (tur.bay === o.id) { puan += TR.BAY_PUAN; bay++; return; }
+        const m = tur.masalar.find((x) => x.a === o.id || x.b === o.id); if (!m || !m.s) return; mac++;
+        puan += m.s === "½" ? 0.5 : (m.s === "1-0") === (m.a === o.id) ? 1 : 0; });
+      if (!mac && !bay) return; // o gün oynamadı ya da sonucu girilmedi
+      const tab = TR.tablo(t.oyuncular, t.turlar), d = tab.find((x) => x.id === o.id);
+      R.push(`🏆 ${ad}: ${kisi.ogrenci} bugün ${mac ? `${mac} maçta ${puanYaz(puan)} puan aldı${bay ? ", bir turu rakipsiz (bay) geçti" : ""}` : "rakipsiz (bay) geçerek " + puanYaz(puan) + " puan aldı"}; toplam ${puanYaz(d.puan)} puanla ${tab.length} öğrenci arasında ${d.sira}. sırada.`);
+    });
+    return R;
+  }
   function veliMesaji(s, gun, secilen, ekstra, ev, kisi) {
     const g = genel(), d = PLAN.tarih(gun), satir = [];
     satir.push(`*${g.okul ? g.okul + " · " : ""}Akıl ve Zeka Oyunları*`, `*${s.ad} · ${d.getDate()} ${AYLAR[d.getMonth()]} ${GUN_AD[isoGun(gun) - 1]}*`, "");
@@ -873,6 +1091,7 @@
     satir.push(kisi ? `${kisi.ogrenci} ile bugünkü akıl oyunları dersimizde yaptıklarımız:` : "Bugünkü akıl oyunları dersimizde yaptıklarımız:");
     secilen.forEach((m) => satir.push(`✅ ${m}`));
     ekstra.forEach((m) => satir.push(`➕ ${m}`));
+    trVeliSatir(s, gun, kisi).forEach((m) => satir.push(m));
     if (kisi && kisi.not) satir.push("", `📝 ${kisi.not}`);
     if (ev.length) satir.push("", "🏠 *Evde:* " + ev.join(" "));
     satir.push("", "Saygılarımla,", g.imza || g.ogretmen || "Akıl Oyunları öğretmeni");
