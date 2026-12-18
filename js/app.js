@@ -1559,7 +1559,17 @@
         <div class="oy-eylem"><a class="dugme ana" href="#anlat/${o.id}">◩ Tahtada anlat</a>${o.id === "kulami" ? '<a class="dugme ana" href="#hesap/kulami">📷 Puan hesapla</a>' : ""}</div></div>
       <nav class="oy-sekme">${S.map(([k, ad, n]) => `<a href="#oyun/${o.id}/${k}"${k === sk ? ' class="ana" aria-current="page"' : ""}>${ad}${n !== "" ? ` <small>${n}</small>` : ""}</a>`).join("")}</nav>
       <div class="oy-icerik">${icerik[sk]()}</div>`);
+    kuralSigdir();
   };
+  // Kural kartı ekranın altında bitsin, maddeler kartın içinde kaysın (mobilde sayfa kayar)
+  function kuralSigdir() {
+    const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, vh = innerHeight / z;
+    $$(".oy-icerik .kart").forEach((k) => { if (!k.querySelector(":scope > .kural-liste")) return;
+      if (innerWidth <= 760) { k.style.maxHeight = ""; return; }
+      let y = 0; for (let e = k; e; e = e.offsetParent) y += e.offsetTop;
+      k.style.maxHeight = Math.max(320, Math.floor(vh - y - 20)) + "px"; });
+  }
+  window.addEventListener("resize", () => { if ($(".oy-icerik")) kuralSigdir(); });
 
   // ---------- ustasından dinle (video yönetimi) ----------
   sayfalar.ustasindan = (odak) => {
@@ -1761,6 +1771,12 @@
   $("#tamEkran").onclick = () => { const hata = () => bildir("Tam ekran bu tarayıcıda açılamadı."); try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(hata); } catch (e) { hata(); } };
   document.addEventListener("fullscreenchange", () => $("#tamEkran").setAttribute("aria-pressed", !!document.fullscreenElement));
   // yan menü: açılan grup bütün alt öğeleriyle görünsün (ekran kısaysa menü kendiliğinden kayar)
+  { const susSigdir = () => { const yp = $("#yanPanel"), sus = $("#yanSus"); if (!yp || !sus) return;
+      yp.classList.remove("sus-gizli"); sus.style.zoom = "";
+      let k = 1; for (let i = 0; i < 4; i++) { const fazla = yp.scrollHeight - yp.clientHeight; if (fazla <= 1) return;
+        const h = sus.offsetHeight; if (!h) return; k = k * Math.max(0, h - fazla - 2) / h;
+        if (k < .45) { sus.style.zoom = ""; yp.classList.add("sus-gizli"); return; } sus.style.zoom = k.toFixed(3); } };
+    $$(".yan .acilir").forEach((d) => d.addEventListener("toggle", susSigdir)); window.addEventListener("resize", susSigdir); susSigdir(); }
   $$(".yan .acilir").forEach((d) => d.addEventListener("toggle", () => { if (!d.open) return; const son = d.querySelector(".acilir-liste a:last-child"); if (son) setTimeout(() => son.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30); }));
   { const ustH = () => document.documentElement.style.setProperty("--ust-h", $("#ust").offsetHeight + "px"); window.addEventListener("resize", ustH); if (window.ResizeObserver) new ResizeObserver(ustH).observe($("#ust")); } // üst çubuk yazı tipi/geniş ekran kuralıyla sonradan büyüyebilir
   // dar ekran: menü düğmesi sol menüyü kaydırarak açar; perdeye dokununca kapanır (yonlendir de kapatır)

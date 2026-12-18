@@ -692,9 +692,11 @@ body:has(.hg)::after { display: none }
 }
 
 /* ================= taslağa yakınlaştırma (2. tur) ================= */
-/* çok geniş ekranlarda (2K/4K, akıllı tahta) bütün arayüz orantılı büyür; taslaktaki gibi tek ekrana sığar */
-@media (min-width: 1900px) { html { zoom: 1.2; --z: 1.2 } }
-@media (min-width: 2300px) { html { zoom: 1.45; --z: 1.45 } }
+/* yalnız dokunmatik geniş ekranlarda (akıllı tahta) arayüz orantılı büyür; fareli masaüstü monitörde normal boyut kalır */
+@media (min-width: 1900px) and (pointer: coarse) { html { zoom: 1.2; --z: 1.2 } }
+@media (min-width: 2300px) and (pointer: coarse) { html { zoom: 1.45; --z: 1.45 } }
+/* fareli geniş monitör (2300 px üstü): orta büyütme; içerik ekranı doldurur ama 1,45 kadar iri olmaz */
+@media (min-width: 2300px) and (pointer: fine) { html { zoom: 1.2; --z: 1.2 } }
 @media print { html { zoom: 1 !important } }
 
 /* sol menü: beyaz logo kartı, açık mavi seçili hap, altta dalga ve süs */
@@ -707,9 +709,9 @@ body:has(.hg)::after { display: none }
 .yan .menu > a.secili, .yan .acilir.secili:not([open]) > summary { background: linear-gradient(90deg, #5aaeff, #3a88ff); color: #fff; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .45), 0 8px 18px rgba(10, 40, 120, .25) }
 .yan .acilir-liste a.secili { background: linear-gradient(90deg, #5aaeff, #3a88ff); color: #fff }
 .yan .menu-alt .ik { color: #ffd34d }
-.yan-sus { width: 82%; max-width: 210px }
-/* açılır grup varken süs görseli yer kaplamasın; menü yine taşarsa kaydırma çubuğu görünmesin */
-.yan:has(.acilir[open]) .yan-sus { display: none }
+.yan-sus { width: 66%; max-width: 165px }
+/* süs görseli menü sığmazsa app.js ile küçülür, çok küçük kalacaksa gizlenir (sus-gizli); menü taşarsa kaydırma çubuğu görünmesin */
+.yan.sus-gizli .yan-sus { display: none }
 .yan { scrollbar-width: none } .yan::-webkit-scrollbar { display: none }
 
 /* üst çubuk: mavi kişi simgesi */
@@ -1247,7 +1249,8 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 #khSonuc .kh-tabla { width: 36px; height: 36px; border-radius: 8px; font-size: .9rem }
 @media (max-width: 700px) { .kh-alan > .kh-tahta { flex: 1 1 100% } .kh-tahta #khTahta svg { width: 100%; height: auto } }
 /* yan menü: son öğeler alt dalganın altında kalmasın (menü dalganın üstüne kadar kayar) */
-@media (min-width: 1101px) { .yan { padding-bottom: calc(var(--dalga-h, 120px) + 8px); scroll-padding-bottom: calc(var(--dalga-h, 120px) + 8px) } }
+/* alt dalga son öğeleri örtmesin: görsel varken onun boşluğu yeter, görsel gizliyse menünün altına dalga kadar boşluk */
+@media (min-width: 1101px) { .yan { scroll-padding-bottom: calc(var(--dalga-h, 120px) + 8px) } .yan.sus-gizli { padding-bottom: calc(var(--dalga-h, 120px) + 8px) } }
 /* dokunmatik etkinlik: oyun sekmeleri + sık konu kartları */
 .dk-izgara { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px }
 .dk-kart { padding: 10px 12px; gap: 2px } .dk-kart .dk-ad { font-size: .98rem }
@@ -1262,3 +1265,14 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 .oyun-kart .gorsel { height: 110px } .oyun-kart .gorsel img { max-height: 100px }
 .oyun-kart .icerik { padding: 6px 6px 4px } .oyun-kart h3 { font-size: 1.02rem; margin: 2px 0 } .oyun-kart p { font-size: .82rem; margin: 2px 0 }
 .dk-sekme { position: static; flex-wrap: wrap; overflow: visible; gap: 4px } .dk-sekme a { padding: 5px 10px; font-size: .9rem }
+/* oyun sayfası: kural kartları ekrandan taşmaz, liste kendi içinde kayar (başlık sabit) */
+@media (min-width: 761px) {
+  .oy-icerik .kart:has(> .kural-liste) { display: flex; flex-direction: column } /* max-height: app.js kuralSigdir */
+  .oy-icerik .kart > .kural-liste { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-bottom: 0; padding-right: 12px }
+}
+/* uygulamaya uygun kaydırma çubuğu: ince, yuvarlak, mavi */
+.oy-icerik .kural-liste { scrollbar-width: thin; scrollbar-color: #8fb4f5 #eef3fd }
+.oy-icerik .kural-liste::-webkit-scrollbar { width: 10px }
+.oy-icerik .kural-liste::-webkit-scrollbar-track { background: #eef3fd; border-radius: 10px }
+.oy-icerik .kural-liste::-webkit-scrollbar-thumb { background: linear-gradient(#5aaeff, #3a88ff); border-radius: 10px; border: 2px solid #eef3fd }
+.oy-icerik .kural-liste::-webkit-scrollbar-thumb:hover { background: #1f5ed8 }
