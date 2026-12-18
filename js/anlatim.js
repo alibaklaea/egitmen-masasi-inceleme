@@ -145,16 +145,17 @@
     const el = $("#anlatim"), o = (G.OYUNLAR || []).concat(G.EK_OYUNLAR || []).find((x) => x.id === D.id) || { ad: D.id };
     const tahta = D.tur === "izgara" || D.tur === "genel" ? izgaraSVG() : D.tur === "mangala" ? mangalaSVG() : D.tur === "hex" ? hexSVG() : sekilSVG();
     const ozel = D.tur === "izgara" && IZGARA[D.id].tabla ? `<div class="an-tabla">${["sol üst", "sağ üst", "sol alt", "sağ alt"].map((a, q) => `<span><b>${a}</b><button class="dugme kucuk" data-tabla="${q},-1">↺</button><button class="dugme kucuk" data-tabla="${q},1">↻</button></span>`).join("")}</div>` : "";
-    el.innerHTML = `<div class="an-ust"><b>${esc(o.ad)} · anlatım tahtası</b>
-        <span class="dugmeler">${[["tasi", "✋ Taşı"], ["kalem", "✎ Kalem"], ["ok", "➚ Ok"]].map(([k, a]) => `<button class="dugme kucuk${aracim === k ? " ana" : ""}" data-arac="${k}">${a}</button>`).join("")}
-        ${["#e8590c", "#1f6feb", "#2f9e44", "#111"].map((r) => `<button class="an-renk${kalemRenk === r ? " sec" : ""}" data-renk="${r}" style="background:${r}" aria-label="renk"></button>`).join("")}
-        <button class="dugme kucuk" data-is="silCizim">Çizimi sil</button><button class="dugme kucuk" data-is="geri">↶ Geri al</button><button class="dugme kucuk" data-is="bas">Başlangıç</button><button class="dugme kucuk" data-is="temizle">Temizle</button>
-        <button class="dugme kucuk" data-is="ornek">Örnek konum</button><button class="dugme kucuk" data-is="hafiza">Hafıza</button><button class="dugme kucuk" data-is="kapat">✕ Kapat</button></span></div>
+    // araçlar tahtanın hemen altında, büyük düğmeler (inceleme 1.2): öğretmen sağ üste uzanmak zorunda kalmaz
+    el.innerHTML = `<div class="an-ust"><b>${esc(o.ad)} · anlatım tahtası</b><button class="dugme" data-is="kapat">✕ Kapat</button></div>
       <div class="an-govde"><div class="an-sahne"><div class="an-tahta">${tahta}${cizimKatmani()}</div>${ozel}</div>
         <aside class="an-kutu"><div class="ust-yazi">Taş kutusu</div>${kutuHTML()}
           ${D.tur === "sekil" && secili !== null ? `<div class="dugmeler" style="margin-top:10px"><button class="dugme" data-is="dondur">↻ Döndür</button>${D.id === "motif" ? `<button class="dugme" data-is="ayna">⇋ Ters</button><button class="dugme" data-is="yuz">◩ Yüz</button>` : ""}<button class="dugme" data-is="sil">Sil</button></div>` : ""}
           ${D.tur === "izgara" && IZGARA[D.id].pul ? `<p class="not">Pul: bilyeye çift dokun (son konan bilye).</p>` : ""}${D.tur === "izgara" && IZGARA[D.id].cevir ? `<p class="not">Taşa çift dokun: rengini çevir.</p>` : ""}
           ${SEKIL[D.id] ? `<p class="not">${esc(SEKIL[D.id].not)}</p>` : ""}<p class="not">Taşı kutuya geri sürükle: tahtadan kalkar.</p></aside></div>
+      <div class="an-arac"><span class="an-grup">${[["tasi", "✋ Taşı"], ["kalem", "✎ Kalem"], ["ok", "➚ Ok"]].map(([k, a]) => `<button class="dugme${aracim === k ? " ana" : ""}" data-arac="${k}">${a}</button>`).join("")}
+        </span><span class="an-grup">${["#e8590c", "#1f6feb", "#2f9e44", "#111"].map((r) => `<button class="an-renk${kalemRenk === r ? " sec" : ""}" data-renk="${r}" style="background:${r}" aria-label="renk"></button>`).join("")}<button class="dugme" data-is="silCizim">Çizimi sil</button></span>
+        <span class="an-grup"><button class="dugme" data-is="geri">↶ Geri al</button><button class="dugme" data-is="bas">Başlangıç</button><button class="dugme" data-is="temizle">Temizle</button></span>
+        <span class="an-grup"><button class="dugme" data-is="ornek">Örnek konum</button><button class="dugme" data-is="hafiza">Hafıza</button></span></div>
       <div id="anPanel"></div>`;
     kalemBagla();
   }
