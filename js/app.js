@@ -183,6 +183,40 @@
     oyun: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/>',
     oynat: '<path d="M7 4.5v15l12-7.5z"/>', kagit: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13l2 2 4-4"/>', yazici: '<path d="M7 9V3h10v6M7 17H4v-7a1 1 0 011-1h14a1 1 0 011 1v7h-3M7 14h10v7H7z"/>',
   };
+  // Ana sayfa süsü: hareketli kum saati (SVG + CSS, dış dosya yok)
+  const KUM_SAATI = `<div class="hg-kum"><svg class="hg-kum-svg" viewBox="0 0 120 200" focusable="false">
+  <defs>
+    <linearGradient id="kumAhsap" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d08a45"/><stop offset="1" stop-color="#9a5a26"/></linearGradient>
+    <linearGradient id="kumCam" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="#e6efff" stop-opacity=".35"/><stop offset="1" stop-color="#c9d8f5" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="kumRenk" x1="0" x2="1"><stop offset="0" stop-color="#ffc94d"/><stop offset="1" stop-color="#e8961c"/></linearGradient>
+    <clipPath id="kumUstKes"><rect class="kum-ust-kes" x="0" y="24" width="120" height="76"/></clipPath>
+    <clipPath id="kumAltKes"><rect class="kum-alt-kes" x="0" y="100" width="120" height="76"/></clipPath>
+  </defs>
+  <g class="kum-don">
+    <path d="M32 24C32 70 55 88 58 100C55 112 32 130 32 176H88C88 130 65 112 62 100C65 88 88 70 88 24Z" fill="url(#kumCam)"/>
+    <path clip-path="url(#kumUstKes)" fill="url(#kumRenk)" d="M35 24C35 68 56 88 59 100H61C64 88 85 68 85 24Z"/>
+    <path clip-path="url(#kumAltKes)" fill="url(#kumRenk)" d="M35 176C35 132 56 112 59 100H61C64 112 85 132 85 176Z"/>
+    <line class="kum-akis" x1="60" y1="98" x2="60" y2="176" stroke="#f0a92a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 4"/>
+    <path d="M32 24C32 70 55 88 58 100C55 112 32 130 32 176H88C88 130 65 112 62 100C65 88 88 70 88 24Z" fill="none" stroke="#9fb3d9" stroke-width="2.5"/>
+    <path d="M40 34C40 62 50 78 55 88" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <rect x="18" y="20" width="7" height="160" rx="3" fill="url(#kumAhsap)"/>
+    <rect x="95" y="20" width="7" height="160" rx="3" fill="url(#kumAhsap)"/>
+    <rect x="8" y="6" width="104" height="18" rx="7" fill="url(#kumAhsap)"/>
+    <rect x="8" y="176" width="104" height="18" rx="7" fill="url(#kumAhsap)"/>
+    <rect x="14" y="9" width="92" height="4" rx="2" fill="#fff" opacity=".25"/>
+    <rect x="14" y="179" width="92" height="4" rx="2" fill="#fff" opacity=".25"/>
+  </g>
+</svg></div>`;
+  // Gerçekçi 3B kum saati (js/kum3b.js, ~500 KB): yalnız geniş ekranda, hareket azaltma kapalıyken yüklenir;
+  // WebGL yoksa ya da yavaşsa KumSaati3B.kur false döner ve SVG kum saati kalır.
+  let kumYuk = null;
+  const kum3b = () => {
+    const kap = $(".hg-kum");
+    if (!kap || !matchMedia("(min-width: 1301px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!kumYuk) kumYuk = new Promise((ok, hata) => { const sc = document.createElement("script"); sc.src = `js/kum3b.js?v=${(window.URUN || {}).surum || ""}`; sc.onload = ok; sc.onerror = hata; document.head.appendChild(sc); });
+    kumYuk.then(() => { if (kap.isConnected && window.KumSaati3B) window.KumSaati3B.kur(kap); }).catch(() => {});
+  };
+
   sayfalar.hosgeldin = () => {
     const sayi = (n) => n.toLocaleString("tr");
     const ist = [[IK.takvim, OYUNLAR.filter((o) => o.kat === "turnuva").length, "TAZOF turnuva oyunu", "turuncu"], [IK.katman, tumOyunlar().length, "oyun kataloğu", "mor"],
@@ -201,7 +235,7 @@
           <div class="hg-ist">${ist.map(([d, n, e, r]) => `<div><span class="hg-ist-ikon ${r}">${ikon(d)}</span><span><b>${sayi(n)}</b><small>${e}</small></span></div>`).join("")}</div>
           <div class="hg-dugmeler"><a class="hg-dugme ana" href="#kurulum/yeni">${ikon(IK.arti)}Planımı Oluştur${ikon(IK.ok)}</a><a class="hg-dugme" href="#oyunlar">${ikon(IK.oyun)}Oyunları İncele${ikon(IK.ok)}</a></div>
         </div>
-        <div class="hg-resim" aria-hidden="true">${["kure-1", "pentago-1", "mangala-1"].map((g) => `<img src="img/oyun/${g}.jpg" alt="">`).join("")}</div>
+        <div class="hg-resim" aria-hidden="true">${["kure-1", "pentago-1", "mangala-1"].map((g) => `<img src="img/oyun/${g}.jpg" alt="">`).join("")}${KUM_SAATI}</div>
         <article class="hg-ders">
           <div class="hg-ders-ust">${ikon(IK.kitap)}${ders.ust}</div>
           <div class="hg-ders-ic">
@@ -216,6 +250,7 @@
       <nav class="hg-hizli" aria-label="Hızlı erişim">${HIZLI.map(([y, ad, r, ac]) => `<a href="#${["yillik", "ana", "haftalar"].includes(y) && !s ? "kurulum/yeni" : y}" style="--zemin-k:${r}"><img src="img/ana/${y}.jpg" alt="" aria-hidden="true" loading="lazy"><span><b>${ad}</b><small>${ac}</small></span></a>`).join("")}</nav>
       <div class="hg-noktalar" aria-hidden="true"><i class="acik"></i><i></i><i></i></div>
     </div>`);
+    kum3b();
     const hz = $(".hg-hizli"), nk = $$(".hg-noktalar i");
     hz.onscroll = () => { const m = hz.scrollWidth - hz.clientWidth, k = m > 0 ? Math.round((hz.scrollLeft / m) * (nk.length - 1)) : 0; nk.forEach((x, j) => x.classList.toggle("acik", j === k)); };
   };

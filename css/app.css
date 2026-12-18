@@ -543,6 +543,27 @@ html { min-height: 100% } /* kısa sayfalarda zemin degradesi ikinci kez başlam
 .hg-ist > div { align-items: flex-start }
 .form input[type=file]::file-selector-button { border: 1px solid #e6e0f7; border-radius: 10px; background: #f5f1ff; color: var(--lac); padding: 6px 12px; font: 600 .9rem var(--baslik); margin-right: 10px; cursor: pointer }
 
+/* ana sayfa: hareketli kum saati. 10 sn'lik döngü: %0-80 kum akar, %80-86 bekler, %86-100 saat 180° döner.
+   Saat dikey simetrik; dönmüş son kare ilk kareyle aynı göründüğü için döngü dikişsiz. */
+.hg-kum { position: absolute; right: -9%; bottom: -7%; width: 36%; z-index: 2; pointer-events: none }
+.hg-kum-svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 12px 14px rgba(60, 40, 140, .28)); transition: opacity .4s }
+/* 3B tuval: kare, kum saatini dik ve yatık hâlde (ters çevrilirken) sığdırır */
+.hg-kum-3b { position: absolute; left: 50%; top: -24%; height: 148%; width: auto; aspect-ratio: 1; transform: translateX(-50%); opacity: 0; transition: opacity .5s }
+.hg-kum.uc .hg-kum-3b { opacity: 1 } .hg-kum.uc .hg-kum-svg { opacity: 0 }
+.hg-kum .kum-don { transform-box: view-box; transform-origin: 60px 100px; animation: kum-don 10s infinite }
+.hg-kum .kum-ust-kes { animation: kum-ust 10s linear infinite }
+.hg-kum .kum-alt-kes { animation: kum-alt 10s linear infinite }
+.hg-kum .kum-akis { animation: kum-akis-gor 10s infinite, kum-akis-ak .5s linear infinite }
+@keyframes kum-don { 0%, 86% { transform: rotate(0); animation-timing-function: cubic-bezier(.6, 0, .25, 1) } 100% { transform: rotate(180deg) } }
+@keyframes kum-ust { 0% { transform: translateY(0) } 80%, 100% { transform: translateY(76px) } }
+@keyframes kum-alt { 0% { transform: translateY(76px) } 80%, 100% { transform: translateY(0) } }
+@keyframes kum-akis-gor { 0%, 79% { opacity: 1 } 81%, 100% { opacity: 0 } }
+@keyframes kum-akis-ak { to { stroke-dashoffset: -9 } }
+@media (prefers-reduced-motion: reduce) {
+  .hg-kum .kum-don, .hg-kum .kum-ust-kes, .hg-kum .kum-alt-kes, .hg-kum .kum-akis { animation: none }
+  .hg-kum .kum-ust-kes { transform: translateY(40px) } .hg-kum .kum-alt-kes { transform: translateY(38px) } .hg-kum .kum-akis { opacity: 1 }
+}
+
 /* eski bej kalıntıları (veli notu) */
 .veli-ek textarea, .veli-satir input { border-color: #857cb3 } .veli-onizleme textarea { border-color: #857cb3; background: #f7f4ff }
 .veli-grup { border-color: var(--cizgi) } .veli-grup.secili { border-color: var(--ana); background: #f4f0ff } .veli-satir { border-bottom-color: var(--cizgi) }
