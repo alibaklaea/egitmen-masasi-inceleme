@@ -509,17 +509,17 @@
       <div class="hk-alt">${rozet.join("")}</div></a>`;
   }
   sayfalar.yillik = (gorunum) => {
+    if (gorunum === "baski") { const P = plan(), s = sinif(); onizle(yillikBaski(P, s), "#yillik/tablo", `${s.ad} · yıllık plan (A4 yatay, ${P.plan.length} hafta)`); return; }
     if (gorunum !== "tablo") {
       const P = plan(), s = sinif(), bu = buHafta(P), I = P.saat, aylar = [];
       P.plan.forEach((h) => { const d = PLAN.tarih(h.pzt), k = d.getFullYear() * 12 + d.getMonth(); let b = aylar.find((x) => x.k === k); if (!b) aylar.push((b = { k, ad: `${AYLAR[d.getMonth()]} ${d.getFullYear()}`, L: [] })); b.L.push(h); });
       sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${esc(s.ad)} · ${s.ayar.model === "ikili" ? "turnuva + grup oyunu" : "her hafta tek oyun"} · ${s.ayar.bicim === "istasyon" ? "istasyon düzeni" : "bütün sınıf aynı oyun"}</div><h1>${esc(s.ad)} yıllık planı 2026-2027</h1>
         <p>${P.ozet.hafta} hafta. Haftaya tıklayın: günlük plan, ders anlatımı, etkinlik kâğıtları ve dokunmatik etkinlikler açılır.</p></div>
-        <div class="dugmeler"><a class="dugme ana" href="#hafta/${bu.no}">Bu haftaya git →</a><button class="dugme" id="ypYazdir">Yıllık planı yazdır</button><a class="dugme" href="#yillik/tablo">Tablo görünümü</a></div></div>
+        <div class="dugmeler"><a class="dugme ana" href="#hafta/${bu.no}">Bu haftaya git →</a><a class="dugme" href="#yillik/baski">Yıllık planı yazdır</a><a class="dugme" href="#yillik/tablo">Tablo görünümü</a></div></div>
         <div class="saat-serit"><div><b>${I.ihtiyac}</b><span>ders saati gerekli (${I.konu} konu + ${I.ozel} turnuva/kapanış)</span></div><div><b>${I.kapasite}</b><span>ders saatine yerleşiyor</span></div>
           ${I.birlesen ? `<div><b>${I.birlesen}</b><span>sıkıştırılmış ders (2 konu · 1 saat)</span></div>` : ""}<div class="${P.sigmayan.length ? "eksik" : ""}"><b>${P.sigmayan.length}</b><span>konu sığmadı</span></div><a class="dugme kucuk" href="#kurulum">Saat ve oyun ayarları</a></div>
         ${P.sigmayan.length ? `<details class="uyari"><summary><b>${P.sigmayan.length} konu bu yıla sığmadı.</b> Görmek için açın.</summary><p>${P.sigmayan.map((u) => `${esc((oyun(u.oyun) || {}).ad)}: ${esc(u.ad)}`).join(" · ")}</p><p class="not">Sığdırmak için Plan ayarları → "Ders saati yetmezse" bölümünden iki konuyu tek saate sıkıştırabilir, haftalık ders saatini artırabilir ya da bazı oyunların seçimini kaldırabilirsiniz. Bu konular oyun sayfalarında hazır durur.</p></details>` : ""}
         ${aylar.map((b) => `<section class="ay-blok"><h2>${b.ad}</h2><div class="haftalar">${b.L.map((h) => haftaKarti(h, bu)).join("")}</div></section>`).join("")}`);
-      $("#ypYazdir").onclick = () => yazdir(yillikBaski(P, s), true);
       return;
     }
     const P = plan(), s = sinif(), bu = buHafta(P); let ay = -1;
@@ -533,11 +533,10 @@
         <td><small>${h.kagitlar.map((k, i) => `${i + 1}. ${esc((oyun(k.oyun) || {}).ad)} · ${esc(k.ad)}`).join("<br>")}</small></td></tr>`; };
     sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${esc(s.ad)} · ${P.ozet.hafta} hafta · ${s.ayar.saat} saat/hafta · ${s.ayar.model === "ikili" ? "turnuva + grup oyunu" : "her hafta tek oyun"} · ${s.ayar.bicim === "istasyon" ? "istasyon düzeni" : "bütün sınıf aynı oyun"}</div><h1>Yıllık plan 2026-2027</h1>
       <p>Önce turnuva oyunları (her aya iki oyun), sonra iki kişilik strateji oyunları; taktikler yıl boyunca yayıldı. Dönem sonlarında sınıf turnuvası.</p></div>
-      <div class="dugmeler"><button class="dugme ana" id="ypYazdir">Yazdır (A4 yatay)</button><a class="dugme" href="#yillik">Kart görünümü</a><a class="dugme" href="#kurulum">Ayarları değiştir</a></div></div>
+      <div class="dugmeler"><a class="dugme ana" href="#yillik/baski">Yazdır (A4 yatay)</a><a class="dugme" href="#yillik">Kart görünümü</a><a class="dugme" href="#kurulum">Ayarları değiştir</a></div></div>
       <div class="istatistik"><div><b>${P.ozet.turnuva}</b><span>turnuva oyunu</span></div><div><b>${P.ozet.strateji}</b><span>strateji oyunu</span></div><div><b>${P.ozet.grup}</b><span>grup oyunu</span></div><div><b>${P.ozet.tek}</b><span>tek kişilik oyun</span></div><div><b>${P.plan.filter((h) => h.ana.tur === "taktik").length + P.plan.filter((h) => h.ek).length}</b><span>taktik dersi</span></div><div><b>${P.plan.reduce((t, h) => t + h.kagitlar.length, 0)}</b><span>etkinlik kâğıdı</span></div></div>
       ${P.sigmayan.length ? `<details class="uyari"><summary><b>${P.sigmayan.length} taktik dersi bu yıla sığmadı.</b> Görmek için açın.</summary><p>${P.sigmayan.map((u) => `${esc((oyun(u.oyun) || {}).ad)}: ${esc(u.ad)}`).join(" · ")}</p><p class="not">Daha çok taktik sığdırmak için: haftalık ders saatini artırın, "Her hafta tek oyun" düzenini seçin (2+ saatte ikinci saate taktik eklenir) ya da az kullandığınız strateji/tek kişilik oyunların seçimini kaldırın. Bu taktikler oyun sayfalarında hazır durur.</p></details>` : ""}
       <div style="overflow:auto"><table class="tablo"><thead><tr><th>Hafta</th><th>Oyun</th><th>Konu / taktik</th><th>${programDuzey(s.ayar) ? "Öğrenme çıktıları / oyun hedefleri" : "Oyun hedefleri"}</th><th>${s.ayar.model === "ikili" ? "Grup oyunu" : "Ek saat"}</th><th>Etkinlik kâğıtları (5)</th></tr></thead><tbody>${P.plan.map(satir).join("")}</tbody></table></div>`);
-    $("#ypYazdir").onclick = () => yazdir(yillikBaski(P, s), true);
   };
   function yillikBaski(P, s) {
     const g = genel(), satirlar = P.plan.map((h) => { const a = h.ana, o = birimOyun(a); return `<tr><td>${h.no}</td><td>${tarihYaz(h.pzt)}<br>${tarihYaz(h.cuma)}</td><td>${o ? esc(o.ad) : "Turnuva"}</td><td>${esc(a.ad)}</td><td>${haftaKod(h, s.ayar, false).map((k) => `<b>${esc(k)}</b> ${esc(ozMetin(k))}`).join("<br>")}${haftaKod(h, s.ayar, false).length && kazanimlar(a).length ? "<br><i>Oyun hedefleri:</i> " : ""}${kazanimlar(a).map(esc).join(" ")}</td><td>${h.ikinci ? esc(h.ikinci.ad) : ""}${h.ek ? esc(h.ek.ad) : ""}</td><td>${h.kagitlar.map((k) => esc(k.ad)).join(", ")}</td><td>${h.notlar.map(esc).join("; ")}</td></tr>`; });
@@ -546,8 +545,10 @@
     const olc = document.createElement("div"); olc.style.cssText = "position:absolute;left:-10000px;top:0";
     olc.innerHTML = `<div class="a4 yatay"><table class="yp${programDuzey(s.ayar) ? " oz" : ""}">${baslik}${satirlar.join("")}</table></div>`; document.body.appendChild(olc);
     const Y = [...olc.querySelectorAll("tr")].map((tr) => tr.getBoundingClientRect().height), mm = olc.firstChild.getBoundingClientRect().width / 297; olc.remove();
-    const sinir = (210 - 22 - 12 - 14) * mm - Y[0], sayfa = []; let L = [], top = 0;
-    satirlar.forEach((r, i) => { const y = Y[i + 1]; if (L.length && top + y > sinir) { sayfa.push(L); L = []; top = 0; } L.push(r); top += y; }); if (L.length) sayfa.push(L);
+    // kullanılabilir yükseklik: 210 mm − 11 mm alt boşluk − 23 mm üst bilgi − 2 mm pay; son sayfada imza satırı için 14 mm daha
+    const sinir = (210 - 11 - 23 - 2) * mm - Y[0], imza = 14 * mm, sayfa = []; let L = [], top = 0;
+    satirlar.forEach((r, i) => { const y = Y[i + 1]; if (L.length && top + y > sinir) { sayfa.push(L); L = []; top = 0; } L.push(r); top += y; });
+    if (L.length > 1 && top + imza > sinir) { sayfa.push(L.slice(0, -1)); L = L.slice(-1); } if (L.length) sayfa.push(L);
     return sayfa.map((L, i) => `<div class="a4 yatay"><div class="k-ust"><b>${esc(g.okul || "")} · AKIL VE ZEKA OYUNLARI YILLIK PLANI 2026-2027</b><span>${esc(s.ad)} · ${s.ayar.saat} saat/hafta · Sayfa ${i + 1}/${sayfa.length}</span></div>
       <table class="yp${programDuzey(s.ayar) ? " oz" : ""}">${baslik}${L.join("")}</table>
       ${i === sayfa.length - 1 ? `<p style="margin-top:6mm;font-size:9pt">Öğretmen: ${esc(g.ogretmen || "..............................")} &nbsp;&nbsp;&nbsp; Okul müdürü: ..............................</p>` : ""}</div>`).join("") + ozBaskiListe(P, s, g);
