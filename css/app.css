@@ -693,8 +693,8 @@ body:has(.hg)::after { display: none }
 
 /* ================= taslağa yakınlaştırma (2. tur) ================= */
 /* çok geniş ekranlarda (2K/4K, akıllı tahta) bütün arayüz orantılı büyür; taslaktaki gibi tek ekrana sığar */
-@media (min-width: 1900px) { html { zoom: 1.2 } }
-@media (min-width: 2300px) { html { zoom: 1.45 } }
+@media (min-width: 1900px) { html { zoom: 1.2; --z: 1.2 } }
+@media (min-width: 2300px) { html { zoom: 1.45; --z: 1.45 } }
 @media print { html { zoom: 1 !important } }
 
 /* sol menü: beyaz logo kartı, açık mavi seçili hap, altta dalga ve süs */
@@ -995,3 +995,62 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 .hg-cocuk-kap { position: relative; display: block }
 .hg-goz { position: absolute; width: 5.818%; height: 6.821%; background: 0 0 / 100% 100% no-repeat; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; pointer-events: none }
 .hg-iris { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; will-change: transform }
+
+/* tam ekran araçlar (anlatım tahtası, sunum) sitenin mavi-beyaz tasarımında */
+#anlatim { background: linear-gradient(180deg, #eef4ff 0%, #f6f9ff 100%) }
+.an-ust { min-height: 64px; padding: 10px 18px; background: linear-gradient(90deg, #2c78f0 0%, #3d8af4 45%, #5aa6f7 100%); box-shadow: 0 4px 16px rgba(20, 70, 180, .18) }
+.an-ust b { font-family: var(--baslik); font-size: 1.15rem; font-weight: 700 }
+.an-ust .dugme { background: #fff; color: #1b2f9e; border-color: #fff; border-radius: 999px; font-weight: 700; box-shadow: 0 4px 12px rgba(10, 40, 130, .2) }
+.an-ust .dugme:hover { background: #eef3ff }
+.an-tahta { border-radius: 22px; box-shadow: 0 12px 32px rgba(30, 70, 160, .14); border: 1px solid #e1e9f8 }
+.an-kutu { background: #fff; border: 1px solid #e1e9f8; border-radius: 22px; box-shadow: 0 12px 32px rgba(30, 70, 160, .1) }
+.an-kutu .ust-yazi { color: #2563eb }
+.an-tas { border-color: #dde5f5; border-radius: 14px; background: #f7faff } .an-tas:hover { background: #eef3ff; border-color: #bcd0f5 }
+.an-tabla span { border-color: #dde5f5 }
+.an-arac { background: #fff; border-top: 1px solid #e1e9f8; box-shadow: 0 -6px 20px rgba(30, 70, 160, .08) }
+.an-arac .dugme { background: #fff; color: #1b2f9e; border: 1px solid #dde5f5; border-radius: 999px; font-weight: 600 }
+.an-arac .dugme:hover { background: #eef3ff }
+.an-arac .dugme.ana { background: linear-gradient(135deg, #2c6df0, #2257d6); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(37, 99, 235, .3) }
+.an-arac .an-renk { border: 3px solid #fff; box-shadow: 0 0 0 1px #dde5f5 } .an-arac .an-renk.sec { box-shadow: 0 0 0 3px #2563eb }
+.an-arac :focus-visible { outline-color: #2563eb }
+.an-panel { border-color: #dde5f5; border-radius: 18px; box-shadow: 0 16px 40px rgba(30, 70, 160, .18) }
+#slayt { background: linear-gradient(160deg, #14298a 0%, #1f4fc9 55%, #2c78f0 100%) }
+#slayt h1, #slayt h2, #slayt h3, #slayt p, #slayt li { color: #fff }
+#slayt .etiket, #slayt details summary { color: #ffd24a }
+#slayt .tahta-kutu, #slayt img.kapak { border-radius: 22px; box-shadow: 0 16px 40px rgba(5, 20, 80, .3) }
+#slayt .sl-alt { background: #fff; box-shadow: 0 -6px 20px rgba(5, 20, 80, .2) }
+#slayt .sl-alt, #slayt .sl-alt span { color: #1b2f9e }
+#slayt .dugme { background: #fff; color: #1b2f9e; border: 1px solid #dde5f5; border-radius: 999px; font-weight: 600 }
+#slayt .dugme.ana { background: linear-gradient(135deg, #2c6df0, #2257d6); color: #fff; border-color: transparent }
+
+/* telefonda tahta: tahta ekrana sığar, taş kutusu ve araçlar tek satırda kayar */
+@media (max-width: 760px) {
+  .an-ust { min-height: 52px; padding: 8px 12px; flex-wrap: nowrap } .an-ust b { font-size: 1rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .an-ust .dugme { min-height: 40px; padding: 0 14px; flex: none }
+  .an-govde { justify-content: flex-start; gap: 10px; padding: 10px 10px 8px; overflow: auto }
+  .an-sahne { padding: 0; overflow: visible; flex: none }
+  .an-tahta { width: min(calc(100vw - 20px), calc((100dvh - 420px) * 1.02)); padding: 6px; border-radius: 16px }
+  .an-tahta > svg:first-child { max-height: none }
+  .an-kalem { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px) }
+  .an-kutu { width: 100%; flex-direction: row; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 16px; overflow-x: auto; flex: none }
+  .an-kutu .ust-yazi { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .68rem; flex: none }
+  .an-tas { flex: none; padding: 4px 8px } .an-tas svg { width: 38px; height: 38px } .an-tas small { font-size: .72rem; white-space: nowrap }
+  .an-kutu .not { font-size: .78rem; margin: 0; min-width: 130px; line-height: 1.3 }
+  .an-kutu .dugmeler { flex-wrap: nowrap; margin: 0 !important }
+  .an-kutu > .dugme { flex: none; min-height: 42px; padding: 0 12px; white-space: nowrap; border-radius: 999px }
+  .an-tabla { gap: 6px; margin-top: 6px } .an-tabla span { padding: 2px 6px } .an-tabla .dugme { min-width: 40px; min-height: 38px; font-size: 1rem }
+  body.sinif-modu main { padding-top: 64px }
+  .an-arac { gap: 6px 10px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) }
+  .an-grup { flex-wrap: nowrap; flex: none; gap: 6px }
+  .an-arac .dugme { min-height: 42px; padding: 0 12px; font-size: .9rem; white-space: nowrap }
+  .an-arac .an-renk { width: 34px; height: 34px; flex: none }
+  .an-panel { bottom: 72px }
+  #slayt .sl { padding: 4vh 18px }
+  #slayt .sl-alt { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) }
+}
+/* sayfa yakınlaştırmasında (zoom) vh/vw büyümez: tahta ekrana göre yeniden ölçülür */
+@media (min-width: 761px) {
+  .an-tahta { width: min(calc(100vw / var(--z, 1) - 260px), calc((100vh / var(--z, 1) - 200px) * 1.05)) }
+  .an-tahta > svg:first-child { max-height: calc(100vh / var(--z, 1) - 210px) }
+  .an-kutu { max-height: calc(100vh / var(--z, 1) - 200px) }
+}
