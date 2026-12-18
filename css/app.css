@@ -1161,3 +1161,29 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 .oz-baski td, .oz-baski th { font-size: 9.5pt; padding: 1.6mm 2mm; text-align: left }
 .yp.oz { table-layout: fixed } .yp.oz th:nth-child(1) { width: 7mm } .yp.oz th:nth-child(2) { width: 15mm } .yp.oz th:nth-child(3) { width: 18mm } .yp.oz th:nth-child(4) { width: 38mm }
 .yp.oz th:nth-child(5) { width: 104mm } .yp.oz th:nth-child(6) { width: 24mm } .yp.oz th:nth-child(7) { width: 40mm } .yp.oz td { overflow-wrap: anywhere }
+/* etkinlik kâğıtları sayfası */
+.kg-bu { border: 2px solid #bcd0f5; background: linear-gradient(180deg, #f3f7ff, #fff) }
+.kg-bu-ust { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; align-items: flex-start } .kg-bu h2 { margin: 2px 0 0 }
+.kg-kagitlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 14px }
+.kg-kagit-kart { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--cizgi); border-radius: 14px; background: #fff; position: relative }
+.kg-kagit-kart b { font-size: .95rem; line-height: 1.3; padding-right: 30px } .kg-kagit-kart .dugmeler { margin-top: auto }
+.kg-kagit-kart .kg-no { position: absolute; top: 10px; right: 10px }
+.kg-no { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #e4ecfb; color: var(--ana); font-size: .75rem; font-weight: 800; flex: none }
+.kg-ay { margin: 16px 0 6px; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--soluk) } .kg-ay:first-of-type { margin-top: 4px }
+.kg-hafta { display: grid; grid-template-columns: 92px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--cizgi) }
+.kg-ay + .kg-hafta { border-top: 0 }
+.kg-tarih b { display: block; font-size: .95rem } .kg-tarih small { color: var(--soluk) }
+.kg-konu { font-weight: 700; margin-bottom: 6px }
+.kg-liste { display: flex; flex-wrap: wrap; gap: 6px }
+.kg-kagit { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border: 1px solid var(--cizgi); border-radius: 99px; background: #fff; color: var(--murekkep); font-size: .82rem; text-decoration: none }
+.kg-kagit:hover { border-color: var(--ana2); background: #f3f7ff }
+.kg-eylem { display: flex; flex-direction: column; gap: 6px; align-items: stretch } .kg-eylem .dugme { text-align: center }
+.kg-konular { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 10px }
+.kg-konu-kart { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--cizgi); border-radius: 14px; background: #fff }
+.kg-konu-kart .dugmeler { margin-top: auto; padding-top: 4px }
+@media (max-width: 700px) {
+  .kg-hafta { grid-template-columns: 1fr; gap: 8px }
+  .kg-tarih { display: flex; gap: 8px; align-items: baseline } .kg-tarih b { display: inline }
+  .kg-eylem { flex-direction: row } .kg-eylem .dugme { flex: 1 }
+  .kg-kagitlar, .kg-konular { grid-template-columns: 1fr 1fr }
+}

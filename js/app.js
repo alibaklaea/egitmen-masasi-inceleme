@@ -684,19 +684,45 @@
     onizle(html, `#hafta/${h.no}`, `${h.no}. hafta ${cevap ? "cevap anahtarı" : "etkinlik kâğıtları"}`, cevap ? `#kagit/${h.no}` : `#kagit/${h.no}/cevap${tek !== undefined ? "/" + tek : ""}`, cevap ? "Öğrenci kâğıtları" : "Cevap anahtarı");
   };
   sayfalar.kagitlar = (oyunId, kid) => {
+    if (oyunId === "banka") return kgBanka(kid);
     if (oyunId && kid) { // banka: bir konunun bütün soruları kâğıt kâğıt
       const K = konuBul(oyunId, kid); if (!K) return sayfalar.kagitlar();
       const sb = sayfaBasi(oyunId), n = demo() ? DEMO.bankaKagit : Math.ceil(PLAN.soruN(K) / sb), cevap = location.hash.endsWith("/cevap");
-      onizle(Array.from({ length: n }, (_, i) => kagitHTML({ oyun: oyunId, konu: kid, bas: i * sb }, cevap, `Kâğıt ${i + 1}/${n}`)).join(""), kkMi(oyunId) ? "#kagitkalem" : "#kagitlar",`${oyun(oyunId).ad} · ${K.ad}`, cevap ? `#kagitlar/${oyunId}/${kid}` : `#kagitlar/${oyunId}/${kid}/cevap`, cevap ? "Öğrenci kâğıtları" : "Cevap anahtarı");
+      onizle(Array.from({ length: n }, (_, i) => kagitHTML({ oyun: oyunId, konu: kid, bas: i * sb }, cevap, `Kâğıt ${i + 1}/${n}`)).join(""), kkMi(oyunId) ? "#kagitkalem" : `#kagitlar/banka/${oyunId}`,`${oyun(oyunId).ad} · ${K.ad}`, cevap ? `#kagitlar/${oyunId}/${kid}` : `#kagitlar/${oyunId}/${kid}/cevap`, cevap ? "Öğrenci kâğıtları" : "Cevap anahtarı");
       return;
     }
-    const P = plan() || { plan: [] }, bu = P.plan.length ? buHafta(P) : {};
-    sahne(`<div class="sayfa-ust"><div><h1>Etkinlik kâğıtları</h1><p>Her hafta 5 kâğıt × 6 soru. Turnuva oyunu haftasında o haftanın konusu; etkinlik hazırlanamayan oyun haftalarında öğrenilen turnuva oyunlarının taktikleri. Bütün cevaplar oyun motorlarıyla hesaplandı.</p></div></div>
-      ${P.plan.length ? "" : `<div class="uyari">Haftalık kâğıtlar için önce <a href="#kurulum/yeni">planınızı kurun</a>. Soru bankası planı beklemeden kullanılabilir.</div>`}<div class="kart${P.plan.length ? "" : " gizli"}"><h2>Haftalara göre</h2><table class="tablo yigin"><tr><th>Hafta</th><th>Konu</th><th>Kâğıtlar</th><th></th></tr>${P.plan.filter((h) => h.kagitlar.length).map((h) => `<tr class="${h.no === bu.no ? "bu" : ""}"><td>${h.no}. hafta<br><small class="not">${tarihYaz(h.pzt)}</small></td><td>${esc(h.ana.ad)}</td><td><small>${h.kagitlar.map((k) => esc(k.ad)).join(" · ")}</small></td><td><a class="dugme kucuk" href="#kagit/${h.no}">Yazdır</a> <a class="dugme kucuk" href="#kagit/${h.no}/cevap">Cevaplar</a></td></tr>`).join("")}</table></div>
-      <div class="kart" style="margin-top:16px"><h2>Soru bankası (konulara göre)</h2><p class="not">Bir konunun bütün sorularını kâğıt kâğıt yazdırabilirsiniz (ödev, turnuva hazırlığı, kulüp). Kâğıt-kalem bulmacaları üst menüdeki <a href="#kagitkalem">Kâğıt-Kalem</a> bölümünde.</p>
-      ${etkOyunlari().filter((id) => !kkMi(id)).map((id) => { const o = oyun(id), L = PLAN.etkL(o); if (!L) return `<p><b>${esc(o.ad)}:</b> <span class="not">etkinlik hazırlanamadı (${esc(o.eksik ? "bilgi bekleniyor" : "")})</span></p>`;
-        return `<h3 style="margin-top:14px">${esc(o.ad)}</h3><div class="dugmeler">${L.map((k) => `<a class="dugme kucuk" href="#kagitlar/${id}/${k.id}">${esc(k.ad)} <span class="rozet">${PLAN.soruN(k)}</span></a>`).join("")}</div>`; }).join("")}</div>`);
+    const P = plan() || { plan: [] }, bu = P.plan.length ? buHafta(P) : null, gor = ["gecen", "tumu"].includes(oyunId) ? oyunId : "yakin";
+    const sekme = (id, ad, n) => `<a class="dugme kucuk${(id === "banka") === false && gor === id ? " ana" : ""}" href="#kagitlar${id === "yakin" ? "" : "/" + id}">${ad}${n !== undefined ? ` <span class="rozet">${n}</span>` : ""}</a>`;
+    const H = P.plan.filter((h) => h.kagitlar.length), L = H.filter((h) => gor === "tumu" || !bu || (gor === "gecen" ? h.no < bu.no : h.no > bu.no));
+    const ust = `<div class="sayfa-ust"><div><h1>Etkinlik kâğıtları</h1><p>Her hafta 5 kâğıt, her kâğıtta 6 soru. Cevaplar oyun motorlarıyla hesaplandı. Bir kâğıdın adına tıklarsanız yalnız o kâğıt yazdırılır.</p></div>
+      <div class="sekme">${sekme("yakin", "Yaklaşan haftalar")}${sekme("gecen", "Geçen haftalar")}${sekme("tumu", "Bütün yıl", H.length)}<a class="dugme kucuk" href="#kagitlar/banka">Soru bankası</a><a class="dugme kucuk" href="#kagitkalem">Kâğıt-kalem bulmacaları</a></div></div>`;
+    if (!P.plan.length) { sahne(ust + `<div class="uyari">Haftalık kâğıtlar için önce <a href="#kurulum/yeni">planınızı kurun</a>. <a href="#kagitlar/banka">Soru bankası</a> planı beklemeden kullanılabilir.</div>`); return; }
+    // aynı konudan birden çok kâğıt varsa adlar "Çoklu yakalama 2/4" diye ayrılır
+    const kgAd = (h, k) => { const A = h.kagitlar.filter((x) => x.oyun === k.oyun && x.ad === k.ad); return A.length > 1 ? `${k.ad} ${A.indexOf(k) + 1}/${A.length}` : k.ad; };
+    const kagitDugme = (h, k, i) => `<a class="kg-kagit" href="#kagit/${h.no}/ogrenci/${i}" title="${esc((oyun(k.oyun) || {}).ad || "")} · yalnız bu kâğıdı yazdır"><span class="kg-no">${i + 1}</span><span>${esc(kgAd(h, k))}</span></a>`;
+    const buKart = bu && bu.kagitlar.length && gor !== "gecen" ? `<div class="kart kg-bu"><div class="kg-bu-ust"><div><div class="ust-yazi">Bu hafta · ${bu.no}. hafta · ${tarihYaz(bu.pzt)} – ${tarihYaz(bu.cuma, 1)}</div><h2>${esc(bu.ana.ad)}</h2></div>
+        <div class="dugmeler"><a class="dugme ana" href="#kagit/${bu.no}">🖨 5 kâğıdı birden yazdır</a><a class="dugme" href="#kagit/${bu.no}/cevap">Cevap anahtarı</a></div></div>
+        <div class="kg-kagitlar">${bu.kagitlar.map((k, i) => `<div class="kg-kagit-kart"><span class="kg-no">${i + 1}</span><small class="not">${esc((oyun(k.oyun) || {}).ad || "")}</small><b>${esc(kgAd(bu, k))}</b><div class="dugmeler"><a class="dugme kucuk" href="#kagit/${bu.no}/ogrenci/${i}">Yazdır</a><a class="dugme kucuk" href="#kagit/${bu.no}/cevap/${i}">Cevap</a></div></div>`).join("")}</div></div>`
+      : bu && gor !== "gecen" ? `<div class="kart kg-bu"><div class="ust-yazi">Bu hafta · ${bu.no}. hafta</div><h2>${esc(bu.ana.ad)}</h2><p class="not">Bu hafta etkinlik kâğıdı yok (turnuva ya da kapanış haftası).</p></div>` : "";
+    const L2 = gor === "gecen" ? L.slice().reverse() : L.filter((h) => !bu || h.no !== bu.no);
+    let ay = -1;
+    const satirlar = L2.map((h) => { const a = new Date(h.pzt).getMonth(), baslik = a !== ay ? `<h3 class="kg-ay">${AYLAR[a]}</h3>` : ""; ay = a;
+      return `${baslik}<div class="kg-hafta${bu && h.no === bu.no ? " bu" : ""}"><div class="kg-tarih"><b>${h.no}. hafta</b><small>${tarihYaz(h.pzt)}</small></div>
+        <div class="kg-icerik"><div class="kg-konu">${esc(h.ana.ad)}</div><div class="kg-liste">${h.kagitlar.map((k, i) => kagitDugme(h, k, i)).join("")}</div></div>
+        <div class="kg-eylem"><a class="dugme kucuk ana" href="#kagit/${h.no}">Hepsini yazdır</a><a class="dugme kucuk" href="#kagit/${h.no}/cevap">Cevaplar</a></div></div>`; }).join("");
+    sahne(ust + buKart + `<div class="kart" style="margin-top:16px"><h2>${{ yakin: "Yaklaşan haftalar", gecen: "Geçen haftalar", tumu: "Bütün yıl" }[gor]}</h2>${satirlar || `<p class="not">${gor === "gecen" ? "Henüz geçen hafta yok." : "Yılın kalan haftalarında etkinlik kâğıdı yok."}</p>`}</div>`);
   };
+  // soru bankası: oyun seçilir, konular kart kart; her konunun bütün soruları kâğıt kâğıt yazdırılır
+  function kgBanka(secId) {
+    const ids = etkOyunlari().filter((id) => !kkMi(id)), hazir = ids.filter((id) => PLAN.etkL(oyun(id))), id = hazir.includes(secId) ? secId : hazir[0];
+    const o = id && oyun(id), L = o ? PLAN.etkL(o) : [], sb = id ? sayfaBasi(id) : 6, eksik = ids.filter((x) => !PLAN.etkL(oyun(x)));
+    sahne(`<div class="sayfa-ust"><div><h1>Soru bankası</h1><p>Bir konunun bütün sorularını kâğıt kâğıt yazdırın: ödev, turnuva hazırlığı ya da kulüp çalışması için. Önce oyunu seçin.</p></div>
+      <div class="sekme"><a class="dugme kucuk" href="#kagitlar">Yaklaşan haftalar</a><a class="dugme kucuk" href="#kagitlar/gecen">Geçen haftalar</a><a class="dugme kucuk" href="#kagitlar/tumu">Bütün yıl</a><a class="dugme kucuk ana" href="#kagitlar/banka">Soru bankası</a><a class="dugme kucuk" href="#kagitkalem">Kâğıt-kalem bulmacaları</a></div></div>
+      <div class="filtre">${hazir.map((x) => `<a class="dugme kucuk${x === id ? " ana" : ""}" href="#kagitlar/banka/${x}">${esc(oyun(x).ad)} <span class="rozet">${PLAN.etkL(oyun(x)).length}</span></a>`).join("")}</div>
+      ${o ? `<div class="kart"><h2>${esc(o.ad)} · ${L.length} konu</h2><div class="kg-konular">${L.map((k) => { const n = PLAN.soruN(k), kg = Math.ceil(n / sb);
+        return `<div class="kg-konu-kart"><b>${esc(k.ad)}</b><small class="not">${n} soru · ${kg} kâğıt</small><div class="dugmeler"><a class="dugme kucuk ana" href="#kagitlar/${id}/${k.id}">Yazdır</a><a class="dugme kucuk" href="#kagitlar/${id}/${k.id}/cevap">Cevaplar</a></div></div>`; }).join("")}</div></div>` : ""}
+      ${eksik.length ? `<p class="not" style="margin-top:12px">Henüz etkinliği hazırlanamayan oyunlar: ${eksik.map((x) => esc(oyun(x).ad)).join(", ")}.</p>` : ""}`);
+  }
 
   // ---------- kâğıt-kalem bölümü: türler, seviyeler, haftalık sayfalar ----------
   sayfalar.kagitkalem = () => {
