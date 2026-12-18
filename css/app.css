@@ -512,4 +512,5 @@ input::placeholder, textarea::placeholder { color: #6a6e8f }
 .gorsel-yok { color: #5e5296 }
 .filtre button, .secim { border-color: #cfc3f4 }
 .rozet { font-size: .82rem } .hk-ust { font-size: .84rem }
+#sahne:focus, #sahne:focus-visible { outline: none } /* sayfa değişince odak buraya programla gelir; çerçeve gerekmez */
 @media print { html { background: #fff } }
