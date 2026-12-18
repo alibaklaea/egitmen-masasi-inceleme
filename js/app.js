@@ -140,13 +140,15 @@
     sinifSecCiz(); bugunCiz(); $("#sahne").onclick = null; $("#sahne").oninput = null; $("#sahne").onchange = null; const lm = $("#lisansMenu span"); if (lm) lm.textContent = demo() ? "Lisans (deneme)" : "Lisans";
     document.documentElement.style.setProperty("--ust-h", $("#ust").offsetHeight + "px");
     const f = sayfalar[ad] || (() => sahne(`<div class="kart" style="max-width:640px"><h1>Sayfa bulunamadı</h1><p>Bu bağlantı eskimiş ya da yanlış yazılmış olabilir.</p><div class="dugmeler"><a class="dugme ana" href="#ana">Bu haftaya git</a><a class="dugme" href="#hosgeldin">Ana sayfa</a></div></div>`));
+    if (ad === "ornekplan") { ornekPlan(); return; }
     if (!sinif() && !["turnuva", "gozlem", "gorevler", "kurulum", "oyunlar", "oyun", "ekle", "eksikler", "ustasindan", "kagitlar", "kagitkalem", "dokun", "lisans", "anlat", "veli", "hesap", "yedek"].includes(ad)) {
       // plana bağlı sayfalar sessizce ana sayfaya düşmez: sayfanın adıyla "önce planı kurun" kartı açılır
       const PG = { yillik: ["Yıllık plan", "37 haftalık yıllık plan, öğrenme çıktıları ve A4 yatay baskı"], ana: ["Bu hafta", "haftanın dersi, istasyon düzeni ve kâğıtlar"], haftalar: ["Günlük planlar", "her ders saatinin günlük planı ve baskısı"],
         hafta: ["Hafta", "haftanın dersi ve günlük planı"], gunluk: ["Günlük plan", "ders saatinin günlük planı"], kk: ["Kâğıt-kalem sayfaları", "haftanın kâğıt-kalem ısınması"], kagit: ["Etkinlik kâğıtları", "haftanın 5 etkinlik kâğıdı"], sunum: ["Ders anlatımı", "akıllı tahta sunumu"] }[ad];
       if (!PG) { $$(".yan a[data-s]").forEach((a) => a.classList.toggle("secili", a.dataset.s === "hosgeldin")); sayfalar.hosgeldin(); return; }
       sahne(`<div class="sayfa-ust"><div><h1>${PG[0]}</h1></div></div><div class="kart plan-gerek"><h2>Önce planınızı oluşturun</h2><p>Bu sayfa (${PG[1]}) sınıfınızın planından hazırlanır. Sınıfınızı, haftalık ders saatinizi ve oyunlarınızı seçin; plan birkaç saniyede hazırlanır.</p>
-        <div class="dugmeler"><a class="dugme ana" href="#kurulum/yeni">+ Planımı oluştur</a><a class="dugme" href="#hosgeldin">Ana sayfa</a></div></div>`);
+        <div class="dugmeler"><a class="dugme ana" href="#kurulum/yeni">+ Planımı oluştur</a><a class="dugme" href="#ornekplan">Örnek planla dene</a><a class="dugme" href="#hosgeldin">Ana sayfa</a></div>
+        <p class="not" style="margin-top:10px">Örnek plan, varsayılan oyunlarla 5. sınıf, haftada 2 saatlik "Örnek 5-A" sınıfını kurar. Sınıf ayarlarından istediğiniz zaman silebilirsiniz.</p></div>`);
       return;
     }
     const eksik = PLAN.etkEksik(etkGerek(ad, arg)), tur = ++yonTur;
@@ -300,7 +302,7 @@
           <h1>Akıl ve Zeka Oyunları<svg class="hg-pirilti" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L22 14M16 34L34 22M6 18L14 6"/></svg> Masası'na <span class="hg-vurgu">Hoş Geldiniz<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 17C70 7 160 4 296 10c-80 0-170 3-230 12"/></svg></span></h1>
           <p class="hg-giris">Sınıfınızı, haftalık ders saatinizi ve öğreteceğiniz oyunları seçin; yıllık plan, günlük plan, akıllı tahta anlatımı ve etkinlikler hazırlansın.</p>
           <div class="hg-ist">${ist.map(([d, n, e, r]) => `<div><span class="hg-ist-ikon ${r}">${ikon(d)}</span><span><b>${sayi(n)}</b><small>${e}</small></span></div>`).join("")}</div>
-          <div class="hg-dugmeler">${P ? `<a class="hg-dugme ana" href="#ana">${ikon(IK.kitap)}Bu Haftaya Git${ikon(IK.ok)}</a>` : `<a class="hg-dugme ana" href="#kurulum/yeni">${ikon(IK.arti)}Planımı Oluştur${ikon(IK.ok)}</a>`}<a class="hg-dugme" href="#oyunlar">${ikon(IK.oyun)}Oyunları İncele${ikon(IK.ok)}</a></div>
+          <div class="hg-dugmeler">${P ? `<a class="hg-dugme ana" href="#ana">${ikon(IK.kitap)}Bu Haftaya Git${ikon(IK.ok)}</a>` : `<a class="hg-dugme ana" href="#kurulum/yeni">${ikon(IK.arti)}Planımı Oluştur${ikon(IK.ok)}</a><a class="hg-dugme" href="#ornekplan">${ikon(IK.kitap)}Örnek Planla Dene${ikon(IK.ok)}</a>`}<a class="hg-dugme" href="#oyunlar">${ikon(IK.oyun)}Oyunları İncele${ikon(IK.ok)}</a></div>
         </div>
         <div class="hg-resim" aria-hidden="true"><div class="hg-cocuk-kap"><img class="hg-cocuk" src="img/ana/cocuklar-oda.webp" alt="">${GOZLER}</div>${KUM_SAATI}</div>
         <article class="hg-ders">
@@ -803,6 +805,17 @@
     $("#sahne").onclick = (e) => { if (!e.target.closest('[data-tr="ornek"]')) return; const t = trOrnek(); if (trGuncelle(t)) location.hash = "#turnuva/" + t.id; };
   };
   // Örnek turnuva: 16 öğrenci, 5 tur İsviçre; 3 tur oynanmış, 4. tur eşleşmiş (sonuç bekliyor). Sonuçlar sabit tohumla üretilir.
+  // örnek sınıf ve yıllık plan: varsayılan ayarlar + 16 kişilik örnek sınıf listesi; varsa yeniden kurulmaz, ona geçilir
+  function ornekPlan() {
+    let s = siniflar.find((x) => x.ornek);
+    if (!s) {
+      const adlar = ["Ayşe Yılmaz", "Mehmet Demir", "Zeynep Kaya", "Ali Çelik", "Elif Şahin", "Can Öztürk", "Defne Arslan", "Emir Doğan", "Ela Koç", "Yusuf Aydın", "Nehir Kurt", "Kerem Özdemir", "Asel Polat", "Ömer Yıldız", "Duru Aksoy", "Aras Güneş"];
+      s = { id: "ornek" + Date.now().toString(36), ad: "Örnek 5-A", ornek: true, ayar: { ...yeniAyar(), mevcut: adlar.length }, veliler: veliListesiOku(adlar.join("\n")), grupAdi: "" };
+      siniflar.push(s); yaz("siniflar", siniflar);
+    }
+    aktif = s.id; yaz("aktif", aktif); planOnbellek = null;
+    bildir("Örnek plan hazır: Örnek 5-A. Sınıf ayarlarından silebilirsiniz."); location.hash = "#yillik";
+  }
   function trOrnek() {
     const adlar = ["Ayşe Yılmaz", "Mehmet Demir", "Zeynep Kaya", "Ali Çelik", "Elif Şahin", "Can Öztürk", "Defne Arslan", "Emir Doğan", "Ela Koç", "Yusuf Aydın", "Nehir Kurt", "Kerem Özdemir", "Asel Polat", "Ömer Yıldız", "Duru Aksoy", "Aras Güneş"];
     const O = veliListesiOku(adlar.join("\n")).map((v) => ({ id: v.id, ad: v.ogrenci })), guc = {}; O.forEach((o, i) => { guc[o.id] = 16 - i; });
