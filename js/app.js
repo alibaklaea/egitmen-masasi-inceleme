@@ -42,7 +42,7 @@
   const VARSAYILAN_SECIM = ["kure", "mangala", "pentago", "equilibrio", "motif", "kulami", "abluka", "reversi", "qbitz", "qbitz-extreme", "qbitz-junior", "qwirkle", "triangle-game", "skippity", "dizios", "look-look", "iq-puzzler-pro", "iq-fit",
     "kk-sudoku", "kk-apartmanlar", "kk-yildiz", "kk-karalama", "kk-futoshiki", "kk-bolgesel", "kk-kendoku", "kk-islem", "kk-amiral",
     "kk-cit", "kk-abc", "kk-piramit", "kk-patika", "kk-kakuro", "kk-carpmaca", "kk-pentomino-kk", "kk-colours-kk", "kk-numbers-kk", "kk-metaforms-kk"];
-  const yeniAyar = () => ({ sinifSeviye: "3", mevcut: 24, saat: 2, dk: 40, bicim: "istasyon", model: "ikili", secili: VARSAYILAN_SECIM.slice(), setler: {} });
+  const yeniAyar = () => ({ sinifSeviye: "5", mevcut: 24, saat: 2, dk: 40, bicim: "istasyon", model: "ikili", secili: VARSAYILAN_SECIM.slice(), setler: {} });
   let siniflar = oku("siniflar", []).filter((s) => s && typeof s === "object" && s.id).map((s) => ({ ...s, ad: s.ad || "Sınıfım", ayar: { ...yeniAyar(), ...(s.ayar && typeof s.ayar === "object" ? s.ayar : {}) } }));
   siniflar.forEach((s) => { if (!Array.isArray(s.ayar.secili)) s.ayar.secili = VARSAYILAN_SECIM.slice(); if (!s.ayar.setler || typeof s.ayar.setler !== "object") s.ayar.setler = {}; if (!Array.isArray(s.veliler)) s.veliler = []; });
   let aktif = oku("aktif", ""); if (!siniflar.some((s) => s.id === aktif)) aktif = siniflar[0] && siniflar[0].id;
@@ -125,12 +125,13 @@
   // ---------- yönlendirme ----------
   const sayfalar = {};
   let yonTur = 0; // her çizim artırır; geç gelen yükleme eski sayfayı ezmesin
+  const buHaftaNo = () => { try { const P = sinif() && plan(); return P ? buHafta(P).no : 0; } catch (e) { return 0; } };
   function yonlendir() {
     document.body.classList.remove("menu-acik", "yazdir");
     const [ad, ...arg] = decodeURIComponent(location.hash.slice(1) || "ana").split("/");
     const kkKonu = (ad === "kagitlar" && /^kk-/.test(arg[0] || "")) || ad === "kk";
     const fav = ad === "oyunlar" && arg[0] === "favori";
-    $$(".yan a[data-s]").forEach((a) => a.classList.toggle("secili", (a.dataset.s === "favori" && fav) || (a.dataset.s === ad && !kkKonu && !fav) || (ad === "hafta" && a.dataset.s === "haftalar") || (ad === "oyun" && a.dataset.s === "oyunlar") || (ad === "kagit" && a.dataset.s === "kagitlar") || (ad === "gunluk" && a.dataset.s === "haftalar") || (kkKonu && a.dataset.s === "kagitkalem")));
+    $$(".yan a[data-s]").forEach((a) => a.classList.toggle("secili", (a.dataset.s === "favori" && fav) || (a.dataset.s === ad && !kkKonu && !fav) || (ad === "hafta" && a.dataset.s === (buHaftaNo() === +arg[0] ? "ana" : "haftalar")) || (ad === "oyun" && a.dataset.s === "oyunlar") || (ad === "kagit" && a.dataset.s === "kagitlar") || (ad === "gunluk" && a.dataset.s === "haftalar") || (kkKonu && a.dataset.s === "kagitkalem")));
     const ma = $("#menuAc"); if (ma) ma.setAttribute("aria-expanded", "false"); $("#yanPerde").hidden = true;
     // sol menü: seçili alt bağlantısı olan grup açık ve vurgulu kalır
     $$(".yan .acilir").forEach((d) => { const s = !!d.querySelector(".acilir-liste a.secili"); d.classList.toggle("secili", s); d.open = s; });
@@ -138,7 +139,7 @@
     if (ad !== "anlat") { const an = document.getElementById("anlatim"); if (an) an.hidden = true; }
     sinifSecCiz(); bugunCiz(); $("#sahne").onclick = null; $("#sahne").oninput = null; $("#sahne").onchange = null; const lm = $("#lisansMenu span"); if (lm) lm.textContent = demo() ? "Lisans (deneme)" : "Lisans";
     document.documentElement.style.setProperty("--ust-h", $("#ust").offsetHeight + "px");
-    const f = sayfalar[ad] || sayfalar.ana;
+    const f = sayfalar[ad] || (() => sahne(`<div class="kart" style="max-width:640px"><h1>Sayfa bulunamadı</h1><p>Bu bağlantı eskimiş ya da yanlış yazılmış olabilir.</p><div class="dugmeler"><a class="dugme ana" href="#ana">Bu haftaya git</a><a class="dugme" href="#hosgeldin">Ana sayfa</a></div></div>`));
     if (!sinif() && !["kurulum", "oyunlar", "oyun", "ekle", "eksikler", "ustasindan", "kagitlar", "kagitkalem", "dokun", "lisans", "anlat", "veli", "hesap", "yedek"].includes(ad)) { $$(".yan a[data-s]").forEach((a) => a.classList.toggle("secili", a.dataset.s === "hosgeldin")); sayfalar.hosgeldin(); return; }
     const eksik = PLAN.etkEksik(etkGerek(ad, arg)), tur = ++yonTur;
     if (eksik.length) { // soru dosyaları gelince, arada başka çizim olmadıysa aynı sayfayı yeniden çiz
@@ -182,11 +183,11 @@
     ["kagitkalem", "Kâğıt-Kalem", "Sudoku, bulmaca ve kâğıt-kalem oyunları.", "sari", '<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>'],
     ["anlat", "Anlatım Tahtası", "Konu anlatımı ve görsel materyaller.", "mor", '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/>']];
   // "Bugün Ne Yapsak?": [görsel, başlık, açıklama, bağlantı, renk, süzgeç]
-  const ONERI = [["pegboard", "Dikkat ve Odaklanma Oyunları", "#oyunlar/b-DB", "mavi"],
+  const ONERI = [["pegboard", "Düşünme Becerisi Oyunları", "#oyunlar/b-DB", "mavi"],
     ["tangram", "Mantık ve Strateji Oyunları", "#oyunlar/strateji", "pembe"],
-    ["kup", "Uzamsal Düşünme Oyunları", "#oyunlar/b-GA", "turuncu"],
-    ["kagit", "Problem Çözme Etkinlikleri", "#kagitkalem", "yesil"],
-    ["kumsaati", "Hız ve Karar Oyunları", "#oyunlar/turnuva", "sari"]];
+    ["kup", "Görsel Algı Oyunları", "#oyunlar/b-GA", "turuncu"],
+    ["kagit", "Kâğıt-Kalem Bulmacaları", "#kagitkalem", "yesil"],
+    ["kumsaati", "Turnuva Oyunları", "#oyunlar/turnuva", "sari"]];
   const ikon = (d, ek) => `<svg class="ik${ek ? " " + ek : ""}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const IK = {
     takvim: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 14h2M12 14h2M16 14h0M8 17h2"/>',
@@ -257,9 +258,9 @@
   };
   // Gerçekçi 3B kum saati (js/kum3b.js, ~500 KB): yalnız geniş ekranda, hareket azaltma kapalıyken yüklenir;
   // WebGL yoksa ya da yavaşsa KumSaati3B.kur false döner ve SVG kum saati kalır.
-  // Aynı paket kenar çubuğundaki 3B zeka küpünü de taşır (window.ZekaKupu3B); three bir kez yüklenir.
+  // three.js paketi (yalnız ana sayfadaki 3B kum saati için; kenar çubuğu küpü three.js kullanmaz)
   let kumYuk = null;
-  const uc3bYukle = () => kumYuk || (kumYuk = new Promise((ok, hata) => { const sc = document.createElement("script"); sc.src = `js/kum3b.js?v=${(window.URUN || {}).surum || ""}.4`; sc.onload = ok; sc.onerror = hata; document.head.appendChild(sc); }));
+  const uc3bYukle = () => kumYuk || (kumYuk = new Promise((ok, hata) => { const sc = document.createElement("script"); sc.src = `js/kum3b.js?v=${(window.URUN || {}).surum || ""}.5`; sc.onload = ok; sc.onerror = hata; document.head.appendChild(sc); }));
   const kum3b = () => {
     const kap = $(".hg-kum");
     if (!kap || !matchMedia("(min-width: 701px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -269,8 +270,9 @@
   const kup3b = () => {
     const kap = $("#yanSus"), img = kap && kap.querySelector("img");
     if (!img || !matchMedia("(min-width: 1101px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const yeni = new Image(); yeni.src = "img/ana/kitaplar-kupsuz.webp";
-    Promise.all([uc3bYukle(), yeni.decode()]).then(() => { if (window.ZekaKupu3B && window.ZekaKupu3B.kur(kap)) img.src = yeni.src; }).catch(() => {});
+    const yeni = new Image();
+    yeni.onload = () => { try { if (window.ZekaKupu && window.ZekaKupu.kur(kap)) img.src = yeni.src; } catch (e) {} };
+    yeni.src = "img/ana/kitaplar-kupsuz.webp";
   };
   kup3b();
 
@@ -290,7 +292,7 @@
           <h1>Akıl ve Zeka Oyunları<svg class="hg-pirilti" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 30L22 14M16 34L34 22M6 18L14 6"/></svg> Masası'na <span class="hg-vurgu">Hoş Geldiniz<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 17C70 7 160 4 296 10c-80 0-170 3-230 12"/></svg></span></h1>
           <p class="hg-giris">Sınıfınızı, haftalık ders saatinizi ve öğreteceğiniz oyunları seçin; yıllık plan, günlük plan, akıllı tahta anlatımı ve etkinlikler hazırlansın.</p>
           <div class="hg-ist">${ist.map(([d, n, e, r]) => `<div><span class="hg-ist-ikon ${r}">${ikon(d)}</span><span><b>${sayi(n)}</b><small>${e}</small></span></div>`).join("")}</div>
-          <div class="hg-dugmeler"><a class="hg-dugme ana" href="#kurulum/yeni">${ikon(IK.arti)}Planımı Oluştur${ikon(IK.ok)}</a><a class="hg-dugme" href="#oyunlar">${ikon(IK.oyun)}Oyunları İncele${ikon(IK.ok)}</a></div>
+          <div class="hg-dugmeler">${P ? `<a class="hg-dugme ana" href="#ana">${ikon(IK.kitap)}Bu Haftaya Git${ikon(IK.ok)}</a>` : `<a class="hg-dugme ana" href="#kurulum/yeni">${ikon(IK.arti)}Planımı Oluştur${ikon(IK.ok)}</a>`}<a class="hg-dugme" href="#oyunlar">${ikon(IK.oyun)}Oyunları İncele${ikon(IK.ok)}</a></div>
         </div>
         <div class="hg-resim" aria-hidden="true"><div class="hg-cocuk-kap"><img class="hg-cocuk" src="img/ana/cocuklar-oda.webp" alt="">${GOZLER}</div>${KUM_SAATI}</div>
         <article class="hg-ders">
@@ -299,7 +301,7 @@
             <h2>${esc(ders.ad)}</h2>
             <p>${esc(ders.not)}</p>
             ${ders.o ? `<div class="hg-ders-gorsel">${gorselHTML(ders.o)}</div>` : ""}
-            <div class="hg-ders-dugmeler"><a class="hg-dugme ana" href="${ders.anlat}">${ikon(IK.oynat, "dolu")}Anlatım</a><a class="hg-dugme" href="${ders.etk}">${ikon(IK.kagit)}Etkinlik</a><a class="hg-dugme" href="${ders.kagit}">${ikon('<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>', "kalem")}Kâğıt-Kalem</a></div>
+            <div class="hg-ders-dugmeler"><a class="hg-dugme ana" href="${ders.anlat}">${ikon(IK.oynat, "dolu")}Anlatım</a><a class="hg-dugme" href="${ders.etk}">${ikon(IK.kagit)}Etkinlik</a><a class="hg-dugme" href="${ders.kagit}">${ikon('<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>', "kalem")}Kâğıtlar</a></div>
           </div>
         </article>
       </section>
@@ -318,7 +320,7 @@
     const yeni = mod === "yeni" || !sinif(), s = yeni ? { id: "s" + Date.now().toString(36), ad: "", ayar: yeniAyar() } : JSON.parse(JSON.stringify(sinif()));
     const A = s.ayar, g = genel(); A.sikistir = A.sikistir || "hayir";
     // yeni sınıfta varsayılan oyunlar yılın ders saatine sığacak kadar seçilir (ilk açılışta "sığmıyor" uyarısı görülmesin)
-    if (yeni) { const sec = []; A.secili.forEach((id) => { const den = [...sec, id]; if (!PLAN.ihtiyac({ ...A, secili: den }, TAKVIM).sigmayan.length) sec.push(id); }); if (sec.some((id) => (oyun(id) || {}).kat === "turnuva")) A.secili = sec; }
+    if (yeni) { const sec = []; A.secili.forEach((id) => { const den = [...sec, id]; if (!PLAN.ihtiyac({ ...A, secili: den }, TAKVIM).sigmayan.length) sec.push(id); }); if (sec.some((id) => (oyun(id) || {}).kat === "turnuva")) { const cik = A.secili.filter((id) => !sec.includes(id)); A.secili = sec; if (cik.length) setTimeout(() => bildir(`${cik.length} oyun yılın ders saatine sığmadığı için seçimden çıkarıldı. İsterseniz aşağıdan yeniden seçebilirsiniz.`), 300); } }
     const radyo = (ad, deger, baslik, kisa, uzun) => `<label class="secim"><input type="radio" name="${ad}" value="${deger}"${A[ad] === deger ? " checked" : ""}><span><b>${baslik}</b><small>${kisa}</small>${uzun ? `<details class="secim-bilgi"><summary aria-label="Ayrıntı">?</summary><small>${uzun}</small></details>` : ""}</span></label>`;
     const bolum = (n, baslik) => `<h2 id="kurB${n}">${n}. ${baslik}</h2>`;
     const oyunSatir = (o) => `<label title="${esc(o.amac || "")}"><input type="checkbox" name="oyun" value="${o.id}"${A.secili.includes(o.id) ? " checked" : ""}>${gorseller(o).length ? `<img src="${esc(gorseller(o)[0])}" alt="">` : `<span class="mini-yok">görsel<br>yok</span>`}
@@ -523,7 +525,7 @@
     const tazof = o && o.tazof && window.TAZOF_KURAL[o.tazof];
     sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${h.no}. hafta · ${tarihYaz(h.pzt)} – ${tarihYaz(h.cuma, 1)}${h.notlar.length ? " · " + h.notlar.map(esc).join("; ") : ""}</div><h1>${esc(h.ana.ad)}</h1></div>
       <div class="dugmeler">${h.no > 1 ? `<a class="dugme" href="#hafta/${h.no - 1}">‹ Önceki</a>` : ""}${h.no < P.plan.length ? `<a class="dugme" href="#hafta/${h.no + 1}">Sonraki ›</a>` : ""}</div></div>
-      <div class="dugmeler" style="margin-bottom:16px"><a class="dugme ana" href="#sunum/${h.no}">▶ Ders anlatımı (akıllı tahta)</a><a class="dugme" href="#gunluk/${h.no}/${sn}">Günlük planı yazdır</a><a class="dugme" href="#gunluk/${h.no}/hepsi">Bütün saatleri yazdır</a><a class="dugme" href="#kagit/${h.no}">Kâğıtları yazdır</a><a class="dugme" href="#kagit/${h.no}/cevap">Cevap anahtarı</a><a class="dugme" href="#dokun/h/${h.no}">Dokunmatik etkinlik</a>${h.ana.oyun ? `<a class="dugme" href="#anlat/${h.ana.oyun}">◩ Tahtada anlat</a>` : ""}</div>
+      <div class="dugmeler" style="margin-bottom:16px"><a class="dugme ana" href="#sunum/${h.no}">▶ Ders anlatımı (akıllı tahta)</a><a class="dugme" href="#gunluk/${h.no}/${sn}">Günlük planı yazdır</a><a class="dugme" href="#gunluk/${h.no}/hepsi">Bütün saatleri yazdır</a>${h.kagitlar.length ? `<a class="dugme" href="#kagit/${h.no}">Kâğıtları yazdır</a><a class="dugme" href="#kagit/${h.no}/cevap">Cevap anahtarı</a>` : ""}${(h.ana.konular || []).length || (h.ek && (h.ek.konular || []).length) || h.kagitlar.length ? `<a class="dugme" href="#dokun/h/${h.no}">Dokunmatik etkinlik</a>` : ""}${h.ana.oyun ? `<a class="dugme" href="#anlat/${h.ana.oyun}">◩ Tahtada anlat</a>` : ""}</div>
       <div class="iki"><div>
         <div class="kart">${birimKarti(h.ana)}${h.ana.soru ? `<p><b>Tartışma sorusu:</b> ${esc(h.ana.soru)}</p>` : ""}</div>
         <div class="kart" style="margin-top:14px"><h2>Günlük plan</h2>
@@ -547,7 +549,7 @@
   function gunlukBaski(h, sn, s) {
     const A = s.ayar, gp = PLAN.gunlukPlan(h, sn, A), u = gp.odak, o = birimOyun(u) || {}, g = genel();
     const arac = [o.ad ? `${o.ad} oyun setleri (${A.setler[o.id] || 2} takım)` : "Turnuva oyun setleri", "Akıllı tahta (Akıl ve Zeka Oyunları Masası ders anlatımı)", gp.kagitlar.length ? `Etkinlik kâğıtları: ${gp.kagitlar.map((k) => k.ad).join(", ")}` : "", "Gözlem formu, kum saati / süre ölçer"].filter(Boolean);
-    return `<div class="a4"><div class="k-ust"><b>${esc(g.okul || "")} · AKIL VE ZEKA OYUNLARI GÜNLÜK DERS PLANI</b><span>${h.no}. hafta · ${sn}. ders saati</span></div>
+    return `<div class="a4"><div class="k-ust"><b>${g.okul ? esc(g.okul) + " · " : ""}AKIL VE ZEKA OYUNLARI GÜNLÜK DERS PLANI</b><span>${h.no}. hafta · ${sn}. ders saati</span></div>
       <table class="gp">
         <tr><th>Sınıf / grup</th><td>${esc(s.ad)} (${esc(A.sinifSeviye)}${/^\d/.test(A.sinifSeviye) ? ". sınıf" : ""}) · ${A.mevcut} öğrenci</td></tr>
         <tr><th>Tarih / süre</th><td>${tarihYaz(h.pzt)} – ${tarihYaz(h.cuma, 1)} · ${A.dk} dakika</td></tr>
@@ -834,6 +836,7 @@
 
   // ---------- dokunmatik etkinlik ----------
   const dkDurum = () => oku("dokun", {});
+  const dkA = (k) => (aktif ? aktif + ":" : "") + k; // ilerleme her sınıf için ayrı
   sayfalar.dokun = (tur, a, b) => {
     const P = sinif() ? plan() : null;
     if (tur === "h" && P) { const h = P.plan.find((x) => x.no === +a) || buHafta(P);
@@ -848,11 +851,11 @@
       ${bu ? `<div class="dugmeler" style="margin-bottom:16px"><a class="dugme ana" href="#dokun/h/${bu.no}">Bu haftanın soruları (${bu.no}. hafta)</a></div>` : ""}
       ${etkOyunlari().map((id) => { const o = oyun(id), L = PLAN.etkL(o); if (!L) return "";
         const L0 = [...L.filter((k) => /^[a-z]+0$/i.test(k.id)), ...L.filter((k) => !/^[a-z]+0$/i.test(k.id))];
-        return `<h2 style="margin-top:18px">${esc(o.ad)}</h2><div class="dk-izgara">${L0.map((k) => { const d = D[id + "/" + k.id]; return `<a class="dk-kart${d && d.bitti ? " bitti" : ""}" href="#dokun/k/${id}/${k.id}"><b class="dk-ad">${esc(k.ad)}</b><small class="dk-kod">${/^[a-z]+0$/i.test(k.id) ? "Kurallar · " : ""}${esc(k.id.toUpperCase())}</small><small class="not">${PLAN.soruN(k)} soru${d && d.bitti ? ` · ✓ ${d.bitti}` : d && d.i ? ` · ${d.i + 1}. soruda kaldı` : ""}</small></a>`; }).join("")}</div>`; }).join("")}`);
+        return `<h2 style="margin-top:18px">${esc(o.ad)}</h2><div class="dk-izgara">${L0.map((k) => { const d = D[dkA(id + "/" + k.id)] || D[id + "/" + k.id]; return `<a class="dk-kart${d && d.bitti ? " bitti" : ""}" href="#dokun/k/${id}/${k.id}"><b class="dk-ad">${esc(k.ad)}</b><small class="dk-kod">${/^[a-z]+0$/i.test(k.id) ? "Kurallar · " : ""}${esc(k.id.toUpperCase())}</small><small class="not">${PLAN.soruN(k)} soru${d && d.bitti ? ` · ✓ ${d.bitti}` : d && d.i ? ` · ${d.i + 1}. soruda kaldı` : ""}</small></a>`; }).join("")}</div>`; }).join("")}`);
   };
   function dokunCoz(Q, baslik, geri, kayit, yonerge) {
     if (!Q.length) { sahne(`<div class="kart"><h1>Soru bulunamadı</h1><a class="dugme" href="${geri}">Geri</a></div>`); return; }
-    const D = dkDurum(); let i = Math.min((D[kayit] && D[kayit].i) || 0, Q.length - 1), ilk = 0, denendi = false, yanlisSay = 0;
+    const D = dkDurum(), eskiKayit = kayit; kayit = dkA(kayit); const d0 = D[kayit] || D[eskiKayit]; let i = Math.min((d0 && d0.i) || 0, Q.length - 1), ilk = 0, denendi = false, yanlisSay = 0;
     const sakla = (bitti) => { const x = dkDurum(); x[kayit] = bitti ? { bitti } : { i }; yaz("dokun", x); };
     function ciz() {
       const q = Q[i], A = q.do || {}; denendi = false; yanlisSay = 0;
@@ -900,7 +903,7 @@
     const L = tumOyunlar().filter((o) => !kat || (kat === "favori" ? o.favori : bec ? (o.beceri || []).includes(bec) : o.kat === kat));
     const baslik = kat === "favori" ? ["Favorilerim", "Favori olarak işaretlenen oyunlar."] : bec ? [window.BECERI[bec] || "Oyunlar", "Bu beceri alanını çalıştıran oyunlar."] : ["Oyunlar ve taktikler", "Her oyunun kuralları, ders akışı, taktikleri ve etkinlik konuları."];
     sahne(`<div class="sayfa-ust"><div><h1>${esc(baslik[0])}</h1><p>${esc(baslik[1])}</p></div><a class="dugme" href="#ekle">＋ Diğer oyun ekle</a></div>
-      <div class="filtre"><a class="dugme kucuk${!kat ? " ana" : ""}" href="#oyunlar">Tümü (${tumOyunlar().length})</a>${Object.keys(KAT).map((k) => `<a class="dugme kucuk${kat === k ? " ana" : ""}" href="#oyunlar/${k}">${esc(KAT[k].kisa)} (${tumOyunlar().filter((o) => o.kat === k).length})</a>`).join("")}</div>
+      ${kat === "favori" || bec ? "" : `<div class="filtre"><a class="dugme kucuk${!kat ? " ana" : ""}" href="#oyunlar">Tümü (${tumOyunlar().length})</a>${Object.keys(KAT).map((k) => `<a class="dugme kucuk${kat === k ? " ana" : ""}" href="#oyunlar/${k}">${esc(KAT[k].kisa)} (${tumOyunlar().filter((o) => o.kat === k).length})</a>`).join("")}</div>`}${kat === "favori" && !L.length ? `<div class="kart"><p>Henüz favori oyun yok. Bir oyunun sayfasında ☆ Favori düğmesine basınca burada görünür.</p></div>` : ""}
       <div class="izgara">${L.map((o) => `<a class="kart oyun-kart" href="#oyun/${o.id}"><div class="gorsel">${gorseller(o).length ? `<img src="${esc(gorseller(o)[0])}" alt="" loading="lazy">` : `<span class="not">görsel bekleniyor</span>`}</div>
         <div class="icerik"><div class="dugmeler" style="gap:6px">${rozetKat(o.kat)}<span class="rozet ${o.bilgi}">${BILGI[o.bilgi]}</span>${o.favori ? '<span class="rozet kk">favori</span>' : ""}${o.ek ? '<span class="rozet">eklendi</span>' : ""}</div><h3>${esc(o.ad)}</h3><p>${esc(o.oyuncu)} kişi · ${esc(o.yas)} · ${PLAN.akis(o).filter((u) => u.tur === "taktik").length} taktik${PLAN.etkL(o) ? ` · ${PLAN.etkL(o).reduce((s, k) => s + PLAN.soruN(k), 0)} etkinlik sorusu` : ""}</p></div></a>`).join("")}</div>`);
   };
@@ -1095,8 +1098,11 @@
         if (!v || v.uygulama !== "egitmen-masasi" || !v.kayitlar || typeof v.kayitlar !== "object") { hata.textContent = "Bu dosya Eğitmen Masası yedeği değil."; hata.hidden = false; return; }
         const K = Object.entries(v.kayitlar).filter(([k, x]) => k.startsWith("ao.") && !k.startsWith("ao.lisans.") && typeof x === "string");
         if (!confirm(`${new Date(v.tarih).toLocaleDateString("tr")} tarihli yedek yüklensin mi? Bu tarayıcıdaki sınıf ve planların yerine yedektekiler gelecek.`)) return;
-        Object.keys(localStorage).filter((k) => k.startsWith("ao.") && !k.startsWith("ao.lisans.")).forEach((k) => localStorage.removeItem(k));
-        K.forEach(([k, x]) => localStorage.setItem(k, x)); location.hash = "#yillik"; location.reload();
+        const sil = () => Object.keys(localStorage).filter((k) => k.startsWith("ao.") && !k.startsWith("ao.lisans.")).forEach((k) => localStorage.removeItem(k));
+        const once = Object.keys(localStorage).filter((k) => k.startsWith("ao.") && !k.startsWith("ao.lisans.")).map((k) => [k, localStorage.getItem(k)]);
+        try { sil(); K.forEach(([k, x]) => localStorage.setItem(k, x)); }
+        catch (x) { sil(); once.forEach(([k, d]) => { try { localStorage.setItem(k, d); } catch (y) {} }); hata.textContent = "Yedek yüklenemedi (tarayıcı deposu dolu olabilir). Mevcut verileriniz yerinde bırakıldı."; hata.hidden = false; return; }
+        location.hash = "#yillik"; location.reload();
       }; r.readAsText(dosya);
     };
   };
@@ -1126,7 +1132,8 @@
     b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.classList.add("doluyor"); zam = setTimeout(() => { bitir(); sinifModu(false); }, 1500); });
     ["pointerup", "pointerleave", "pointercancel"].forEach((t) => b.addEventListener(t, bitir));
     window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#dokun/")) document.body.classList.remove("sinif-modu"); }); })();
-  $("#tamEkran").onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { bildir("Tam ekran bu tarayıcıda açılamadı."); } };
+  $("#tamEkran").onclick = () => { const hata = () => bildir("Tam ekran bu tarayıcıda açılamadı."); try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(hata); } catch (e) { hata(); } };
+  document.addEventListener("fullscreenchange", () => $("#tamEkran").setAttribute("aria-pressed", !!document.fullscreenElement));
   window.addEventListener("resize", () => document.documentElement.style.setProperty("--ust-h", $("#ust").offsetHeight + "px"));
   // dar ekran: menü düğmesi sol menüyü kaydırarak açar; perdeye dokununca kapanır (yonlendir de kapatır)
   const menuAc = (acik) => { document.body.classList.toggle("menu-acik", acik); $("#menuAc").setAttribute("aria-expanded", acik); $("#yanPerde").hidden = !acik; };

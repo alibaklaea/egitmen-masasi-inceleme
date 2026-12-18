@@ -645,7 +645,7 @@ body.sinif-modu, body.yazdir { padding-left: 0 } body.sinif-modu .yan { display:
 body:has(.hg)::after { display: none }
 .hg { padding-bottom: 40px }
 .hg-kahraman { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(330px, .78fr); gap: 24px; align-items: center }
-.hg-vurgu { background: none; color: #ff7a1a; -webkit-background-clip: initial; background-clip: initial }
+.hg-vurgu { background: none; color: #c2410c; -webkit-background-clip: initial; background-clip: initial }
 .hg-vurgu svg { stroke: #ffb21e }
 .hg-sol h1 { font-size: clamp(2rem, 2.7vw, 3.1rem) }
 .hg-ist { grid-template-columns: repeat(2, minmax(0, 1fr)) }
@@ -653,7 +653,7 @@ body:has(.hg)::after { display: none }
 .hg-resim { max-width: none; aspect-ratio: 1100 / 731; align-self: center; justify-self: stretch }
 .hg-resim .hg-cocuk { position: static; width: 100%; height: auto; aspect-ratio: auto; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; filter: drop-shadow(0 18px 24px rgba(30, 50, 140, .16)) }
 .hg-resim .hg-kum { right: 5%; bottom: 31%; width: 21% }
-.hg-ders-ust { background: linear-gradient(90deg, #ff7a1a, #ffa53a) }
+.hg-ders-ust { background: linear-gradient(90deg, #c2410c, #dc5a0c) }
 .hg-ders-gorsel { background: #f2f6ff }
 .hg-dugme { border-color: #e2e8f6 }
 
@@ -1068,3 +1068,12 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 .yan-sus { position: relative }
 .yan-sus img { display: block; width: 100%; height: auto }
 .yan-kup-3b { position: absolute; left: 50%; top: 33%; width: 57%; height: 70.8%; pointer-events: none }
+
+/* denetim düzeltmeleri */
+/* sınıf modunda "Çık" düğmesi soru sayacının üstüne binmesin */
+@media (min-width: 701px) { body.sinif-modu .dk-ust { padding-right: 190px } }
+/* tablet: A4 önizlemesi sayfayı yana taşırmasın */
+@media (min-width: 701px) and (max-width: 900px) { #onizleme { overflow-x: auto; -webkit-overflow-scrolling: touch } }
+/* okunabilirlik (WCAG AA): seçili alt menü ve etkinlik kartı kodları */
+.yan .acilir-liste a.secili { background: linear-gradient(90deg, #2f6fe0, #1f58d6) }
+.dk-kart .dk-kod { color: #5b5f7a }
