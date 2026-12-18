@@ -519,13 +519,21 @@
       <div class="hk-alt">${rozet.join("")}</div></a>`;
   }
   sayfalar.yillik = (gorunum) => {
-    if (gorunum === "baski") { const P = plan(), s = sinif(); onizle(yillikBaski(P, s), "#yillik/tablo", `${s.ad} · yıllık plan (A4 yatay, ${P.plan.length} hafta)`); return; }
+    if (gorunum === "baski") { const P = plan(), s = sinif(); onizle(yillikBaski(P, s), "#yillik/tablo", `${s.ad} · yıllık plan (A4 yatay, ${P.plan.length} hafta)`, "#yillik/cerceve", "MEB çerçeve biçimi"); return; }
+    if (gorunum === "cerceve" || gorunum === "excel") {
+      const P = plan(), s = sinif();
+      if (!programDuzey(s.ayar)) { sahne(`<div class="kart"><h1>MEB çerçeve biçimi</h1><p>Bu biçim öğrenme çıktılarıyla hazırlanır. Sınıf ayarlarında "Maarif programı düzeyi" seçin (5-8. sınıflar için).</p><div class="dugmeler"><a class="dugme ana" href="#kurulum">Sınıf ayarları</a><a class="dugme" href="#yillik/tablo">Geri</a></div></div>`); return; }
+      if (gorunum === "excel") { cerceveExcel(P, s); history.replaceState(null, "", "#yillik/cerceve"); }
+      onizle(cerceveBaski(P, s), "#yillik/tablo", `${s.ad} · MEB çerçeve yıllık plan biçimi (A4 yatay)`, "#yillik/baski", "Sade biçim");
+      const ust = $(".onizleme-ust"), b = document.createElement("button"); b.className = "dugme"; b.textContent = "⬇ Excel (.xlsx) indir"; b.onclick = () => cerceveExcel(P, s);
+      ust.insertBefore(b, ust.children[2]); return;
+    }
     if (gorunum !== "tablo") {
       const P = plan(), s = sinif(), bu = buHafta(P), I = P.saat, aylar = [];
       P.plan.forEach((h) => { const d = PLAN.tarih(h.pzt), k = d.getFullYear() * 12 + d.getMonth(); let b = aylar.find((x) => x.k === k); if (!b) aylar.push((b = { k, ad: `${AYLAR[d.getMonth()]} ${d.getFullYear()}`, L: [] })); b.L.push(h); });
       sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${esc(s.ad)} · ${s.ayar.model === "ikili" ? "turnuva + grup oyunu" : "her hafta tek oyun"} · ${s.ayar.bicim === "istasyon" ? "istasyon düzeni" : "bütün sınıf aynı oyun"}</div><h1>${esc(s.ad)} yıllık planı 2026-2027</h1>
         <p>${P.ozet.hafta} hafta. Haftaya tıklayın: günlük plan, ders anlatımı, etkinlik kâğıtları ve dokunmatik etkinlikler açılır.</p></div>
-        <div class="dugmeler"><a class="dugme ana" href="#hafta/${bu.no}">Bu haftaya git →</a><a class="dugme" href="#yillik/baski">Yıllık planı yazdır</a><a class="dugme" href="#yillik/tablo">Tablo görünümü</a></div></div>
+        <div class="dugmeler"><a class="dugme ana" href="#hafta/${bu.no}">Bu haftaya git →</a><a class="dugme" href="#yillik/baski">Yıllık planı yazdır</a><a class="dugme" href="#yillik/cerceve">MEB çerçeve biçimi</a><a class="dugme" href="#yillik/tablo">Tablo görünümü</a></div></div>
         <div class="saat-serit"><div><b>${I.ihtiyac}</b><span>ders saati gerekli (${I.konu} konu + ${I.ozel} turnuva/kapanış)</span></div><div><b>${I.kapasite}</b><span>ders saatine yerleşiyor</span></div>
           ${I.birlesen ? `<div><b>${I.birlesen}</b><span>sıkıştırılmış ders (2 konu · 1 saat)</span></div>` : ""}<div class="${P.sigmayan.length ? "eksik" : ""}"><b>${P.sigmayan.length}</b><span>konu sığmadı</span></div><a class="dugme kucuk" href="#kurulum">Saat ve oyun ayarları</a></div>
         ${P.sigmayan.length ? `<details class="uyari"><summary><b>${P.sigmayan.length} konu bu yıla sığmadı.</b> Görmek için açın.</summary><p>${P.sigmayan.map((u) => `${esc((oyun(u.oyun) || {}).ad)}: ${esc(u.ad)}`).join(" · ")}</p><p class="not">Sığdırmak için Plan ayarları → "Ders saati yetmezse" bölümünden iki konuyu tek saate sıkıştırabilir, haftalık ders saatini artırabilir ya da bazı oyunların seçimini kaldırabilirsiniz. Bu konular oyun sayfalarında hazır durur.</p></details>` : ""}
@@ -543,7 +551,7 @@
         <td><small>${h.kagitlar.map((k, i) => `${i + 1}. ${esc((oyun(k.oyun) || {}).ad)} · ${esc(k.ad)}`).join("<br>")}</small></td></tr>`; };
     sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${esc(s.ad)} · ${P.ozet.hafta} hafta · ${s.ayar.saat} saat/hafta · ${s.ayar.model === "ikili" ? "turnuva + grup oyunu" : "her hafta tek oyun"} · ${s.ayar.bicim === "istasyon" ? "istasyon düzeni" : "bütün sınıf aynı oyun"}</div><h1>Yıllık plan 2026-2027</h1>
       <p>Önce turnuva oyunları (her aya iki oyun), sonra iki kişilik strateji oyunları; taktikler yıl boyunca yayıldı. Dönem sonlarında sınıf turnuvası.</p></div>
-      <div class="dugmeler"><a class="dugme ana" href="#yillik/baski">Yazdır (A4 yatay)</a><a class="dugme" href="#yillik">Kart görünümü</a><a class="dugme" href="#kurulum">Ayarları değiştir</a></div></div>
+      <div class="dugmeler"><a class="dugme ana" href="#yillik/baski">Yazdır (A4 yatay)</a><a class="dugme" href="#yillik/cerceve">MEB çerçeve biçimi</a><a class="dugme" href="#yillik/excel">⬇ Excel</a><a class="dugme" href="#yillik">Kart görünümü</a><a class="dugme" href="#kurulum">Ayarları değiştir</a></div></div>
       <div class="istatistik"><div><b>${P.ozet.turnuva}</b><span>turnuva oyunu</span></div><div><b>${P.ozet.strateji}</b><span>strateji oyunu</span></div><div><b>${P.ozet.grup}</b><span>grup oyunu</span></div><div><b>${P.ozet.tek}</b><span>tek kişilik oyun</span></div><div><b>${P.plan.filter((h) => h.ana.tur === "taktik").length + P.plan.filter((h) => h.ek).length}</b><span>taktik dersi</span></div><div><b>${P.plan.reduce((t, h) => t + h.kagitlar.length, 0)}</b><span>etkinlik kâğıdı</span></div></div>
       ${P.sigmayan.length ? `<details class="uyari"><summary><b>${P.sigmayan.length} taktik dersi bu yıla sığmadı.</b> Görmek için açın.</summary><p>${P.sigmayan.map((u) => `${esc((oyun(u.oyun) || {}).ad)}: ${esc(u.ad)}`).join(" · ")}</p><p class="not">Daha çok taktik sığdırmak için: haftalık ders saatini artırın, "Her hafta tek oyun" düzenini seçin (2+ saatte ikinci saate taktik eklenir) ya da az kullandığınız strateji/tek kişilik oyunların seçimini kaldırın. Bu taktikler oyun sayfalarında hazır durur.</p></details>` : ""}
       <div style="overflow:auto"><table class="tablo"><thead><tr><th>Hafta</th><th>Oyun</th><th>Konu / taktik</th><th>${programDuzey(s.ayar) ? "Öğrenme çıktıları / oyun hedefleri" : "Oyun hedefleri"}</th><th>${s.ayar.model === "ikili" ? "Grup oyunu" : "Ek saat"}</th><th>Etkinlik kâğıtları (5)</th></tr></thead><tbody>${P.plan.map(satir).join("")}</tbody></table></div>`);
@@ -562,6 +570,128 @@
     return sayfa.map((L, i) => `<div class="a4 yatay"><div class="k-ust"><b>${esc(g.okul || "")} · AKIL VE ZEKA OYUNLARI YILLIK PLANI 2026-2027</b><span>${esc(s.ad)} · ${s.ayar.saat} saat/hafta · Sayfa ${i + 1}/${sayfa.length}</span></div>
       <table class="yp${programDuzey(s.ayar) ? " oz" : ""}">${baslik}${L.join("")}</table>
       ${i === sayfa.length - 1 ? `<p style="margin-top:6mm;font-size:9pt">Öğretmen: ${esc(g.ogretmen || "..............................")} &nbsp;&nbsp;&nbsp; Okul müdürü: ..............................</p>` : ""}</div>`).join("") + ozBaskiListe(P, s, g);
+  }
+  // ---------- MEB çerçeve yıllık plan biçimi ----------
+  // Sütunlar MEB 2026-2027 taslak çerçeve yıllık planlarındaki düzen: süre (ay, hafta, ders saati), tema ve konu (içerik çerçevesi),
+  // öğrenme çıktıları ve süreç bileşenleri, öğrenme kanıtları, programlar arası bileşenler, belirli gün ve haftalar, farklılaştırma, okul temelli planlama.
+  const CP_FARK = "Öğrencilerin ilgi, ihtiyaç ve istekleri göz önünde bulundurularak öğretmen tarafından hazırbulunuşluk düzeyi, öğrenme hızı ve öğrenme profillerine göre gruplandırma yapılarak; içerik, süreç, öğrenme ortamı ve ürün boyutlarında uyarlamalar geliştirilerek planlanır ve yürütülür. Zenginleştirme: üst düzey düşünme gerektiren, farklı zorluk düzeylerinde etkinlikler (zor seviye kâğıtlar, strateji yazma, oyun tasarlama). Destekleme: daha fazla zaman ve tekrar gerektiren öğrenciler için kural tekrarı, eşli oyun, kolay seviye kâğıtlar. Ders kitabında farklılaştırma etkinliği yer almaz.";
+  const CP_OTP = "Zümre öğretmenler kurulu tarafından ders kapsamında yapılması kararlaştırılan okul dışı öğrenme etkinlikleri; yerel çalışmalar, sosyal etkinlikler, proje ve okuma çalışmaları, araştırma ve gözlem gibi çalışmalar için ayrılan süredir. Süre eğitim öğretim yılı başında planlanır, okulun, öğrencinin ve çevrenin ihtiyaçlarına göre yıl içinde güncellenebilir. Örnek: okul zekâ oyunları turnuvası, aile ile oyun günü, kütüphanede oyun köşesi.";
+  // baskıda dar sütuna kısa özet; tam metin son sayfada ve Excel'de
+  const CP_FARK_KISA = "Zenginleştirme: zor seviye kâğıtlar, strateji yazma, oyun tasarlama.\nDestekleme: kural tekrarı, eşli oyun, kolay seviye kâğıtlar.\n(Açıklama son sayfada)";
+  const CP_OTP_KISA = "Zümre kararıyla okul dışı öğrenme etkinlikleri (turnuva, aile oyun günü vb.).\n(Açıklama son sayfada)";
+  const CP_OTP_HAFTA = ["2026-10-19", "2026-12-21", "2027-03-22", "2027-05-24"]; // MEB çerçeve planlarındaki örnek yerler (bu haftalardan sonra)
+  // \u00ad: dar başlıklarda heceden bölünme yeri (Excel'e yazılırken çıkarılır)
+  const CP_BASLIK = [["AY", 9], ["HAFTA", 15], ["DERS SAATİ", 10], ["TEMA", 17], ["KONU (İÇERİK ÇERÇEVESİ)", 23], ["ÖĞRENME ÇIKTILARI", 42], ["SÜREÇ BİLEŞENLERİ", 50], ["ÖĞRENME KANITLARI", 17],
+    ["SOSYAL-DUYGUSAL ÖĞRENME BECERİLERİ", 18], ["DEĞERLER", 15], ["OKURYAZAR\u00adLIK BECERİLERİ", 14], ["BELİRLİ GÜN VE HAFTALAR", 16], ["FARKLI\u00adLAŞTIRMA", 14], ["OKUL TEMELLİ PLANLAMA", 14]];
+  const CP_UST = [["SÜRE", 3], ["TEMA - İÇERİK ÇERÇEVESİ", 2], ["ÖĞRENME ÇIKTILARI VE SÜREÇ BİLEŞENLERİ", 2], ["ÖĞRENME KANITLARI", 1], ["PROGRAMLAR ARASI BİLEŞENLER", 3], ["BELİRLİ GÜN VE HAFTALAR", 1], ["FARKLILAŞTIRMA", 1], ["OKUL TEMELLİ PLANLAMA", 1]];
+  // grup i'nin ilk sütunu, sütun i'nin grubu; adı alt başlıkla aynı tek sütunlu gruplar
+  const cpSutun = (g) => CP_UST.slice(0, g).reduce((t, [, n]) => t + n, 0);
+  const cpGrup = (c) => { let t = 0; for (let g = 0; g < CP_UST.length; g++) { t += CP_UST[g][1]; if (c < t) return g; } return -1; };
+  const cpTekSutun = () => new Set(CP_UST.map(([ad, n], g) => (n === 1 && CP_BASLIK[cpSutun(g)][0].replace(/\u00ad/g, "") === ad ? g : -1)).filter((g) => g >= 0));
+  const cpTarih = (h) => { const a = PLAN.tarih(h.pzt), b = PLAN.tarih(h.cuma), g = (d) => String(d.getDate()).padStart(2, "0");
+    return a.getMonth() === b.getMonth() ? `${g(a)}-${g(b)} ${AYLAR[a.getMonth()]}` : `${g(a)} ${AYLAR[a.getMonth()]}-${g(b)} ${AYLAR[b.getMonth()]}`; };
+  const birlesikKume = (L) => [...new Set(L.flat())];
+  // satırlar: {tur: "hafta"|"tatil"|"otp", hucre: [12 metin]} — farklılaştırma ve okul temelli planlama sütunları bütün satırlarda birleşik
+  function cerceveSatirlar(P, s) {
+    const A = s.ayar, dz = programDuzey(A), T = window.TAKVIM || { tatiller: [] }, BG = T.belirliGunler || [], R = [];
+    const tatiller = T.tatiller.filter((t) => t.ara), donemSon = {}; P.plan.forEach((h) => { donemSon[h.donem] = h.no; });
+    let ay = -1;
+    P.plan.forEach((h) => {
+      tatiller.filter((t) => t.bas < h.pzt && !t.yazildi).forEach((t) => { t.yazildi = true; R.push({ tur: "tatil", metin: `${t.ad.toLocaleUpperCase("tr")}: ${tarihYaz(t.bas)} – ${tarihYaz(t.bit, 1)}` }); });
+      const kod = haftaKod(h, A, false), tema = [...new Set(kod.map((k) => OOEZO[k].tema))].sort(), B = tema.map((t) => (window.OOEZO_BILESEN || {})[`${dz}-${t}`]).filter(Boolean);
+      const a = h.ana, o = birimOyun(a), m = PLAN.tarih(h.pzt).getMonth();
+      const onEk = (u) => { const x = birimOyun(u); return x && !u.ad.toLocaleLowerCase("tr").startsWith(x.ad.toLocaleLowerCase("tr")) ? x.ad + ": " : ""; };
+      const konu = [`${onEk(a)}${a.ad}`, h.ek ? `${onEk(h.ek)}${h.ek.ad}` : "", h.ikinci ? `Grup oyunu: ${h.ikinci.ad}` : "", h.kk ? `Isınma: ${h.kk.ad} (kâğıt-kalem)` : ""].filter(Boolean);
+      const olcme = ["Gözlem formu", h.kagitlar.length ? "Etkinlik kâğıdı" : "", h.kk ? "Kâğıt-kalem bulmacası" : "", a.tur === "turnuva" ? "Turnuva sonuç tablosu" : "", donemSon[h.donem] === h.no ? "Performans görevi" : "", a.tur === "kapanis" ? "Öz değerlendirme" : ""].filter(Boolean);
+      const surec = kod.filter((k) => OOEZO[k].alt.length).map((k) => `${k}\n${OOEZO[k].alt.map((x, i) => `${"abcdefgh"[i]}) ${x}`).join("\n")}`);
+      R.push({ tur: "hafta", h, hucre: [m !== ay ? AYLAR[m].toLocaleUpperCase("tr") : "", `${h.no}. Hafta:\n${cpTarih(h)}`, String(A.saat || 1),
+        tema.map((t) => OOEZO_TEMA[t].toLocaleUpperCase("tr")).join("\n") || (a.tur === "kapanis" ? "KAPANIŞ" : ""), konu.join("\n"),
+        kod.map((k) => `${k} ${OOEZO[k].metin}`).join("\n"), surec.join("\n"), olcme.join("\n"),
+        birlesikKume(B.map((b) => b.sdb)).join(", "), birlesikKume(B.map((b) => b.deger)).join(", "), birlesikKume(B.map((b) => b.ob)).join(", "),
+        BG.filter((x) => x.hafta === h.pzt).map((x) => x.ad).join("\n") || h.notlar.filter((n) => !/karne|sonu/i.test(n)).join("\n")] });
+      ay = m;
+      if (CP_OTP_HAFTA.includes(h.pzt)) R.push({ tur: "otp", metin: "OKUL TEMELLİ PLANLAMA*" });
+    });
+    tatiller.forEach((t) => { delete t.yazildi; });
+    return R;
+  }
+  const cpBaslikMetni = (s) => { const g = genel(), dz = programDuzey(s.ayar), sv = parseInt(s.ayar.sinifSeviye, 10);
+    return `2026-2027 EĞİTİM ÖĞRETİM YILI ${g.okul ? esc(g.okul.toLocaleUpperCase("tr")) + " " : ""}${sv ? sv + ". SINIF " : ""}OYUN VE OYUN ETKİNLİKLERİ DERSİ (ZEKÂ OYUNLARI MODÜLÜ · DÜZEY ${dz === 2 ? "II" : "I"}) YILLIK PLANI`; };
+  const CP_DAYANAK = "Bu yıllık plan; \"Millî Eğitim Bakanlığı Eğitim Öğretim Çalışmalarının Planlı Yürütülmesine İlişkin Yönerge\", \"Türkiye Yüzyılı Maarif Modeli Öğretim Programları Ortak Metni\", \"Ortaokul Oyun ve Oyun Etkinlikleri Dersi Öğretim Programı Zekâ Oyunları Modülü\" ve \"M.E.B. 2026-2027 Eğitim ve Öğretim Yılı Çalışma Takvimi\" esas alınarak, MEB taslak çerçeve yıllık planlarının sütun düzeninde hazırlanmıştır. Belirli gün ve haftalar MEB 2026-2027 çerçeve planlarından alınmıştır.\n* Okul temelli planlama haftaları örnek olarak gösterilmiştir; zümre öğretmenler kurulu kararına göre düzenlenmelidir.";
+  function cerceveBaski(P, s) {
+    const g = genel(), R = cerceveSatirlar(P, s), br = (x) => esc(x).replace(/\n/g, "<br>");
+    const tek = cpTekSutun(), bas = `<colgroup>${CP_BASLIK.map(([, w]) => `<col style="width:${w}mm">`).join("")}</colgroup><tr>${CP_UST.map(([ad, n], i) => tek.has(i) ? `<th rowspan="2">${CP_BASLIK[cpSutun(i)][0]}</th>` : `<th colspan="${n}">${ad}</th>`).join("")}</tr><tr>${CP_BASLIK.map(([ad], i) => (tek.has(cpGrup(i)) ? "" : `<th>${ad}</th>`)).join("")}</tr>`;
+    const satir = (r, ilk, n) => { const birlesik = ilk ? `<td rowspan="${n}" class="cp-uzun">${br(CP_FARK_KISA)}</td><td rowspan="${n}" class="cp-uzun">${br(CP_OTP_KISA)}</td>` : "";
+      return r.tur === "hafta" ? `<tr>${r.hucre.map((x, i) => `<td${i < 3 ? ' class="cp-ort"' : ""}>${i === 5 || i === 6 ? br(x).replace(/(OOEZO\.\d\.\d\.\d)/g, "<b>$1</b>") : br(x)}</td>`).join("")}${birlesik}</tr>` : `<tr class="cp-${r.tur}"><td colspan="12">${esc(r.metin)}</td>${birlesik}</tr>`; };
+    // ölçerek sayfalara böl (birleşik sütunlar ölçümde yok; her sayfanın ilk satırında rowspan ile eklenir)
+    const olc = document.createElement("div"); olc.style.cssText = "position:absolute;left:-10000px;top:0";
+    olc.innerHTML = `<div class="a4 yatay cp"><table class="cp-tablo">${bas}${R.map((r) => satir(r, false)).join("")}</table></div>`; document.body.appendChild(olc);
+    const mm = olc.firstChild.getBoundingClientRect().width / 297, Y = [...olc.querySelectorAll("tr")].map((tr) => tr.getBoundingClientRect().height), basY = Y[0] + Y[1]; olc.remove();
+    const sinir = (210 - 16 - 14) * mm - basY, sayfa = []; let L = [], top = 0;
+    R.forEach((r, i) => { const y = Y[i + 2]; if (L.length && top + y > sinir) { sayfa.push(L); L = []; top = 0; } L.push(r); top += y; }); if (L.length) sayfa.push(L);
+    const son = `<p class="cp-dayanak"><b>Farklılaştırma:</b> ${esc(CP_FARK)}</p><p class="cp-dayanak"><b>Okul temelli planlama:</b> ${esc(CP_OTP)}</p><p class="cp-dayanak">${br(CP_DAYANAK)}</p><div class="cp-imza"><div>${esc(g.ogretmen || "")}<br>Ders Öğretmeni</div><div>…/…/2026<br>UYGUNDUR<br><br>${esc(g.mudur || "")}<br>Okul Müdürü</div></div>`;
+    return sayfa.map((L, i) => `<div class="a4 yatay cp"><div class="cp-ust">${cpBaslikMetni(s)}<span>${esc(s.ad)} · Sayfa ${i + 1}/${sayfa.length + 1}</span></div>
+      <table class="cp-tablo">${bas}${L.map((r, j) => satir(r, j === 0, L.length)).join("")}</table></div>`).join("")
+      + `<div class="a4 yatay cp"><div class="cp-ust">${cpBaslikMetni(s)}<span>${esc(s.ad)} · Sayfa ${sayfa.length + 1}/${sayfa.length + 1}</span></div>${son}</div>`;
+  }
+  // ---------- Excel (.xlsx) yazıcı: sıkıştırmasız ZIP + SpreadsheetML (kütüphanesiz) ----------
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return (b) => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }; })();
+  function zipYap(dosyalar) { // [[ad, metin]] -> Blob (STORE)
+    const te = new TextEncoder(), parca = [], merkez = []; let ofs = 0;
+    const u16 = (v) => [v & 255, (v >>> 8) & 255], u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    dosyalar.forEach(([ad, metin]) => { const a = te.encode(ad), v = te.encode(metin), c = CRC(v);
+      const yerel = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(v.length), ...u32(v.length), ...u16(a.length), ...u16(0)]);
+      parca.push(yerel, a, v);
+      merkez.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(v.length), ...u32(v.length), ...u16(a.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(ofs)]), a);
+      ofs += yerel.length + a.length + v.length; });
+    const mBoy = merkez.reduce((t, x) => t + x.length, 0);
+    const son = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(dosyalar.length), ...u16(dosyalar.length), ...u32(mBoy), ...u32(ofs), ...u16(0)]);
+    return new Blob([...parca, ...merkez, son], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
+  // sayfa: { ad, genislik: [karakter], satirlar: [[{v, s}]], yukseklik: {satır: pt}, birlesik: ["A1:N1"], tekrar: "1:3" }
+  function xlsxYap(sf) {
+    const x = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+    const sut = (i) => { let s = ""; i++; while (i) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
+    const satirXml = sf.satirlar.map((r, ri) => `<row r="${ri + 1}"${sf.yukseklik && sf.yukseklik[ri] ? ` ht="${sf.yukseklik[ri]}" customHeight="1"` : ""}>${r.map((c, ci) => c == null ? "" : `<c r="${sut(ci)}${ri + 1}" s="${c.s || 0}" t="inlineStr"><is><t xml:space="preserve">${x(c.v)}</t></is></c>`).join("")}</row>`).join("");
+    const sayfa = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+      <sheetViews><sheetView workbookViewId="0" zoomScale="80"><pane ySplit="${sf.donmus || 0}" topLeftCell="A${(sf.donmus || 0) + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+      <cols>${sf.genislik.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${satirXml}</sheetData>
+      ${sf.birlesik.length ? `<mergeCells count="${sf.birlesik.length}">${sf.birlesik.map((m) => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : ""}
+      <pageMargins left="0.25" right="0.25" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+    const stil = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+      <fonts count="3"><font><sz val="8"/><name val="Calibri"/></font><font><b/><sz val="8"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font></fonts>
+      <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E2F3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFCE4D6"/></patternFill></fill></fills>
+      <borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs>
+      <cellXfs count="6"><xf/>
+      <xf fontId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>
+      <xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" horizontal="center" vertical="center"/></xf>
+      <xf fontId="2" applyFont="1" applyAlignment="1"><alignment wrapText="1" horizontal="center" vertical="center"/></xf>
+      <xf fontId="1" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+      <xf fontId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs></styleSheet>`;
+    return zipYap([
+      ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+      ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${x(sf.ad.slice(0, 31))}" sheetId="1" r:id="rId1"/></sheets>${sf.tekrar ? `<definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">'${x(sf.ad.slice(0, 31))}'!$${sf.tekrar.replace(":", ":$")}</definedName></definedNames>` : ""}</workbook>`],
+      ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+      ["xl/styles.xml", stil], ["xl/worksheets/sheet1.xml", sayfa]]);
+  }
+  function cerceveExcel(P, s) {
+    const R = cerceveSatirlar(P, s), n = CP_BASLIK.length, son = String.fromCharCode(64 + n), H = (v, st = 1) => ({ v, s: st });
+    const satirlar = [[H(cpBaslikMetni(s).replace(/&amp;/g, "&"), 3)], [], [], []], birlesik = [`A1:${son}1`], yuk = { 0: 30, 1: 18, 2: 42 };
+    let c = 0; CP_UST.forEach(([ad, k]) => { satirlar[1][c] = H(ad, 2); for (let j = 1; j < k; j++) satirlar[1][c + j] = H("", 2); if (k > 1) birlesik.push(`${String.fromCharCode(65 + c)}2:${String.fromCharCode(64 + c + k)}2`); c += k; });
+    CP_BASLIK.forEach(([ad], i) => { satirlar[2][i] = H(ad.replace(/\u00ad/g, ""), 2); });
+    cpTekSutun().forEach((g) => { const c = cpSutun(g), L = String.fromCharCode(65 + c); satirlar[2][c] = H("", 2); birlesik.push(`${L}2:${L}3`); });
+    satirlar.length = 3;
+    R.forEach((r) => { if (r.tur === "hafta") satirlar.push(r.hucre.map((v) => H(v))); else { const row = [H(r.metin, 4)]; for (let j = 1; j < 12; j++) row.push(H("", 4)); satirlar.push(row); birlesik.push(`A${satirlar.length}:L${satirlar.length}`); } });
+    const ilk = 4, sonS = satirlar.length; satirlar[ilk - 1][12] = H(CP_FARK); satirlar[ilk - 1][13] = H(CP_OTP);
+    for (let i = ilk; i < sonS; i++) { satirlar[i][12] = H(""); satirlar[i][13] = H(""); }
+    birlesik.push(`M${ilk}:M${sonS}`, `N${ilk}:N${sonS}`);
+    satirlar.push([], [H(CP_DAYANAK, 5)]); birlesik.push(`A${satirlar.length}:${son}${satirlar.length}`); yuk[satirlar.length - 1] = 54;
+    const g = genel(); satirlar.push([], [null, null, H(`${g.ogretmen || "........................"}\nDers Öğretmeni`, 5), null, null, null, null, null, null, null, H(`…/…/2026\nUYGUNDUR\n${g.mudur || "........................"}\nOkul Müdürü`, 5)]); yuk[satirlar.length - 1] = 60;
+    const blob = xlsxYap({ ad: "Yıllık Plan", genislik: CP_BASLIK.map(([, w]) => Math.round(w * 0.55 + 2)), satirlar, birlesik, yukseklik: yuk, donmus: 3, tekrar: "1:3" });
+    const a = document.createElement("a"), ad = `${s.ad} Oyun ve Oyun Etkinlikleri Yillik Plan 2026-2027.xlsx`.replace(/[\\/:*?"<>|]/g, "-");
+    a.href = URL.createObjectURL(blob); a.download = ad; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    bildir("Excel dosyası indirildi: " + ad);
   }
   // yıllık plan baskısının son sayfası: planda geçen öğrenme çıktılarının tam metni
   function ozBaskiListe(P, s, g) {
