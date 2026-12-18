@@ -257,13 +257,22 @@
   };
   // Gerçekçi 3B kum saati (js/kum3b.js, ~500 KB): yalnız geniş ekranda, hareket azaltma kapalıyken yüklenir;
   // WebGL yoksa ya da yavaşsa KumSaati3B.kur false döner ve SVG kum saati kalır.
+  // Aynı paket kenar çubuğundaki 3B zeka küpünü de taşır (window.ZekaKupu3B); three bir kez yüklenir.
   let kumYuk = null;
+  const uc3bYukle = () => kumYuk || (kumYuk = new Promise((ok, hata) => { const sc = document.createElement("script"); sc.src = `js/kum3b.js?v=${(window.URUN || {}).surum || ""}.4`; sc.onload = ok; sc.onerror = hata; document.head.appendChild(sc); }));
   const kum3b = () => {
     const kap = $(".hg-kum");
     if (!kap || !matchMedia("(min-width: 701px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!kumYuk) kumYuk = new Promise((ok, hata) => { const sc = document.createElement("script"); sc.src = `js/kum3b.js?v=${(window.URUN || {}).surum || ""}.1`; sc.onload = ok; sc.onerror = hata; document.head.appendChild(sc); });
-    kumYuk.then(() => { if (kap.isConnected && window.KumSaati3B) window.KumSaati3B.kur(kap); }).catch(() => {});
+    uc3bYukle().then(() => { if (kap.isConnected && window.KumSaati3B) window.KumSaati3B.kur(kap); }).catch(() => {});
   };
+  // Kenar çubuğu: kitapların yanındaki küp 3B olur (karışır, kendini çözer). Olmazsa resimdeki küp kalır.
+  const kup3b = () => {
+    const kap = $("#yanSus"), img = kap && kap.querySelector("img");
+    if (!img || !matchMedia("(min-width: 1101px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const yeni = new Image(); yeni.src = "img/ana/kitaplar-kupsuz.webp";
+    Promise.all([uc3bYukle(), yeni.decode()]).then(() => { if (window.ZekaKupu3B && window.ZekaKupu3B.kur(kap)) img.src = yeni.src; }).catch(() => {});
+  };
+  kup3b();
 
   sayfalar.hosgeldin = () => {
     const sayi = (n) => n.toLocaleString("tr");

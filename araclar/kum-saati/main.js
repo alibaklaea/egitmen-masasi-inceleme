@@ -10,6 +10,7 @@ import {
   DirectionalLight, PMREMGenerator, SRGBColorSpace, NeutralToneMapping, RepeatWrapping, DoubleSide,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import "./kup.js"; // kenar çubuğundaki 3B zeka küpü aynı pakette (window.ZekaKupu3B)
 
 /* ---- ölçüler (birim: saat boyu ~2,1) ---- */
 const H = 0.9;          // cam haznenin boyun ile kapak arası yüksekliği

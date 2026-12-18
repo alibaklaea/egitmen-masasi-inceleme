@@ -1063,3 +1063,8 @@ body.sinif-modu::after, body.yazdir::after { display: none }
   .hg-resim { display: block; grid-area: resim; width: 100%; max-width: none; margin: 0; justify-self: stretch }
   .hg-ders { grid-area: ders; margin-top: 0 }
 }
+
+/* kenar çubuğu: kitapların yanındaki 3B zeka küpü (resimdeki küpün yerine oturur) */
+.yan-sus { position: relative }
+.yan-sus img { display: block; width: 100%; height: auto }
+.yan-kup-3b { position: absolute; left: 50%; top: 33%; width: 57%; height: 70.8%; pointer-events: none }
