@@ -1200,3 +1200,32 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 .cp-tablo tr.cp-otp td { background: #e2efda }
 .cp-dayanak { font-size: 8pt; line-height: 1.45; margin: 6mm 0 }
 .cp-imza { display: flex; justify-content: space-between; padding: 10mm 30mm 0; font-size: 9pt; text-align: center; line-height: 1.6 }
+/* oyun sayfası: kompakt üst + sekmeler */
+.oy-ust { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: start }
+.oy-ust h1 { margin: 6px 0 4px } .oy-amac { margin: 0 0 8px; font-size: 1.02rem }
+.oy-resim .galeri img { width: 34px; height: 34px }
+.oy-cip { display: flex; flex-wrap: wrap; gap: 6px } .oy-cip span { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 999px; padding: 3px 10px; font-size: .88rem; font-weight: 600 }
+.oy-malzeme { margin: 8px 0 0; font-size: .9rem; color: var(--soluk, #556) }
+.oy-not { margin-top: 8px } .oy-not summary { cursor: pointer; font-weight: 700; font-size: .9rem } .oy-not > div { margin-top: 6px }
+.oy-sekme { position: sticky; top: var(--ust-h, 0); z-index: 5; display: flex; gap: 4px; overflow-x: auto; margin: 16px 0 14px; padding: 6px 0; background: var(--zemin); border-bottom: 2px solid var(--cizgi) }
+.oy-sekme a { white-space: nowrap; padding: 8px 14px; border-radius: 10px; font-weight: 700; text-decoration: none; color: inherit }
+.oy-sekme a:hover { background: rgba(0,0,0,.05) } .oy-sekme a.ana { background: var(--ana); color: #fff }
+.oy-sekme small { font-weight: 600; opacity: .75; margin-left: 2px }
+.oy-iki { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; align-items: start }
+.oy-akis { display: grid; gap: 8px }
+.oy-birim { background: #fff; border: 1px solid var(--cizgi); border-radius: 12px }
+.oy-birim summary { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: center; padding: 10px 14px; cursor: pointer; list-style: none }
+.oy-birim summary::-webkit-details-marker { display: none }
+.oy-birim summary::after { content: "▸"; grid-column: 4; opacity: .5 } .oy-birim[open] summary::after { content: "▾" }
+.oy-ozet { color: var(--soluk, #556); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+.oy-birim[open] .oy-ozet { white-space: normal }
+.oy-birim-ic { display: grid; grid-template-columns: 1fr auto; gap: 14px; padding: 0 14px 12px; border-top: 1px solid var(--cizgi) }
+.oy-ornek { width: 240px }
+.oy-konular { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px }
+.oy-konu { display: flex; gap: 6px; align-items: center; background: #fff; border: 1px solid var(--cizgi); border-radius: 12px; padding: 8px 10px }
+.oy-konu span { flex: 1; display: flex; flex-direction: column; min-width: 0 } .oy-konu small { color: var(--soluk, #556) }
+@media (max-width: 760px) {
+  .oy-ust { grid-template-columns: 96px 1fr; gap: 12px } .oy-ust .galeri { display: none }
+  .oy-iki, .oy-birim-ic { grid-template-columns: 1fr } .oy-ornek { width: 100%; max-width: 280px }
+  .oy-birim summary { grid-template-columns: auto 1fr } .oy-ozet { grid-column: 1 / -1 } .oy-birim summary::after { display: none }
+}

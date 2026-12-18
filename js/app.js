@@ -1523,30 +1523,39 @@
   };
   // Kulami puan hesaplayıcı (fotoğraftan): js/kulami-hesap.js
   sayfalar.hesap = () => { if (window.KULAMI_HESAP) window.KULAMI_HESAP.ciz($("#sahne")); else sahne('<div class="uyari">Hesaplayıcı yüklenemedi.</div>'); };
-  sayfalar.oyun = (id) => {
+  sayfalar.oyun = (id, sekme) => {
     const o = oyun(id); if (!o) return sayfalar.oyunlar();
-    const A = PLAN.akis(o), tz = o.tazof && window.TAZOF_KURAL[o.tazof], E = PLAN.etkL(o);
-    const g = gorseller(o);
+    const A = PLAN.akis(o), tz = o.tazof && window.TAZOF_KURAL[o.tazof], E = PLAN.etkL(o), g = gorseller(o);
+    const video = vKart(o.id, o.ad, `<p class="not">${esc(videoEtiket(o.id))}</p>${USTA_VIDEO ? `<a class="dugme kucuk" href="#ustasindan/${o.id}">Video değiştir</a>` : ""}`);
+    const soruTop = E ? E.reduce((t, k) => t + PLAN.soruN(k), 0) : 0;
+    // sekmeler: yalnızca içeriği olanlar
+    const S = [["kurallar", "Nasıl oynanır?", ""], ["akis", "Ders akışı", A.length || ""], ["etkinlik", "Etkinlik konuları", E ? soruTop + " soru" : ""], video ? ["video", "Video", ""] : null, tz ? ["tazof", "Turnuva kuralları", "TAZOF"] : null].filter(Boolean);
+    const sk = S.some((x) => x[0] === sekme) ? sekme : "kurallar";
+    const notlar = [o.eksik ? `<div class="uyari"><b>Eksik bilgi:</b> ${esc(o.eksik)}</div>` : "", o.not ? `<div class="bilgi-kutu"><b>Öğretmen notu:</b> ${esc(o.not)}</div>` : ""].filter(Boolean);
+    const icerik = {
+      kurallar: () => `<div class="oy-iki"><div class="kart"><h2>Nasıl oynanır?</h2><ol class="kural-liste">${(o.oynanis || []).map((x) => `<li>${esc(x)}</li>`).join("") || "<li>Kurallar bekleniyor.</li>"}</ol></div>
+        <div class="kart"><h3>Kazanımlar</h3><ul class="oy-kazanim">${(o.kazanim || []).map((x) => `<li>${esc(x)}</li>`).join("") || "<li>Belirtilmemiş.</li>"}</ul>
+          ${A.length ? `<a class="dugme kucuk" href="#oyun/${o.id}/akis">Ders akışına geç →</a>` : ""}</div></div>`,
+      akis: () => `<div class="oy-akis">${A.map((u, i) => { const ornek = (u.konular || []).map((k) => konuBul(o.id, k)).filter(Boolean), q = ornek[0] && ornek[0].sorular.find((x) => x.tahta);
+          return `<details class="oy-birim"><summary><span class="rozet${u.tur === "taktik" ? "" : " grup"}">${u.tur === "taktik" ? "Taktik" : "Kural"} ${i + 1}</span><b>${esc(u.ad)}</b><span class="oy-ozet">${esc(u.ozet)}</span></summary>
+            <div class="oy-birim-ic"><div><ol class="adimlar">${(u.adimlar || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>${u.ipucu ? `<p><b>Usta ipucu:</b> ${esc(u.ipucu)}</p>` : ""}${u.soru ? `<p><b>Soru:</b> ${esc(u.soru)}</p>` : ""}
+            <div class="dugmeler">${ornek.map((k) => `<a class="dugme kucuk" href="#dokun/k/${o.id}/${k.id}">☝ ${esc(k.ad)}</a><a class="dugme kucuk" href="#kagitlar/${o.id}/${k.id}">✎ Kâğıt</a>`).join("")}${USTA_VIDEO ? `<a class="dugme kucuk" href="#ustasindan/${esc(u.id)}">▶ Video ${videolar()[u.id] ? "✓" : "ekle"}</a>` : ""}</div></div>
+            ${q ? `<div class="oy-ornek">${CIZIM.tahta(q.tahta, "100%", true)}<p class="not">${esc(q.metin)}<br><b>${esc(q.cevap)}</b></p></div>` : ""}</div></details>`; }).join("") || `<p class="not">Bu oyun için ders akışı yok.</p>`}</div>`,
+      etkinlik: () => E ? `<p class="not">${soruTop} soru; cevaplar oyun motoruyla hesaplandı. Konuya dokunarak tahtada çözün ya da kâğıdını yazdırın.</p>
+        <div class="oy-konular">${E.map((k) => `<div class="oy-konu"><span><b>${esc(k.ad)}</b><small>${PLAN.soruN(k)} soru</small></span><a class="dugme kucuk" href="#dokun/k/${o.id}/${k.id}">☝ Tahtada</a><a class="dugme kucuk" href="#kagitlar/${o.id}/${k.id}">✎ Kâğıt</a></div>`).join("")}</div>`
+        : o.kat === "turnuva" ? `<div class="uyari">Bu oyun için etkinlik kâğıdı henüz hazırlanamadı. Bilgi gelince eklenecek; plan bu haftalarda öteki turnuva oyunlarının taktikleriyle devam eder.</div>` : `<p class="not">Bu oyun için etkinlik kâğıdı yok.</p>`,
+      video: () => `<div style="max-width:720px">${video}</div>`,
+      tazof: () => `<div class="kart"><h2>TAZOF ${esc(o.tazof)} turnuva kuralları <small class="not">rev. ${esc(tz.revizyon)}</small></h2><ol class="kural-liste">${tz.maddeler.map(([n, t]) => `<li value="${n}">${esc(t)}</li>`).join("")}</ol><a href="${esc(tz.pdf)}" target="_blank" rel="noopener">Resmî PDF</a></div>`
+    };
     sahne(`<div class="sayfa-ust"><a class="dugme" href="#oyunlar">‹ Oyunlar</a><a class="dugme ana" href="#anlat/${o.id}">◩ Tahtada anlat</a>${o.id === "kulami" ? '<a class="dugme ana" href="#hesap/kulami">📷 Puan hesapla</a>' : ""}</div>
-      <div class="oyun-ust"><div>${gorselHTML(o)}${g.length > 1 ? `<div class="galeri">${g.map((x) => `<img src="${esc(x)}" alt="" onclick="this.closest('.oyun-ust').querySelector('.oyun-gorsel').src=this.src">`).join("")}</div>` : ""}</div>
-      <div><div class="dugmeler" style="gap:6px">${rozetKat(o.kat)}<span class="rozet ${o.bilgi}">${BILGI[o.bilgi]}</span>${(o.beceri || []).map((b) => `<span class="rozet">${BECERI[b]}</span>`).join("")}</div>
-        <h1 style="margin-top:8px">${esc(o.ad)}</h1><p style="font-size:1.08rem">${esc(o.amac)}</p>
-        <table class="tablo bilgi"><tr><th>Oyuncu</th><td>${esc(o.oyuncu)}</td><th>Yaş</th><td>${esc(o.yas)}</td></tr><tr><th>Süre</th><td>${o.sure || "-"} dk</td><th>Malzeme</th><td>${esc(o.malzeme)}</td></tr></table>
-        ${o.eksik ? `<div class="uyari"><b>Eksik bilgi:</b> ${esc(o.eksik)}</div>` : ""}${o.not ? `<div class="bilgi-kutu"><b>Öğretmen notu:</b> ${esc(o.not)}</div>` : ""}</div></div>
-      <div class="iki" style="margin-top:18px"><div>
-        <div class="kart"><h2>Nasıl oynanır?</h2><ol class="kural-liste">${(o.oynanis || []).map((x) => `<li>${esc(x)}</li>`).join("") || "<li>Kurallar bekleniyor.</li>"}</ol>
-          <h3>Kazanımlar</h3><ul>${(o.kazanim || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-        <h2 style="margin-top:20px">Ders akışı ve taktikler</h2><div class="akis">${A.map((u, i) => { const ornek = (u.konular || []).map((k) => konuBul(o.id, k)).filter(Boolean);
-          const q = ornek[0] && ornek[0].sorular.find((x) => x.tahta);
-          return `<div class="kart"><h3><span class="rozet${u.tur === "taktik" ? "" : " grup"}">${u.tur === "taktik" ? "Taktik" : "Kural"} ${i + 1}</span>${esc(u.ad)}</h3><p>${esc(u.ozet)}</p>
-            <details><summary>Anlatım adımları, usta ipucu ve örnek</summary><ol class="adimlar">${(u.adimlar || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>${u.ipucu ? `<p><b>Usta ipucu:</b> ${esc(u.ipucu)}</p>` : ""}${u.soru ? `<p><b>Soru:</b> ${esc(u.soru)}</p>` : ""}
-            ${q ? `<div style="max-width:320px">${CIZIM.tahta(q.tahta, "100%", true)}<p class="not">${esc(q.metin)}<br><b>${esc(q.cevap)}</b></p></div>` : ""}
-            <div class="dugmeler">${ornek.map((k) => `<a class="dugme kucuk" href="#dokun/k/${o.id}/${k.id}">☝ ${esc(k.ad)}</a><a class="dugme kucuk" href="#kagitlar/${o.id}/${k.id}">✎ Kâğıt</a>`).join("")}${USTA_VIDEO ? `<a class="dugme kucuk" href="#ustasindan/${esc(u.id)}">▶ Video ${videolar()[u.id] ? "✓" : "ekle"}</a>` : ""}</div></details></div>`; }).join("")}</div>
-      </div><div style="display:grid;gap:14px;align-content:start">
-        ${vKart(o.id, o.ad, `<p class="not">${esc(videoEtiket(o.id))}</p>${USTA_VIDEO ? `<a class="dugme kucuk" href="#ustasindan/${o.id}">Video değiştir</a>` : ""}`)}
-        ${E ? `<div class="kart"><h3>Etkinlik konuları</h3><p class="not">${E.reduce((s, k) => s + PLAN.soruN(k), 0)} soru; cevaplar oyun motoruyla hesaplandı.</p>${E.map((k) => `<p style="margin:4px 0"><a href="#kagitlar/${o.id}/${k.id}">${esc(k.ad)}</a> <span class="rozet">${PLAN.soruN(k)}</span></p>`).join("")}</div>` : o.kat === "turnuva" ? `<div class="uyari">Bu oyun için etkinlik kâğıdı henüz hazırlanamadı. Bilgi gelince eklenecek; plan bu haftalarda öteki turnuva oyunlarının taktikleriyle devam eder.</div>` : ""}
-        ${tz ? `<details class="kart" open><summary>TAZOF ${esc(o.tazof)} turnuva kuralları (rev. ${esc(tz.revizyon)})</summary><ol class="kural-liste">${tz.maddeler.map(([n, t]) => `<li value="${n}">${esc(t)}</li>`).join("")}</ol><a href="${esc(tz.pdf)}" target="_blank" rel="noopener">Resmî PDF</a></details>` : ""}
-      </div></div>`);
+      <div class="oy-ust"><div class="oy-resim">${gorselHTML(o)}${g.length > 1 ? `<div class="galeri">${g.map((x) => `<img src="${esc(x)}" alt="" onclick="this.closest('.oy-resim').querySelector('.oyun-gorsel').src=this.src">`).join("")}</div>` : ""}</div>
+        <div><div class="dugmeler" style="gap:6px">${rozetKat(o.kat)}<span class="rozet ${o.bilgi}">${BILGI[o.bilgi]}</span>${(o.beceri || []).map((b) => `<span class="rozet">${BECERI[b]}</span>`).join("")}</div>
+          <h1>${esc(o.ad)}</h1><p class="oy-amac">${esc(o.amac)}</p>
+          <div class="oy-cip"><span>👥 ${esc(o.oyuncu)} oyuncu</span><span>🎂 ${esc(o.yas)} yaş</span><span>⏱ ${o.sure || "-"} dk</span></div>
+          ${o.malzeme ? `<p class="oy-malzeme"><b>Malzeme:</b> ${esc(o.malzeme)}</p>` : ""}
+          ${notlar.length ? `<details class="oy-not"><summary>Notlar (${notlar.length})</summary>${notlar.join("")}</details>` : ""}</div></div>
+      <nav class="oy-sekme">${S.map(([k, ad, n]) => `<a href="#oyun/${o.id}/${k}"${k === sk ? ' class="ana" aria-current="page"' : ""}>${ad}${n !== "" ? ` <small>${n}</small>` : ""}</a>`).join("")}</nav>
+      <div class="oy-icerik">${icerik[sk]()}</div>`);
   };
 
   // ---------- ustasından dinle (video yönetimi) ----------
