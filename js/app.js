@@ -1485,6 +1485,7 @@
           ${(A.alanlar || []).map((a, j) => `<div class="dk-grup" data-g="${j}">${A.alanlar.length > 1 || A.kare ? `<small>${esc(a.ad)}</small>` : ""}<div class="dugmeler">${a.secenek.map((x) => `<button class="dugme" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`).join("")}
           <div class="dk-sonuc"></div><p class="dk-ipucu" hidden></p><p class="dk-cv" hidden><b>${esc(q.cevap)}</b></p>
           <div class="dugmeler"><button class="dugme ana" data-d="kontrol">Doğru mu?</button><button class="dugme" data-d="cevap">Cevabı göster</button><button class="dugme" data-d="temizle">Temizle</button><button class="dugme" data-d="sonraki">Sonraki ›</button></div></div></div>`);
+      tahtaSigdir();
     }
     const sonuc = (m, c) => { const s = $(".dk-sonuc"); s.textContent = m; s.className = "dk-sonuc " + c; };
     function kontrol() {
@@ -1499,7 +1500,7 @@
     }
     function goster() {
       const q = Q[i], A = q.do || {}; denendi = true; $(".dk-cv").hidden = false;
-      if (q.tahtaC && $(".dk-tahta")) $(".dk-tahta").innerHTML = CIZIM.tahta(q.tahtaC, "100%", true);
+      if (q.tahtaC && $(".dk-tahta")) { $(".dk-tahta").innerHTML = CIZIM.tahta(q.tahtaC, "100%", true); tahtaSigdir(); }
       (A.alanlar || []).forEach((a, j) => $$(`[data-g="${j}"] button`).forEach((b) => b.classList.toggle("ana", b.dataset.v === a.dogru)));
     }
     ciz();
@@ -1572,6 +1573,15 @@
       k.style.maxHeight = Math.max(320, Math.floor(vh - y - 20)) + "px"; });
   }
   window.addEventListener("resize", () => { if ($(".oy-icerik")) kuralSigdir(); });
+  // oyun tahtası ekranın altından taşmasın: yükseklik tahtanın sayfadaki yerine göre (zoom hesaba katılır)
+  function tahtaSigdir() {
+    const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, vh = innerHeight / z;
+    $$(".dk-tahta svg").forEach((s) => { s.style.maxHeight = "";
+      if (innerWidth <= 900) return;
+      let y = 0; for (let e = s.parentElement; e; e = e.offsetParent) y += e.offsetTop; // svg öğesinin offsetTop'u yok: kabından ölç
+      s.style.maxHeight = Math.max(260, Math.floor(vh - y - 40)) + "px"; });
+  }
+  window.addEventListener("resize", tahtaSigdir);
 
   // ---------- ustasından dinle (video yönetimi) ----------
   sayfalar.ustasindan = (odak) => {

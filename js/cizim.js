@@ -3,6 +3,12 @@
 (function (G) {
   "use strict";
   const HARF = "ABCDEFGH";
+  // gerçekçi pul ve tahta dokuları (ekran çizimi; baskıda düz renk)
+  const TAS_GR = { S: ["#6a6a6a", "#1c1c1c", "#000"], B: ["#ffffff", "#f3f0e6", "#b9b3a2"], M: ["#c3a2ff", "#7b3fd1", "#3a1670"], T: ["#ffd3a1", "#ff8a1f", "#9c4700"], K: ["#ff9b9b", "#d62828", "#6a0b0b"] };
+  const gr = (id, [a, b, c]) => `<radialGradient id="${id}" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+  const TAS_DEFS = `<defs>${Object.entries(TAS_GR).map(([k, v]) => gr("tas-" + k, v)).join("")}<filter id="tas-golge" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>`
+    + `<radialGradient id="tas-isik" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient><linearGradient id="tas-yuzey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient><linearGradient id="tas-kece" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f9a62"/><stop offset="1" stop-color="#1f6e45"/></linearGradient>`
+    + `<linearGradient id="tas-ahsap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a32"/><stop offset=".5" stop-color="#6b4223"/><stop offset="1" stop-color="#4e2f17"/></linearGradient></defs>`;
   // ---------- Equilibrio ----------
   const EQ_P = { kup: [1, 1, "#f6c445"], prizma: [1, 2, "#5fa8e8"], yamuk: [2, 1, "#7cc576"], silindir: [1, 2, "#e8736b"], ucgen: [2, 1, "#b38be0"], kopru: [2, 1, "#f2a65a"], yarim: [2, 1, "#6dd3c7"] };
   const EQ_AD = { kup: "Küp", prizma: "Kare prizma", yamuk: "Dik yamuk", silindir: "Silindir", ucgen: "Üçgen prizma", kopru: "Köprü", yarim: "Yarım silindir" };
@@ -34,7 +40,7 @@
   // ---------- ızgara oyunları (Pentago, Küre, Abluka, Kulami) ----------
   const KULAMI = ["AABBBCCD", "AABBBCCD", "EFFGGCCD", "EFFHHHII", "JJJHHHKK", "LLMNNOKK", "LLMNNOPP", "LLQQQOPP"];
   function izgara(t, boy, renk) {
-    const n = t.s.length, K = 24, ara = t.tur === "p" ? 5 : 0, sol = t.tur === "p3" ? 0 : 15, G = n * K + ara;
+    const n = t.s.length, K = 24, ara = t.tur === "p" ? 5 : 0, sol = t.tur === "p3" ? 0 : t.tur === "r" ? 22 : 15, G = n * K + ara;
     const X = (c) => sol + c * K + (c >= n / 2 && ara ? ara : 0) + K / 2, Y = (r) => sol + r * K + (r >= n / 2 && ara ? ara : 0) + K / 2;
     let h = "";
     const tas = (x, y, ch) => {
@@ -43,12 +49,23 @@
       const renkler = renk ? { S: ["#151515", "#000"], B: [t.tur === "a" ? "#f1e8d0" : "#fbfbf7", "#333"], M: ["#7B3FD1", "#3d1a75"], T: ["#FF8A1F", "#8a4204"], K: ["#d62828", "#6e0d0d"] } : { S: ["#111", "#000"], B: ["#fff", "#000"], M: ["#111", "#000"], T: ["#fff", "#000"], K: ["#fff", "#000"] };
       const [f, k] = renkler[ch] || ["#ccc", "#333"];
       if (t.tur === "a" && renk && (ch === "S" || ch === "B")) return `<rect x="${x - K * 0.36}" y="${y - K * 0.36}" width="${K * 0.72}" height="${K * 0.72}" rx="${K * 0.13}" fill="${f}" stroke="${k}" stroke-width="1.4"/><rect x="${x - K * 0.26}" y="${y - K * 0.27}" width="${K * 0.4}" height="${K * 0.13}" rx="2" fill="#fff" opacity="${ch === "B" ? 0.6 : 0.18}"/>`;
+      if (renk && TAS_GR[ch]) { // gerçekçi pul: gölge + ışıklı geçiş + parlama; Reversi pulu yassı disk (kenar halkası)
+        const r2 = t.tur === "r" ? K * 0.4 : R;
+        let s2 = `<ellipse cx="${x + r2 * 0.1}" cy="${y + r2 * 0.18}" rx="${r2 * 1.02}" ry="${r2 * 1.02}" fill="#000" opacity=".38" filter="url(#tas-golge)"/>`;
+        s2 += `<circle cx="${x}" cy="${y}" r="${r2}" fill="url(#tas-${ch})" stroke="${k}" stroke-width=".8"/>`;
+        if (t.tur === "r") s2 += `<circle cx="${x}" cy="${y}" r="${r2 * 0.78}" fill="none" stroke="${ch === "S" ? "#fff" : "#000"}" stroke-opacity="${ch === "S" ? 0.1 : 0.08}" stroke-width="${r2 * 0.12}"/>`;
+        return s2 + `<ellipse cx="${x - r2 * 0.32}" cy="${y - r2 * 0.4}" rx="${r2 * 0.38}" ry="${r2 * 0.22}" transform="rotate(-30 ${x - r2 * 0.32} ${y - r2 * 0.4})" fill="#fff" opacity="${ch === "B" ? 0.75 : 0.32}"/>`;
+      }
       let s = `<circle cx="${x}" cy="${y}" r="${R}" fill="${f}" stroke="${k}" stroke-width="1.4"/>`;
-      if (renk && (ch === "S" || ch === "B" || ch === "K" || ch === "M" || ch === "T")) s += `<circle cx="${x - R * 0.35}" cy="${y - R * 0.35}" r="${R * 0.28}" fill="#fff" opacity="${ch === "B" ? 0.9 : 0.28}"/>`;
       if (!renk && (ch === "M" || ch === "T" || ch === "K")) s += `<text x="${x}" y="${y + 4.2}" text-anchor="middle" font-size="12" font-weight="700" fill="${ch === "M" ? "#fff" : "#000"}">${ch}</text>`;
       return s;
     };
-    if (t.tur === "k" || t.tur === "a" || t.tur === "r") {
+    if (renk) h += TAS_DEFS;
+    if (t.tur === "r" && renk) { // Reversi: ahşap çerçeve, keçe yeşili zemin, dört köşe noktası
+      h += `<rect x="${sol - 6}" y="${sol - 6}" width="${G + 12}" height="${G + 12}" rx="6" fill="url(#tas-ahsap)"/><rect x="${sol}" y="${sol}" width="${G}" height="${G}" fill="url(#tas-kece)"/>`;
+      for (let i = 1; i < n; i++) h += `<path d="M${sol + i * K} ${sol}V${sol + G}M${sol} ${sol + i * K}H${sol + G}" stroke="#123f27" stroke-opacity=".75" stroke-width=".9"/>`;
+      for (const [a, b] of [[2, 2], [2, 6], [6, 2], [6, 6]]) h += `<circle cx="${sol + b * K}" cy="${sol + a * K}" r="2.2" fill="#123f27"/>`;
+    } else if (t.tur === "k" || t.tur === "a" || t.tur === "r") {
       h += `<rect x="${sol}" y="${sol}" width="${G}" height="${G}" fill="${renk ? ({ k: "#e9f3f4", a: "#4f5357", r: "#2e8b57" })[t.tur] : "#fff"}"/>`;
       if (t.tur === "k") h += `<rect x="${sol}" y="${sol}" width="${G}" height="${K}" fill="${renk ? "#ffd8b0" : "#ddd"}"/><rect x="${sol}" y="${sol + 6 * K}" width="${G}" height="${K}" fill="${renk ? "#dcc8f5" : "#ddd"}"/>`;
       for (let i = 0; i <= n; i++) h += `<path d="M${sol + i * K} ${sol}V${sol + G}M${sol} ${sol + i * K}H${sol + G}" stroke="${renk && t.tur === "a" ? "#2f3235" : "#555"}" stroke-width="${i % n ? (renk && t.tur === "a" ? 1.6 : 0.7) : 1.6}"/>`;
@@ -79,7 +96,7 @@
       if (k === "x") h += `<path d="M${x - 9} ${y - 9}L${x + 9} ${y + 9}M${x + 9} ${y - 9}L${x - 9} ${y + 9}" stroke="#fff" stroke-width="6"/><path d="M${x - 9} ${y - 9}L${x + 9} ${y + 9}M${x + 9} ${y - 9}L${x - 9} ${y + 9}" stroke="${renk ? "#c92a2a" : "#000"}" stroke-width="3"/>`; });
     if (sol) for (let i = 0; i < n; i++) h += `<text x="${X(i)}" y="10" text-anchor="middle" font-size="10" font-weight="700" fill="#333">${HARF[i]}</text><text x="6" y="${Y(i) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#333">${i + 1}</text>`;
     if (t.dokun) t.s.forEach((s, r) => [...s].forEach((_, c) => { h += `<rect class="dk-k" data-k="${HARF[c] + (r + 1)}" x="${X(c) - K / 2}" y="${Y(r) - K / 2}" width="${K}" height="${K}" rx="4"/>`; }));
-    return `<svg viewBox="0 0 ${sol + G + 2} ${sol + G + 2}" style="width:${boy};display:block;margin:auto" role="img" aria-label="oyun tahtası">${h}</svg>`;
+    return `<svg viewBox="0 0 ${sol + G + (t.tur === "r" ? 8 : 2)} ${sol + G + (t.tur === "r" ? 8 : 2)}" style="width:${boy};display:block;margin:auto" role="img" aria-label="oyun tahtası">${h}</svg>`;
   }
 
   // ---------- Mangala ----------
@@ -291,7 +308,7 @@
   function mastermind(t, boy, renk) {
     const P = 26, A = 6, sol = 50, gen = sol + 5 * (P + A) + 100; let y = 8, h = "";
     const piyon = (x, yy, c) => { if (c == null) return `<rect x="${x - P / 2 + 2}" y="${yy - P / 2 + 2}" width="${P - 4}" height="${P - 4}" rx="5" fill="${renk ? "#5a6170" : "#ddd"}"/><text x="${x}" y="${yy + 6}" text-anchor="middle" font-size="16" font-weight="800" fill="${renk ? "#fff" : "#000"}">?</text>`;
-      const [f, ha] = MM_R[c]; return `<circle cx="${x}" cy="${yy}" r="${P / 2 - 1}" fill="${renk ? f : "#fff"}" stroke="#222" stroke-width="1.3"/>` + (renk ? `<circle cx="${x - 4}" cy="${yy - 4}" r="3" fill="#fff" opacity=".35"/>` : `<text x="${x}" y="${yy + 5}" text-anchor="middle" font-size="13" font-weight="800">${ha}</text>`); };
+      const [f, ha] = MM_R[c]; return (renk ? `<circle cx="${x + 1}" cy="${yy + 2}" r="${P / 2 - 1}" fill="#000" opacity=".3" filter="url(#tas-golge)"/>` : "") + `<circle cx="${x}" cy="${yy}" r="${P / 2 - 1}" fill="${renk ? f : "#fff"}" stroke="${renk ? "rgba(0,0,0,.45)" : "#222"}" stroke-width="${renk ? 0.8 : 1.3}"/>` + (renk ? `<circle cx="${x}" cy="${yy}" r="${P / 2 - 1}" fill="url(#tas-isik)"/><ellipse cx="${x - 4}" cy="${yy - 5}" rx="4.5" ry="2.6" transform="rotate(-30 ${x - 4} ${yy - 5})" fill="#fff" opacity=".55"/>` : `<text x="${x}" y="${yy + 5}" text-anchor="middle" font-size="13" font-weight="800">${ha}</text>`); };
     const sira = (L, etiket, ipucu) => { h += `<text x="${sol - 10}" y="${y + P / 2 + 5}" text-anchor="end" font-size="13" font-weight="700" fill="#333">${etiket}</text>`;
       L.forEach((c, i) => { h += piyon(sol + i * (P + A) + P / 2, y + P / 2, c); });
       if (ipucu) { const x0 = sol + 5 * (P + A) + 6; let j = 0;
@@ -303,7 +320,7 @@
     (t.satir || []).forEach((s, i) => sira(s.t, (i + 1) + ".", s.k != null ? s : null));
     if (t.sec) { y += 4; t.sec.forEach((s, i) => sira(s, "ABCD"[i])); }
     if (!renk) { h += `<text x="6" y="${y + 8}" font-size="10" fill="#333">${MM_AD}</text>`; y += 14; }
-    return `<svg viewBox="0 0 ${gen} ${y + 4}" style="width:${boy};max-width:640px;display:block;margin:auto" role="img" aria-label="Mastermind">${h}</svg>`;
+    return `<svg viewBox="0 0 ${gen} ${y + 4}" style="width:${boy};display:block;margin:auto" role="img" aria-label="Mastermind">${renk ? TAS_DEFS : ""}${h}</svg>`;
   }
 
   // ---------- Qwirkle ----------
@@ -320,7 +337,7 @@
     let d = ""; for (let i = 0; i < 8; i++) { const r = i % 2 ? a * 0.3 : a, q = (i * Math.PI) / 4 + Math.PI / 4; d += (i ? "L" : "M") + (x + r * Math.sin(q)).toFixed(1) + " " + (y - r * Math.cos(q)).toFixed(1); } return `<path d="${d}Z" ${s}/>`;
   }
   function qwTas(x, y, K, rk, sk, renk) {
-    return `<rect x="${x + 1.5}" y="${y + 1.5}" width="${K - 3}" height="${K - 3}" rx="4" fill="${renk ? "#1b1b1b" : "#fff"}" stroke="#111" stroke-width="1"/>` + qwSekil(sk, x + K / 2, y + K / 2, K * 0.34, renk ? QW_R[rk][0] : "#fff")
+    return (renk ? `<rect x="${x + 2.5}" y="${y + 3}" width="${K - 3}" height="${K - 3}" rx="4" fill="#000" opacity=".3" filter="url(#tas-golge)"/>` : "") + `<rect x="${x + 1.5}" y="${y + 1.5}" width="${K - 3}" height="${K - 3}" rx="4" fill="${renk ? "#1b1b1b" : "#fff"}" stroke="#111" stroke-width="1"/>` + (renk ? `<rect x="${x + 1.5}" y="${y + 1.5}" width="${K - 3}" height="${K - 3}" rx="4" fill="url(#tas-yuzey)"/>` : "") + qwSekil(sk, x + K / 2, y + K / 2, K * 0.34, renk ? QW_R[rk][0] : "#fff")
       + (renk ? "" : `<text x="${x + K - 5}" y="${y + K - 4}" text-anchor="middle" font-size="9" font-weight="800">${QW_R[rk][1]}</text>`);
   }
   function qwirkle(t, boy, renk) {
@@ -335,7 +352,7 @@
     (t.yildiz || []).forEach(([r, c]) => { h += `<rect x="${sol + c * K + 3}" y="${ust + r * K + 3}" width="${K - 6}" height="${K - 6}" rx="5" fill="none" stroke="${renk ? "#e8590c" : "#000"}" stroke-width="1.6" stroke-dasharray="3 2"/><text x="${sol + c * K + K / 2}" y="${ust + r * K + K / 2 + 6}" text-anchor="middle" font-size="17" fill="${renk ? "#e8590c" : "#000"}">★</text>`; });
     let gen = W + 6;
     if (t.el) { const x = W + 22; h += `<text x="${x + K / 2}" y="${ust + 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#333">Elindeki</text>` + qwTas(x, ust + 16, K, t.el[0], t.el[1], renk); gen = x + K + 10; }
-    return `<svg viewBox="0 0 ${gen} ${H + 4}" style="width:${boy};max-width:560px;display:block;margin:auto" role="img" aria-label="Qwirkle tablosu">${h}</svg>`;
+    return `<svg viewBox="0 0 ${gen} ${H + 4}" style="width:${boy};display:block;margin:auto" role="img" aria-label="Qwirkle tablosu">${renk ? TAS_DEFS : ""}${h}</svg>`;
   }
 
   // ---------- Six (altıgen taşlar; eksenel koordinat q, r) ----------
@@ -347,9 +364,10 @@
     const gen = Math.max(...xs) - x0 + w, yuk = Math.max(...ys) - y0 + 2 * R;
     const alti = (q, r) => { const cx = X(q, r) - x0, cy = Y(q, r) - y0; let d = ""; for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + (i * Math.PI) / 3; d += (i ? "L" : "M") + (cx + (R - 0.6) * Math.cos(a)).toFixed(1) + " " + (cy + (R - 0.6) * Math.sin(a)).toFixed(1); } return [d + "Z", cx, cy]; };
     let h = "";
-    t.tas.forEach(([q, r, k]) => { const [d] = alti(q, r); h += `<path d="${d}" fill="${k === "S" ? (renk ? "#1b1b1b" : "#111") : renk ? "#d62828" : "#fff"}" stroke="${renk ? "#555" : "#000"}" stroke-width="1.2"/>`; });
+    t.tas.forEach(([q, r, k]) => { const [d] = alti(q, r); if (renk) h += `<path d="${d}" transform="translate(1 2)" fill="#000" opacity=".3" filter="url(#tas-golge)"/>`;
+      h += `<path d="${d}" fill="${k === "S" ? (renk ? "#1b1b1b" : "#111") : renk ? "#d62828" : "#fff"}" stroke="${renk ? "rgba(0,0,0,.55)" : "#000"}" stroke-width="1.2"/>` + (renk ? `<path d="${d}" fill="url(#tas-isik)"/>` : ""); });
     (t.harf || []).forEach(([q, r, l]) => { const [d, cx, cy] = alti(q, r); h += `<path d="${d}" fill="${renk ? "#fff3c4" : "#fff"}" stroke="${renk ? "#e8590c" : "#000"}" stroke-width="1.4" stroke-dasharray="3 2"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${renk ? "#c2410c" : "#000"}">${l}</text>`; });
-    return `<svg viewBox="0 0 ${gen} ${yuk}" style="width:${boy};max-width:460px;display:block;margin:auto" role="img" aria-label="Six taşları">${h}</svg>`;
+    return `<svg viewBox="0 0 ${gen} ${yuk}" style="width:${boy};display:block;margin:auto" role="img" aria-label="Six taşları">${renk ? TAS_DEFS : ""}${h}</svg>`;
   }
 
   function tahta(t, boy, renk) {
@@ -363,5 +381,5 @@
     if (t.tur === "m") return mangala(t, boy, renk);
     return izgara(t, boy, renk);
   }
-  G.CIZIM = { tahta, eqGosterge, EQ_AD, KULAMI };
+  G.CIZIM = { tahta, eqGosterge, EQ_AD, KULAMI, TAS_DEFS };
 })(window);

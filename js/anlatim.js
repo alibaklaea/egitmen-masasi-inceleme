@@ -70,10 +70,7 @@
   // ---------- çizimler ----------
   function izgaraSVG() {
     const c = IZGARA[D.id] || { tahta: "a", n: 8 };
-    const t = { tur: c.tahta === "r" ? "a" : c.tahta, s: D.s, pul: D.pul || [], dokun: true, m: [] };
-    let svg = CIZIM.tahta(t, "100%", true);
-    if (c.tahta === "r") svg = svg.replace(/fill="#4f5357"/, 'fill="#2e7d4f"').replace(/stroke="#555"/g, 'stroke="#123d26"');
-    return svg;
+    return CIZIM.tahta({ tur: c.tahta, s: D.s, pul: D.pul || [], dokun: true, m: [] }, "100%", true);
   }
   function mangalaSVG() { return CIZIM.tahta({ tur: "m", b: D.b, m: D.vurgu || [] }, "100%", true); }
   // altıgen (Six): eksenel koordinat q,r; sivri üst
@@ -84,8 +81,8 @@
     for (let r = -6; r <= 6; r++) for (let q = -9; q <= 9; q++) { const [x, y] = hexXY(q, r); if (Math.abs(x) > 300 || Math.abs(y) > 200) continue;
       h += `<path class="hx" data-h="${q},${r}" d="${hexYol(x, y, HX - 1)}" fill="${D.h[q + "," + r] ? "transparent" : "#f2ede3"}" stroke="#ddd3bf"/>`; }
     for (const [k, v] of Object.entries(D.h)) { const [q, r] = k.split(",").map(Number), [x, y] = hexXY(q, r);
-      h += `<path class="tas-hx" data-h="${k}" d="${hexYol(x, y, HX - 2)}" fill="${v === "K" ? "#d62828" : "#1c1c1c"}" stroke="#000" stroke-width="1.5"/><path d="${hexYol(x - 2, y - 3, HX - 10)}" fill="#fff" opacity=".12" pointer-events="none"/>`; }
-    return `<svg viewBox="-310 -210 620 420" style="width:100%;display:block;touch-action:none">${h}</svg>`;
+      h += `<path d="${hexYol(x + 2, y + 4, HX - 2)}" fill="#000" opacity=".3" filter="url(#tas-golge)" pointer-events="none"/><path class="tas-hx" data-h="${k}" d="${hexYol(x, y, HX - 2)}" fill="${v === "K" ? "#d62828" : "#1c1c1c"}" stroke="rgba(0,0,0,.6)" stroke-width="1.5"/><path d="${hexYol(x, y, HX - 2)}" fill="url(#tas-isik)" pointer-events="none"/>`; }
+    return `<svg viewBox="-310 -210 620 420" style="width:100%;display:block;touch-action:none">${CIZIM.TAS_DEFS}${h}</svg>`;
   }
   // parça çokgenleri → dönmüş/aynalanmış dünya koordinatı (birim 40px). Hücreli parçada her hücre bir kare; dönüş açısı oyunun "aci" ayarı (varsayılan 90°)
   function sekilPolys(pc, x, y, rot, ayna, aci) {
@@ -132,7 +129,7 @@
   // ---------- taş kutusu ----------
   function kutuHTML() {
     if (D.tur === "izgara" || D.tur === "genel") { const L = D.tur === "genel" ? [["S", "Siyah"], ["B", "Beyaz"], ["K", "Kırmızı"], ["M", "Mor"], ["T", "Turuncu"], ["X", "Engel"]] : IZGARA[D.id].taslar;
-      return L.map(([k, a]) => `<button class="an-tas" data-tas="${k}" title="${esc(a)}">${CIZIM.tahta({ tur: "a", s: [k] }, "54px", true).replace(/<text[\s\S]*?<\/text>/g, "")}<small>${esc(a)}</small></button>`).join(""); }
+      return L.map(([k, a]) => `<button class="an-tas" data-tas="${k}" title="${esc(a)}">${CIZIM.tahta({ tur: (IZGARA[D.id] || {}).tahta === "r" ? "r" : "a", s: [k] }, "54px", true).replace(/<text[\s\S]*?<\/text>/g, "")}<small>${esc(a)}</small></button>`).join(""); }
     if (D.tur === "hex") return [["K", "Kırmızı"], ["S", "Siyah"]].map(([k, a]) => `<button class="an-tas" data-hx="${k}"><svg viewBox="-32 -32 64 64" width="54"><path d="${hexYol(0, 0, 28)}" fill="${k === "K" ? "#d62828" : "#1c1c1c"}"/></svg><small>${a}</small></button>`).join("");
     if (D.tur === "sekil") return SEKIL[D.id].parcalar.map((pc, i) => { const polys = sekilPolys(pc, 0, 0, 0, false), P = polys.flat(), mx = Math.max(...P.map((v) => v[0])), my = Math.max(...P.map((v) => v[1]));
       return `<button class="an-tas" data-sk="${i}"><svg viewBox="-4 -4 ${mx + 8} ${my + 8}" width="${Math.min(70, mx + 8)}">${parcaCiz(pc, polys, pc.boya[0]).h}</svg><small>${esc(pc.ad)}</small></button>`; }).join("");
@@ -170,7 +167,7 @@
     const t = e.target, kutuTas = t.closest(".an-tas"), kare = t.closest(".dk-k"), hx = t.closest(".tas-hx"), par = t.closest(".parca");
     if (kutuTas) { surukle = { kaynak: "kutu", tas: kutuTas.dataset.tas, hx: kutuTas.dataset.hx, sk: kutuTas.dataset.sk, g: hayalet(kutuTas.querySelector("svg").outerHTML) }; }
     else if (kare && (D.tur === "izgara" || D.tur === "genel")) { const [r, c] = [+kare.dataset.k.slice(1) - 1, HARF.indexOf(kare.dataset.k[0])], ch = D.s[r][c];
-      if (ch === ".") return; surukle = { kaynak: "tahta", tas: ch, r, c, g: hayalet(CIZIM.tahta({ tur: "a", s: [ch] }, "54px", true)) }; }
+      if (ch === ".") return; surukle = { kaynak: "tahta", tas: ch, r, c, g: hayalet(CIZIM.tahta({ tur: (IZGARA[D.id] || {}).tahta === "r" ? "r" : "a", s: [ch] }, "54px", true)) }; }
     else if (hx) { surukle = { kaynak: "tahta", hx: D.h[hx.dataset.h], hk: hx.dataset.h, g: hayalet(`<svg viewBox="-32 -32 64 64" width="54"><path d="${hexYol(0, 0, 28)}" fill="${D.h[hx.dataset.h] === "K" ? "#d62828" : "#1c1c1c"}"/></svg>`) }; }
     else if (par) { const i = +par.dataset.p, svg = par.ownerSVGElement, n = svgNokta(svg, e); secili = i; surukle = { kaynak: "parca", i, dx: n.x - D.p[i].x, dy: n.y - D.p[i].y, svg, oyna: false }; ciz(); return; }
     else return;
