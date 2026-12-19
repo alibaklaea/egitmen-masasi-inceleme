@@ -8,19 +8,20 @@
 <meta name="description" content="Akıl ve zeka oyunları eğitmenleri için yıllık plan, günlük plan, ders anlatımı, etkinlik kâğıtları ve dokunmatik etkinlikler.">
 <link rel="icon" href="img/simge.png">
 <link rel="preload" href="font/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=0.9.0">
+<link rel="stylesheet" href="css/app.css?v=0.10.38">
 </head>
 <body>
-<header class="ust" id="ust">
-  <button class="ikon menu-dugme" type="button" id="menuAc" aria-label="Menüyü aç" aria-expanded="false"><svg class="ik" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <a class="marka" href="#hosgeldin"><img class="logo" src="img/simge.png" alt=""><span><b>Akıl ve Zeka Oyunları Masası</b><small>Öğretmen uygulaması</small></span></a>
-  <div class="sinif-sec" id="sinifSec"></div>
+<aside class="yan" id="yanPanel" aria-label="Ana menü">
+  <a class="marka" href="#hosgeldin"><img class="logo" src="img/ana/logo-beyin.webp" alt=""><span><b>Akıl ve Zeka<br>Oyunları Masası</b></span></a>
   <nav class="menu" id="yan" aria-label="Bölümler">
     <a href="#hosgeldin" data-s="hosgeldin"><svg class="ik" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>Ana Sayfa</a>
     <a href="#yillik" data-s="yillik"><svg class="ik" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Yıllık Plan</a>
     <a href="#ana" data-s="ana"><svg class="ik" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></svg>Bu Hafta</a>
     <a href="#veli" data-s="veli"><svg class="ik" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M21 19c0-2.2-1.4-3.6-3.8-3.9"/></svg>Veli Notu</a>
     <a href="#haftalar" data-s="haftalar"><svg class="ik" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11l1.5 1.5L13 10M9 16h6"/></svg>Günlük Planlar</a>
+    <a href="#turnuva" data-s="turnuva"><svg class="ik" viewBox="0 0 24 24"><path d="M3 5h6v4H3zM3 15h6v4H3zM9 7h3v10H9M12 12h3M15 10h6v4h-6z"/></svg>Sınıf Turnuvası</a>
+    <a href="#gozlem" data-s="gozlem"><svg class="ik" viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2 2 4-4M8 17h8"/></svg>Gözlem Formu</a>
+    <a href="#gorevler" data-s="gorevler"><svg class="ik" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7M9 8h3"/></svg>Performans Görevleri</a>
     <a href="#kagitlar" data-s="kagitlar"><svg class="ik" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg>Etkinlik Kâğıtları</a>
     <details class="acilir"><summary><svg class="ik" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/></svg>Oyunlar<svg class="ik ok" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="acilir-liste">
@@ -30,29 +31,48 @@
         <a href="#oyunlar" data-s="oyunlar"><svg class="ik" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8"/></svg>Oyunlar ve Taktikler</a>
       </div></details>
   </nav>
-  <div class="ust-sag">
-    <details class="daha"><summary class="ikon" title="Diğer bölümler">⋯</summary><div class="daha-liste">
-      <a href="#kurulum" data-s="kurulum">Plan ayarları</a><a href="#yedek" data-s="yedek">Yedekle / yükle</a><a href="#hesap/kulami" data-s="hesap">Kulami puan hesaplayıcı</a><a href="#ekle" data-s="ekle">Diğer oyun ekle</a><a href="#eksikler" data-s="eksikler">Eksik bilgiler</a><a href="#lisans" data-s="lisans" id="lisansMenu"><span>Lisans</span></a></div></details>
-    <a class="ikon" href="#kurulum" title="Plan ayarları">⚙</a>
-    <button class="ikon" type="button" id="tamEkran" title="Tam ekran">⛶</button>
+  <nav class="menu menu-alt" aria-label="Diğer bölümler">
+    <a href="#oyunlar/favori" data-s="favori"><svg class="ik" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Favorilerim</a>
+    <details class="acilir"><summary><svg class="ik" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ayarlar ve araçlar<svg class="ik ok" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="acilir-liste">
+        <a href="#kurulum" data-s="kurulum">Plan ayarları</a><a href="#yedek" data-s="yedek">Yedekle / yükle</a><a href="#hesap/kulami" data-s="hesap">Kulami puan hesaplayıcı</a><a href="#ekle" data-s="ekle">Diğer oyun ekle</a><a href="#eksikler" data-s="eksikler">Eksik bilgiler</a><a href="#lisans" data-s="lisans" id="lisansMenu"><span>Lisans</span></a>
+      </div></details>
+  </nav>
+  <div class="yan-sus" id="yanSus" aria-hidden="true"><img src="img/ana/kitaplar.webp" alt=""></div>
+</aside>
+<div class="yan-perde" id="yanPerde" hidden></div>
+<header class="ust" id="ust">
+  <button class="ikon menu-dugme" type="button" id="menuAc" aria-label="Menüyü aç" aria-expanded="false"><svg class="ik" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="ust-marka" href="#hosgeldin" aria-label="Akıl ve Zeka Oyunları Masası, ana sayfa"><img src="img/ana/logo-beyin.webp" alt=""><b>Akıl ve Zeka<br>Oyunları Masası</b></a>
+  <div class="ara" role="search">
+    <svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="ara" type="search" placeholder="Oyun, etkinlik, plan veya konu ara..." aria-label="Ara" autocomplete="off" aria-controls="araSonuc" aria-expanded="false">
+    <div class="ara-sonuc" id="araSonuc" role="listbox" hidden></div>
   </div>
+  <div class="sinif-sec" id="sinifSec"></div>
+  <button class="ikon" type="button" id="tamEkran" title="Tam ekran" aria-label="Tam ekran"><svg class="ik" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <a class="kullanici" href="#kurulum" id="kullanici" title="Plan ayarları"><span class="avatar" aria-hidden="true"><svg class="ik" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 21c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg></span><span class="ad"></span><svg class="ik ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
 </header>
 <div class="bugun-serit" id="bugun"></div>
 <main id="sahne" tabindex="-1"></main>
 <div id="slayt" hidden></div>
 <div id="baski"></div>
 <div id="bildirim" role="status" aria-live="polite"></div>
-<script src="veri/urun.js?v=0.9.0"></script>
-<script src="js/lisans.js?v=0.9.0"></script>
-<script src="veri/takvim.js?v=0.9.0"></script>
-<script src="veri/oyunlar.js?v=0.9.0"></script>
-<script src="veri/tazof-kurallar.js?v=0.9.0"></script>
-<script src="veri/taktikler.js?v=0.9.0"></script>
-<script src="veri/etkinlik.js?v=0.9.0"></script>
-<script src="js/plan.js?v=0.9.0"></script>
-<script src="js/cizim.js?v=0.9.0"></script>
-<script src="js/anlatim.js?v=0.9.0"></script>
-<script src="js/kulami-hesap.js?v=0.9.0"></script>
-<script src="js/app.js?v=0.9.0"></script>
+<script src="veri/urun.js?v=0.10.0"></script>
+<script src="js/lisans.js?v=0.10.0"></script>
+<script src="veri/takvim.js?v=0.10.1"></script>
+<script src="veri/oyunlar.js?v=0.10.41"></script>
+<script src="veri/tazof-kurallar.js?v=0.10.0"></script>
+<script src="veri/taktikler.js?v=0.10.41"></script>
+<script src="veri/ooezo.js?v=0.10.1"></script>
+<script src="veri/gorevler.js?v=0.10.1"></script>
+<script src="veri/etkinlik/ozet.js?v=0.10.41"></script>
+<script src="js/plan.js?v=0.10.40"></script>
+<script src="js/cizim.js?v=0.10.49"></script>
+<script src="js/anlatim.js?v=0.10.61"></script>
+<script src="js/kulami-hesap.js?v=0.10.1"></script>
+<script src="js/turnuva.js?v=0.10.3"></script>
+<script src="js/zeka-kupu.js?v=0.10.2"></script>
+<script src="js/app.js?v=0.10.49"></script>
 </body>
 </html>
