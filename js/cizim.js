@@ -8,7 +8,7 @@
   const gr = (id, [a, b, c]) => `<radialGradient id="${id}" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
   const TAS_DEFS = `<defs>${Object.entries(TAS_GR).map(([k, v]) => gr("tas-" + k, v)).join("")}<filter id="tas-golge" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>`
     + `<radialGradient id="tas-isik" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient><linearGradient id="tas-yuzey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient><linearGradient id="tas-kece" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f9a62"/><stop offset="1" stop-color="#1f6e45"/></linearGradient>`
-    + `<linearGradient id="tas-ahsap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a32"/><stop offset=".5" stop-color="#6b4223"/><stop offset="1" stop-color="#4e2f17"/></linearGradient></defs>`;
+    + `<linearGradient id="kl-0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d6a6"/><stop offset="1" stop-color="#d9b47a"/></linearGradient><linearGradient id="kl-1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2bf88"/><stop offset="1" stop-color="#c69a5c"/></linearGradient><linearGradient id="kl-2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecc994"/><stop offset="1" stop-color="#cfa466"/></linearGradient><radialGradient id="kl-cukur" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#8a6434"/><stop offset=".7" stop-color="#a77d45"/><stop offset="1" stop-color="#6b4a22"/></radialGradient><linearGradient id="tas-ahsap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a32"/><stop offset=".5" stop-color="#6b4223"/><stop offset="1" stop-color="#4e2f17"/></linearGradient></defs>`;
   // ---------- Equilibrio ----------
   const EQ_P = { kup: [1, 1, "#f6c445"], prizma: [1, 2, "#5fa8e8"], yamuk: [2, 1, "#7cc576"], silindir: [1, 2, "#e8736b"], ucgen: [2, 1, "#b38be0"], kopru: [2, 1, "#f2a65a"], yarim: [2, 1, "#6dd3c7"] };
   const EQ_AD = { kup: "Küp", prizma: "Kare prizma", yamuk: "Dik yamuk", silindir: "Silindir", ucgen: "Üçgen prizma", kopru: "Köprü", yarim: "Yarım silindir" };
@@ -70,6 +70,18 @@
       if (t.tur === "k") h += `<rect x="${sol}" y="${sol}" width="${G}" height="${K}" fill="${renk ? "#ffd8b0" : "#ddd"}"/><rect x="${sol}" y="${sol + 6 * K}" width="${G}" height="${K}" fill="${renk ? "#dcc8f5" : "#ddd"}"/>`;
       for (let i = 0; i <= n; i++) h += `<path d="M${sol + i * K} ${sol}V${sol + G}M${sol} ${sol + i * K}H${sol + G}" stroke="${renk && t.tur === "a" ? "#2f3235" : "#555"}" stroke-width="${i % n ? (renk && t.tur === "a" ? 1.6 : 0.7) : 1.6}"/>`;
       if (t.tur === "k") t.s.forEach((s, r) => [...s].forEach((_, c) => { h += `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.38}" fill="none" stroke="${renk ? "#9fc3c7" : "#bbb"}"/>`; }));
+    } else if (t.tur === "q" && renk) { // Kulami: masa üstünde ayrı ahşap tablalar, oyulmuş çukurlar
+      h += `<rect x="${sol - 4}" y="${sol - 4}" width="${G + 8}" height="${G + 8}" rx="6" fill="#4a3320"/>`;
+      const T = {}; KULAMI.forEach((sat, r) => [...sat].forEach((a, c) => { const b = T[a] || (T[a] = [r, c, r, c]); b[0] = Math.min(b[0], r); b[1] = Math.min(b[1], c); b[2] = Math.max(b[2], r); b[3] = Math.max(b[3], c); }));
+      Object.entries(T).forEach(([a, [r1, c1, r2, c2]], i) => {
+        const x = sol + c1 * K + 1.2, y = sol + r1 * K + 1.2, w = (c2 - c1 + 1) * K - 2.4, hh = (r2 - r1 + 1) * K - 2.4, yatay = w >= hh;
+        h += `<rect x="${x + 0.8}" y="${y + 1.4}" width="${w}" height="${hh}" rx="3" fill="#000" opacity=".45" filter="url(#tas-golge)"/>`;
+        h += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="url(#kl-${i % 3})" stroke="#7a5426" stroke-width=".6"/>`;
+        for (let j = 1; j < 6; j++) { const o = (j * 0.17 + (i % 4) * 0.03); // ahşap damarı
+          h += yatay ? `<path d="M${x + 2} ${y + hh * o}Q${x + w / 2} ${y + hh * o + (j % 2 ? 1.2 : -1.2)} ${x + w - 2} ${y + hh * o}" stroke="#8a5d2a" stroke-opacity=".16" stroke-width=".6" fill="none"/>`
+                     : `<path d="M${x + w * o} ${y + 2}Q${x + w * o + (j % 2 ? 1.2 : -1.2)} ${y + hh / 2} ${x + w * o} ${y + hh - 2}" stroke="#8a5d2a" stroke-opacity=".16" stroke-width=".6" fill="none"/>`; }
+        h += `<path d="M${x + 2} ${y + 0.7}H${x + w - 2}M${x + 0.7} ${y + 2}V${y + hh - 2}" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>`; });
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) h += `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.3}" fill="url(#kl-cukur)"/><path d="M${X(c) - K * 0.21} ${Y(r) + K * 0.21}A${K * 0.3} ${K * 0.3} 0 0 0 ${X(c) + K * 0.21} ${Y(r) - K * 0.21}" stroke="#fff3dc" stroke-opacity=".5" stroke-width=".9" fill="none"/>`;
     } else if (t.tur === "q") {
       h += `<rect x="${sol}" y="${sol}" width="${G}" height="${G}" fill="${renk ? "#e8d3ad" : "#fff"}" rx="3"/>`;
       // tabla sınırları: komşu hücre başka tablaysa kalın çizgi
