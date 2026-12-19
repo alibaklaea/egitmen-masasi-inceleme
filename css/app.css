@@ -1310,3 +1310,29 @@ body.sinif-modu::after, body.yazdir::after { display: none }
   /* 3B sahne telefonda daha yüksek: boş kalan yer tahtaya gelir */
   .an-3b { aspect-ratio: 4 / 3 !important }
 }
+
+/* #hafta kısaltma (19.12.2026): alt maddeler katlanır, günlük plan bölümleri iki sütun */
+.oz-alt { margin-top: 2px } .oz-alt > summary { cursor: pointer; font-size: .82rem; color: var(--soluk); width: max-content }
+.oz-alt > summary:hover { color: var(--ana) }
+.bolumler { columns: 2 340px; column-gap: 14px } .bolumler > .bolum { break-inside: avoid; margin-top: 0; margin-bottom: 10px }
+
+/* #hafta sadeleştirme (19.12.2026) */
+.hf-eylem { margin-bottom: 16px; align-items: center }
+.hf-menu { position: relative } .hf-menu > summary { list-style: none; cursor: pointer } .hf-menu > summary::-webkit-details-marker { display: none }
+.hf-menu > div { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; min-width: 230px; background: #fff; border: 1px solid var(--cizgi); border-radius: 14px; box-shadow: 0 14px 34px rgba(30, 60, 140, .16); padding: 6px; display: grid }
+.hf-menu > div a { padding: 9px 12px; border-radius: 10px; text-decoration: none; color: var(--murekkep); font-weight: 600 } .hf-menu > div a:hover { background: #eef3ff; color: var(--ana) }
+.hazirlik h2 { margin: 0 0 4px } .hazirlik section { padding: 12px 0; border-top: 1px solid var(--cizgi) } .hazirlik section:first-of-type { border-top: 0; padding-top: 4px }
+.hazirlik h4 { margin: 0 0 8px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--soluk) } .hazirlik p { margin: 4px 0 }
+.masa-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); gap: 4px 16px }
+.masa-liste li { display: grid; grid-template-columns: 28px 1fr; align-items: baseline; column-gap: 8px; padding: 5px 0 }
+.masa-liste b { grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #eef3ff; color: var(--ana); font-size: .9rem }
+.masa-liste span { font-weight: 700 } .masa-liste small { color: var(--soluk); font-size: .8rem }
+.hz-link { display: flex; flex-wrap: wrap; gap: 4px 16px } .hz-link a, .hz-kagit a { font-weight: 700; text-decoration: none; color: var(--ana) } .hz-link a:hover, .hz-kagit a:hover { text-decoration: underline }
+.hz-kagit { margin: 0; padding-left: 22px } .hz-kagit li { padding: 6px 0; border-bottom: 1px dashed var(--cizgi) } .hz-kagit li:last-child { border-bottom: 0 }
+.hz-kagit li > * { vertical-align: middle } .hz-kagit li { display: list-item } .hz-kagit li a { float: right; margin-left: 12px }
+.oz-detay > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px } .oz-detay > summary .ust-yazi { flex-basis: 100% } .oz-detay > summary b { font-size: 1.1rem }
+.oz-detay[open] > summary { margin-bottom: 6px }
+@media (max-width: 700px) { .hz-kagit li a { min-height: 40px; display: inline-flex; align-items: center } .hf-menu > div a { padding: 12px } .hf-eylem > .hf-menu:nth-child(even) > div { left: auto; right: 0 } }
+/* oyun kuralları: sayfa içi panel (eylem düğmelerinin altında açılır, içeriği aşağı iter) */
+.iki[hidden] { display: none } .kural-panel { margin-bottom: 14px } .kp-ust { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px } .kp-ust h2 { margin: 0 }
+.kp-liste { columns: 2 420px; column-gap: 32px; margin: 0; line-height: 1.45 } .kp-liste li { break-inside: avoid }
