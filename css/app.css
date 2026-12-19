@@ -227,6 +227,7 @@ rect.dk-k { fill: transparent; cursor: pointer } rect.dk-k.sec { fill: rgba(47, 
 .an-kutu { background: #fffdf8; border: 1px solid var(--cizgi); border-radius: 16px; box-shadow: var(--golge); padding: 12px; overflow: auto; display: flex; flex-direction: column; gap: 8px; width: 190px; flex: none; max-height: calc(100vh - 200px) }
 .an-tas { display: grid; justify-items: center; gap: 2px; padding: 8px; border: 1px solid var(--cizgi); border-radius: 12px; background: #fff; cursor: grab; touch-action: none }
 .an-tas small { font-size: .8rem; color: var(--soluk) }
+.an-ikon { height: auto; filter: drop-shadow(0 4px 4px rgba(40, 30, 10, .28)); -webkit-user-drag: none; user-select: none }
 .an-hayalet { position: fixed; z-index: 70; pointer-events: none; opacity: .85; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)) }
 .an-tabla { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px } .an-tabla span { display: flex; gap: 4px; align-items: center; background: #fff; border-radius: 10px; padding: 4px 8px; border: 1px solid var(--cizgi) }
 .an-tabla .dugme { font-size: 1.2rem; min-width: 44px }
