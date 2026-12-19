@@ -1180,6 +1180,9 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 .oz-baski td, .oz-baski th { font-size: 9.5pt; padding: 1.6mm 2mm; text-align: left }
 .yp.oz { table-layout: fixed } .yp.oz th:nth-child(1) { width: 7mm } .yp.oz th:nth-child(2) { width: 15mm } .yp.oz th:nth-child(3) { width: 18mm } .yp.oz th:nth-child(4) { width: 38mm }
 .yp.oz th:nth-child(5) { width: 104mm } .yp.oz th:nth-child(6) { width: 24mm } .yp.oz th:nth-child(7) { width: 40mm } .yp.oz td { overflow-wrap: anywhere }
+/* Maarif kapalı: sütunlar sabit; yoksa sayfalara bölünen tablo ölçülenden uzun çıkar ve sayfayı taşar */
+.yp.sade { table-layout: fixed } .yp.sade th:nth-child(1) { width: 8mm } .yp.sade th:nth-child(2) { width: 18mm } .yp.sade th:nth-child(3) { width: 20mm } .yp.sade th:nth-child(4) { width: 46mm }
+.yp.sade th:nth-child(5) { width: 80mm } .yp.sade th:nth-child(6) { width: 28mm } .yp.sade th:nth-child(7) { width: 45mm } .yp.sade td { overflow-wrap: anywhere }
 /* etkinlik kâğıtları sayfası */
 .kg-bu { border: 2px solid #bcd0f5; background: linear-gradient(180deg, #f3f7ff, #fff) }
 .kg-bu-ust { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; align-items: flex-start } .kg-bu h2 { margin: 2px 0 0 }

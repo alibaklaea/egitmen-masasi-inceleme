@@ -1,11 +1,14 @@
 // Performans görevi bankası: Zekâ Oyunları Modülü, 6 tema × 2 düzey.
 // Program her tema sonunda bir performans görevi ister; görevler sınıf ortamında yapılacak şekilde yazıldı.
 // Her görevde 4 ölçüt, her ölçüt D1/D2/D3 (1-3 puan). Değerler, eğilimler, okuryazarlık ve sosyal-duygusal beceriler puanlanmaz.
-// cikti: programdaki öğrenme çıktısı kodları (metinleri veri/ooezo.js'te).
+// kazanim: görevin kendi kazanımları, Maarif ayarından bağımsız her zaman görünür.
+// cikti: programdaki öğrenme çıktısı kodları (metinleri veri/ooezo.js'te); yalnız Maarif programı açıkken görünür.
+// Görev metinlerinde program, tema ya da "Düzey I/II" geçmez; bunları sayfa ayara göre yazar.
 window.TEMALAR = ["", "Geometrik-Mekanik Oyunlar", "Sözel Oyunlar", "Akıl Yürütme ve İşlem Oyunları", "Strateji Oyunları", "Hafıza Oyunları", "Zekâ Soruları"];
 window.GOREVLER = [
   {
     id: "g1-1", tema: 1, duzey: 1, ad: "Kendi şekil bulmacamı tasarlıyorum",
+    kazanim: ["Geometrik parçaları tanır ve adlandırır.", "Şekil bulmacasını parçaları döndürüp deneyerek tamamlar.", "Kendi şekil bulmacasını tasarlar ve fark ettiği kuralı anlatır."],
     cikti: ["OOEZO.1.1.2", "OOEZO.1.1.3", "OOEZO.1.1.5"], sure: "2 ders saati", grup: "Bireysel", oyunlar: ["pentomino", "tangramlar", "iq-fit"],
     malzeme: "Pentomino ya da tangram seti, kareli kâğıt, kurşun kalem, boya kalemi",
     amac: "Geometrik parçaları tanıyıp bir bulmacayı çözmek, sonra kendi bulmacanı tasarlayıp arkadaşına çözdürmek.",
@@ -27,6 +30,7 @@ window.GOREVLER = [
   },
   {
     id: "g1-2", tema: 1, duzey: 2, ad: "Atık malzemeden geometrik-mekanik oyun",
+    kazanim: ["Birbirine uyan parçalardan oynanabilir bir oyun tasarlar.", "Oyunun kurallarını açık ve kısa yazar.", "Oyununu dener, gördüğü sorunu düzeltir."],
     cikti: ["OOEZO.2.1.3", "OOEZO.2.1.5", "OOEZO.2.1.6"], sure: "3 ders saati", grup: "3-4 kişilik grup", oyunlar: ["becerikli-yapilar", "legolino", "qbitz"],
     malzeme: "Karton kutu, şişe kapağı, mukavva, makas, yapıştırıcı, cetvel, kalem (hepsi atık ya da evde bulunan malzemeden)",
     amac: "Parçalar arasındaki ilişkileri kullanarak atık malzemeden yeni bir geometrik-mekanik oyun tasarlamak.",
@@ -49,6 +53,7 @@ window.GOREVLER = [
   },
   {
     id: "g2-1", tema: 2, duzey: 1, ad: "İpuçlu kelime avı hazırlıyorum",
+    kazanim: ["Bir konuya uygun kelimeler üretir.", "Kelimeye götüren ipucu yazar.", "Kelime avını bir yol izleyerek çözer ve yolunu anlatır."],
     cikti: ["OOEZO.1.2.2", "OOEZO.1.2.4", "OOEZO.1.2.5"], sure: "2 ders saati", grup: "Bireysel", oyunlar: ["kk-abc"],
     malzeme: "8×8 kareli boş tablo (çıktı), kurşun kalem, silgi",
     amac: "Bir konuya uygun kelimeler üretip ipuçlu bir kelime avı bulmacası hazırlamak ve arkadaşının bulmacasını çözmek.",
@@ -70,6 +75,7 @@ window.GOREVLER = [
   },
   {
     id: "g2-2", tema: 2, duzey: 2, ad: "Dijital sözel oyun tasarımı",
+    kazanim: ["Kolaydan zora ilerleyen bir kelime oyunu hazırlar.", "İpucundan çıkarım yapmayı gerektiren sorular yazar.", "Oyununu deneyip sonuca göre değiştirir."],
     cikti: ["OOEZO.2.2.3", "OOEZO.2.2.4", "OOEZO.2.2.5"], sure: "3 ders saati", grup: "İkili", oyunlar: [],
     malzeme: "Bilgisayar ya da tablet (sunu programı veya çevrim içi form aracı); bilgisayar yoksa kâğıt kartlarla prototip",
     amac: "Dijital bir araçla anagram, şifre ya da kelime ağı türünde yeni bir sözel oyun hazırlamak ve oyunu deneyerek kararlarını değerlendirmek.",
@@ -91,6 +97,7 @@ window.GOREVLER = [
   },
   {
     id: "g3-1", tema: 3, duzey: 1, ad: "Bulmaca çözüm günlüğü",
+    kazanim: ["Bulmacanın kurallarını doğru uygular.", "Her adımını bir ipucuna dayandırır.", "Çözümünü gerekçesiyle açıklar ve kontrol eder."],
     cikti: ["OOEZO.1.3.2", "OOEZO.1.3.3", "OOEZO.1.3.4"], sure: "2 ders saati", grup: "Bireysel", oyunlar: ["kk-sudoku", "kk-futoshiki", "kk-kendoku"],
     malzeme: "Uygulamadan basılmış bir Sudoku ve bir Futoşiki ya da Kendoku kâğıdı, iki renk kalem",
     amac: "Bulmacaları çözerken her adımı bir ipucuna dayandırmak ve bu adımları yazarak açıklamak.",
@@ -112,6 +119,7 @@ window.GOREVLER = [
   },
   {
     id: "g3-2", tema: 3, duzey: 2, ad: "Atıktan işlem oyunu",
+    kazanim: ["Tek çözümlü işlem görevleri hazırlar.", "Çözüm basamaklarını doğru sırayla yazar.", "Kendi stratejisini başkasının yoluyla karşılaştırır."],
     cikti: ["OOEZO.2.3.2", "OOEZO.2.3.4", "OOEZO.2.3.5"], sure: "3 ders saati", grup: "İkili", oyunlar: ["kk-kendoku", "kk-islem", "kk-kakuro"],
     malzeme: "Yumurta kolisi, şişe kapakları, karton, kalem (atık ya da evde bulunan malzeme)",
     amac: "Atık malzemeden bir akıl yürütme ve işlem oyunu yapmak, oyunun çözüm basamaklarını sıralayıp kendi stratejinizi açıklamak.",
@@ -133,6 +141,7 @@ window.GOREVLER = [
   },
   {
     id: "g4-1", tema: 4, duzey: 1, ad: "Hamle günlüğü",
+    kazanim: ["Strateji oyununu kurallarına uygun oynar.", "Önemli hamlelerini bir amaca bağlar.", "Maçtan sonra kendine somut bir öneri çıkarır."],
     cikti: ["OOEZO.1.4.2", "OOEZO.1.4.3", "OOEZO.1.4.4"], sure: "2 ders saati", grup: "İkili maçlar, bireysel değerlendirme", oyunlar: ["mangala", "kure", "reversi", "abluka"],
     malzeme: "Strateji oyunu takımı (Mangala, Küre, Reversi ya da Abluka), hamle günlüğü kâğıdı",
     amac: "Strateji oyununda hamlelerini önceden planlamak, kullandığın stratejiyi yazmak ve maçtan sonra değerlendirmek.",
@@ -154,6 +163,7 @@ window.GOREVLER = [
   },
   {
     id: "g4-2", tema: 4, duzey: 2, ad: "Sınıf turnuvası ve strateji raporu",
+    kazanim: ["Turnuvada eşleştirmenin ve puanlamanın nasıl yapıldığını açıklar.", "Maçını kaydeder ve dönüm noktasını bulur.", "Kendi stratejisini açılış, orta oyun ve oyun sonu olarak anlatır."],
     cikti: ["OOEZO.2.4.1", "OOEZO.2.4.2", "OOEZO.2.4.5"], sure: "3 ders saati", grup: "Bireysel (turnuva bütün sınıfla)", oyunlar: ["kure", "mangala", "pentago", "kulami"],
     malzeme: "Strateji oyunu takımları, maç kayıt kâğıdı, Sınıf Turnuvası aracı",
     amac: "Bir sınıf turnuvasında oynamak, turnuva kurallarını açıklamak, oyunlarını kaydedip kendi stratejini çözümlemek.",
@@ -175,6 +185,7 @@ window.GOREVLER = [
   },
   {
     id: "g5-1", tema: 5, duzey: 1, ad: "Hafıza kartlarımı yapıyorum",
+    kazanim: ["Hafıza oyununun kurallarını açıkça yazar.", "Açılan kartlardan kalanların yerini tahmin eder.", "İki hatırlama yolunu dener ve karşılaştırır."],
     cikti: ["OOEZO.1.5.1", "OOEZO.1.5.2", "OOEZO.1.5.3"], sure: "2 ders saati", grup: "Bireysel yapım, ikili oyun", oyunlar: ["look-look", "whatzizz"],
     malzeme: "Kartondan kesilmiş 12 kart, boya kalemleri",
     amac: "Bir hafıza oyunu kartı seti hazırlamak, oyunu oynarken kullandığın hatırlama yollarını gözlemleyip anlatmak.",
@@ -196,6 +207,7 @@ window.GOREVLER = [
   },
   {
     id: "g5-2", tema: 5, duzey: 2, ad: "Yeni bir hafıza oyunu tasarlıyorum",
+    kazanim: ["İpuçları arasında ilişki kurduran bir hafıza oyunu tasarlar.", "Oyuncuların kullandığı ipuçlarını gözlemler.", "Oyununa uygun bir hatırlama stratejisi önerir."],
     cikti: ["OOEZO.2.5.1", "OOEZO.2.5.3", "OOEZO.2.5.5"], sure: "3 ders saati", grup: "İkili", oyunlar: [],
     malzeme: "Karton, kalem, gerekirse küçük nesneler (düğme, kapak)",
     amac: "İpuçları arasında ilişki kurmayı gerektiren yeni bir hafıza oyunu tasarlamak ve kendi hatırlama stratejini geliştirmek.",
@@ -217,6 +229,7 @@ window.GOREVLER = [
   },
   {
     id: "g6-1", tema: 6, duzey: 1, ad: "Zekâ sorusu dosyam",
+    kazanim: ["Soruda verileni ve isteneni ayırt eder.", "Soruya uygun bir strateji seçip uygular.", "Çözümünü adım adım açıklar."],
     cikti: ["OOEZO.1.6.2", "OOEZO.1.6.3", "OOEZO.1.6.4"], sure: "2 ders saati", grup: "Bireysel", oyunlar: [],
     malzeme: "Öğretmenin seçtiği beş zekâ sorusu (kibrit çöpü, yalancı-doğrucu, kurt-kuzu-ot gibi), kâğıt, kalem, gerekirse kibrit çöpü ya da kürdan",
     amac: "Zekâ sorularını çözmek, her soruda kullandığın stratejiyi adlandırmak ve çözümünü adım adım açıklamak.",
@@ -238,6 +251,7 @@ window.GOREVLER = [
   },
   {
     id: "g6-2", tema: 6, duzey: 2, ad: "Kendi zekâ sorularımı yazıyorum",
+    kazanim: ["Ortak bir fikre dayanan özgün zekâ soruları yazar.", "Her sorunun tek doğru cevabı olduğunu gösterir.", "Soruları çözmek için kendi stratejisini açıklar."],
     cikti: ["OOEZO.2.6.1", "OOEZO.2.6.3", "OOEZO.2.6.4"], sure: "3 ders saati", grup: "Bireysel", oyunlar: [],
     malzeme: "Kâğıt, kalem, gerekirse kürdan ya da kâğıt kartlar",
     amac: "Birbirine bağlı, zorluğu artan üç özgün zekâ sorusu yazmak ve bu soruları çözmek için kendi stratejini açıklamak.",
@@ -255,6 +269,6 @@ window.GOREVLER = [
       { ad: "Tümdengelimsel çözüm", d1: "Çözüm anahtarı yalnızca cevabı verir.", d2: "Çözüm anahtarı adım adım akıl yürütmeyi gösterir.", d3: "Çözüm anahtarı başka cevap olmadığını da gösterir." },
       { ad: "Kendine özgü strateji", d1: "Strateji önerisi genel bir ifadedir.", d2: "Sorularına uygun bir strateji önerir.", d3: "Arkadaşının deneme notlarına göre stratejisini geliştirir." }
     ],
-    ogretmen: "Öğrenci soruları sınıfta bir \"soru bankası\" olarak toplanabilir; iyi sorular sonraki yıl Düzey I öğrencilerine verilebilir."
+    ogretmen: "Öğrenci soruları sınıfta bir \"soru bankası\" olarak toplanabilir; iyi sorular sonraki yıl yeni başlayan öğrencilere verilebilir."
   }
 ];
