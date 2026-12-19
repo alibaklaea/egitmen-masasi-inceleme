@@ -142,7 +142,10 @@ function olaylariBagla() {
 function kur(kap, veri) {
   if (!hazirla()) return false;
   R.kap = kap; R.veri = veri; kap.appendChild(R.tuval);
-  const boyut = () => { const w = kap.clientWidth, h = kap.clientHeight; if (!w || !h) return; R.renderer.setSize(w, h, false); R.tuval.style.width = "100%"; R.tuval.style.height = "100%"; R.camera.aspect = w / h; R.camera.updateProjectionMatrix(); R.cizilecek = true; };
+  const boyut = () => { const w = kap.clientWidth, h = kap.clientHeight; if (!w || !h) return; R.renderer.setSize(w, h, false); R.tuval.style.width = "100%"; R.tuval.style.height = "100%"; R.camera.aspect = w / h;
+    /* dar tahtada (telefon) yatay görüş daralır: kamera aynı yönde geri çekilir, masa ve yığın kenardan taşmaz */
+    const k = Math.max(1, (16 / 9) / (w / h) * 0.9), t = R.controls.target; R.camera.position.sub(t).setLength(12.27 * k).add(t); R.controls.update();
+    R.camera.updateProjectionMatrix(); R.cizilecek = true; };
   R.ro && R.ro.disconnect(); R.ro = new ResizeObserver(boyut); R.ro.observe(kap); boyut();
   yenidenKur(); return true;
 }

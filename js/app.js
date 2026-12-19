@@ -1401,8 +1401,15 @@
   function onizle(html, geri, baslik, digerAdres, digerAd) {
     sahne(`${demo() ? '<div class="uyari">Deneme sürümü: baskılarda DEMO filigranı bulunur. <a href="#lisans">' + (L.PLAY ? "Tam sürümü al" : "Açma kodu gir") + '</a></div>' : ""}<div class="onizleme-ust"><a class="dugme" href="${geri}">‹ Geri</a><button class="dugme ana" id="yazdirBtn">Yazdır / PDF</button>${html.includes("a4 kagit") ? `<span class="baski-sec" role="group" aria-label="Baskı rengi"><button type="button" data-renk="renkli" aria-pressed="${baskiRenkli()}">Renkli</button><button type="button" data-renk="sb" aria-pressed="${!baskiRenkli()}">Siyah-beyaz</button></span>` : ""}${digerAdres ? `<a class="dugme" href="${digerAdres}">${esc(digerAd)}</a>` : ""}<span class="not" style="align-self:center">${esc(baslik)} · Yazdırırken "Arka plan grafikleri" açık olsun.</span></div><div id="onizleme">${html}</div>`);
     $("#yazdirBtn").onclick = () => yazdir(html, html.includes("a4 yatay"));
+    onizlemeSigdir();
     $$(".baski-sec button").forEach((b) => { b.onclick = () => { yaz("baskiRenk", b.dataset.renk); yonlendir(); }; });
   }
+  // dar ekranda A4 önizleme yana kaydırılmadan okunsun: kâğıt kabın genişliğine küçültülür (yalnız ekran; baskı #baski'den)
+  function onizlemeSigdir() {
+    const k = $("#onizleme"); if (!k) return;
+    $$(".a4", k).forEach((a) => { a.style.zoom = ""; if (innerWidth > 900) return; const z = (k.clientWidth - 4) / a.offsetWidth; if (z < 1) a.style.zoom = z.toFixed(3); });
+  }
+  window.addEventListener("resize", onizlemeSigdir);
   function yazdir(html, yatay) {
     $("#baski").innerHTML = html; $("#baski").classList.toggle("demo", demo());
     let st = $("#sayfaYonu"); if (!st) { st = document.createElement("style"); st.id = "sayfaYonu"; document.head.appendChild(st); }

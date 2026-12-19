@@ -283,7 +283,7 @@ rect.dk-k { fill: transparent; cursor: pointer } rect.dk-k.sec { fill: rgba(47, 
 .an-kare { position: absolute; inset: 0 0 44px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 4%; align-items: center; padding: 4% 5%; opacity: 0; transform: translateY(12px) scale(.98); transition: opacity .55s ease, transform .55s ease; pointer-events: none }
 .an-kare.etkin { opacity: 1; transform: none; pointer-events: auto }
 .an-yazi { display: grid; gap: .5em; min-width: 0 } .an-yazi.an-genis { grid-column: 1 / -1 }
-.an-etiket { color: #e6b44f; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: clamp(.6rem, 2.2cqi, .95rem) }
+.an-etiket { color: #e6b44f; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: clamp(.78rem, 2.2cqi, .95rem) }
 .an-yazi h3 { margin: 0; font-size: clamp(1rem, 4.2cqi, 2.3rem); color: #fff } .an-yazi p { margin: 0; font-size: clamp(.75rem, 2.6cqi, 1.35rem); line-height: 1.4; color: #dfe7f1 }
 .an-soru { font-weight: 600 } .an-cevap { color: #9fe0b9 !important; font-weight: 700 } .an-ipucu { font-size: clamp(.9rem, 3.4cqi, 1.8rem) !important; color: #fff !important; font-family: var(--baslik) }
 .an-tahtasi { background: #fff; border-radius: 12px; padding: 2%; max-height: 100%; display: grid; place-items: center; min-width: 0 } .an-tahtasi svg { max-height: calc(56.25cqi - 90px); width: auto !important; max-width: 100% }
@@ -1291,3 +1291,22 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 .kur-ana .oyun-sec b { display: block; line-height: 1.2 }
 .kur-ana .oyun-sec small { display: inline; margin-right: 8px; line-height: 1.35 } .kur-ana .oyun-sec .yas-uyari:empty { display: none }
 .kur-ana .oyun-sec input[type=number] { width: 42px; padding: 0 3px }
+
+/* ---- mobil uyum (denetim 19.12.2026) ---- */
+@media (max-width: 700px) {
+  /* plan ayarları: grup başlığı alt satıra kayar, Tümü/Hiçbiri ekrandan taşmaz */
+  .kat-grup > summary { flex-wrap: wrap; gap: 6px 8px } .kat-grup > summary h3 { flex: 1 1 140px; min-width: 0 }
+  /* dokunma alanları: geri bağlantısı ve paragraf içi liste bağlantıları parmakla tutulur */
+  .oy-geri { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px 0 0 }
+  main p > a:first-child:not(.dugme), .uyari a { display: inline-block; padding: 7px 0 }
+  .veli-madde input[type=checkbox], .kh-alan input[type=checkbox], label.not input[type=checkbox] { width: 22px; height: 22px; flex: none }
+}
+@media (max-width: 760px) {
+  /* anlatım tahtası: taş kutusu sarılır (yana kaydırma yok, taşa dokununca sürükleme başlar), simgeler küçük */
+  .an-kutu { flex-wrap: wrap; justify-content: center; overflow-x: visible }
+  .an-kutu .ust-yazi { writing-mode: horizontal-tb; transform: none; flex-basis: 100%; text-align: center }
+  .an-kutu .not { flex-basis: 100% }
+  .an-kutu .an-tas { padding: 4px 6px } .an-kutu .an-ikon { width: auto !important; height: 40px; max-width: 70px }
+  /* 3B sahne telefonda daha yüksek: boş kalan yer tahtaya gelir */
+  .an-3b { aspect-ratio: 4 / 3 !important }
+}

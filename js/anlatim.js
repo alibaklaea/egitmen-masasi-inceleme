@@ -156,7 +156,7 @@
   function eq3Var() {
     if (D.id !== "equilibrio" || eq3 === false) return false;
     if (eq3 === true && G.Eq3B) return true;
-    if (eq3 === null) { eq3 = "yuk"; const sc = document.createElement("script"); sc.src = `js/eq3b.js?v=${(G.URUN || {}).surum || ""}.5`;
+    if (eq3 === null) { eq3 = "yuk"; const sc = document.createElement("script"); sc.src = `js/eq3b.js?v=${(G.URUN || {}).surum || ""}.7`;
       sc.onload = () => { eq3 = !!G.Eq3B; if (D.id === "equilibrio" && !$("#anlatim").hidden) ciz(); }; sc.onerror = () => { eq3 = false; }; document.head.appendChild(sc); }
     return false;
   }
