@@ -1761,8 +1761,15 @@
       ["Kulami", "TAZOF Kulami kurallarındaki zorunlu 8×8 tabla dizilimi (madde 4, PDF'te resim) ve puanlama maddesi. Şimdilik standart 17 tablalık geçerli bir dizilim ve standart puanlama kullanılıyor."],
       ["Pentago ve Küre", "TAZOF kural videosu bağlantısı yok."],
     ];
-    const metin = ["EĞİTMEN MASASI · EKSİK BİLGİ LİSTESİ", "", ...genelEksik.map(([a, b]) => `- ${a}: ${b}`), "", ...L.map((o) => `- ${o.ad} (${KAT[o.kat].kisa}): ${o.eksik || (!gorseller(o).length ? "Görsel yok." : "Bilgi teyit edilmeli.")}`)].join("\n");
+    // etkinlik kâğıdı olmayan oyunlar (kâğıt-kalem bulmacaları kendi sayfalarında): veriden hesaplanır
+    const kagitsiz = tumOyunlar().filter((o) => o.kat !== "kagit" && !PLAN.etkVar(o.id));
+    const yapilacak = [
+      ["Etkinlik kâğıtları", kagitsiz.length ? `${kagitsiz.length} oyunun kâğıdı yok: ${kagitsiz.map((o) => o.ad).join(", ")}. Kâğıt yazmak için her oyunun kutu içeriği ve kuralı (parça sayısı, kart/görev listesi) gerekiyor.` : "Bütün oyunların kâğıdı var."],
+      ["Anlatım tahtası", "Reversi'de taş kutusundan seçip kareye dokununca taş konduğu denenmeli (yeni çizimden sonra elle denenmedi)."],
+    ];
+    const metin = ["EĞİTMEN MASASI · EKSİK BİLGİ LİSTESİ", "", "YAPILACAK İŞLER", ...yapilacak.map(([a, b]) => `- ${a}: ${b}`), "", ...genelEksik.map(([a, b]) => `- ${a}: ${b}`), "", ...L.map((o) => `- ${o.ad} (${KAT[o.kat].kisa}): ${o.eksik || (!gorseller(o).length ? "Görsel yok." : "Bilgi teyit edilmeli.")}`)].join("\n");
     sahne(`<div class="sayfa-ust"><div><h1>Eksik bilgiler</h1><p>Kuralına, kutu içeriğine ya da görseline ulaşılamayan oyunlar. Bilgiler tamamlandıkça oyunlar güncellenir.</p></div><button class="dugme" id="eksikKopya">Listeyi kopyala</button></div>
+      <div class="kart" style="margin-bottom:14px"><h2>Yapılacak işler</h2><ul>${yapilacak.map(([a, b]) => `<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join("")}</ul></div>
       <div class="kart"><h2>Öncelikli</h2><ul>${genelEksik.map(([a, b]) => `<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join("")}</ul></div>
       <div class="izgara" style="margin-top:14px">${L.map((o) => `<a class="kart" href="#oyun/${o.id}" style="text-decoration:none;color:inherit"><div class="dugmeler" style="gap:6px">${rozetKat(o.kat)}<span class="rozet ${o.bilgi}">${BILGI[o.bilgi]}</span>${!gorseller(o).length ? '<span class="rozet eksik">görsel yok</span>' : ""}</div><h3 style="margin:6px 0">${esc(o.ad)}</h3><p class="not">${esc(o.eksik || (!gorseller(o).length ? "Görsel yok." : "Bilgi teyit edilmeli."))}</p></a>`).join("")}</div>`);
     $("#eksikKopya").onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(metin) : Promise.reject()).then(() => bildir("Liste kopyalandı."), () => indir("eksik-bilgiler.txt", metin, "text/plain")); };
