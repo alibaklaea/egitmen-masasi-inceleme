@@ -1749,7 +1749,6 @@
     const L = tumOyunlar().filter((o) => o.bilgi !== "tam" || !gorseller(o).length);
     const genelEksik = [
       ["Kulami", "TAZOF Kulami kurallarındaki zorunlu 8×8 tabla dizilimi (madde 4, PDF'te resim) ve puanlama maddesi. Şimdilik standart 17 tablalık geçerli bir dizilim ve standart puanlama kullanılıyor."],
-      ["Motif", "Parça şekilleri ve sayısı, tabla ızgarası, örnek şekil kartları. Gelince Motif etkinlik kâğıtları ve dokunmatik etkinlikler üretilecek."],
       ["Pentago ve Küre", "TAZOF kural videosu bağlantısı yok."],
     ];
     const metin = ["EĞİTMEN MASASI · EKSİK BİLGİ LİSTESİ", "", ...genelEksik.map(([a, b]) => `- ${a}: ${b}`), "", ...L.map((o) => `- ${o.ad} (${KAT[o.kat].kisa}): ${o.eksik || (!gorseller(o).length ? "Görsel yok." : "Bilgi teyit edilmeli.")}`)].join("\n");

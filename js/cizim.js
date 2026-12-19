@@ -284,8 +284,79 @@
     return `<svg viewBox="0 0 ${W + 4} ${H + 4}" style="width:${boy};display:block;margin:auto" role="img" aria-label="bulmaca">${h}</svg>`;
   }
 
+  // ---------- Mastermind ----------
+  // sifre: renk dizinleri (null: gizli) · satir: [{t, k, b}] tahmin + kırmızı/beyaz ipucu · sec: A-D seçenek şifreleri
+  const MM_R = [["#1e88e5", "M"], ["#2a9d4b", "Y"], ["#f6c90e", "S"], ["#f77f00", "T"], ["#7b3fd1", "O"], ["#e91e8c", "P"], ["#8d5524", "K"], ["#283593", "L"]];
+  const MM_AD = "M mavi · Y yeşil · S sarı · T turuncu · O mor · P pembe · K kahverengi · L lacivert";
+  function mastermind(t, boy, renk) {
+    const P = 26, A = 6, sol = 50, gen = sol + 5 * (P + A) + 100; let y = 8, h = "";
+    const piyon = (x, yy, c) => { if (c == null) return `<rect x="${x - P / 2 + 2}" y="${yy - P / 2 + 2}" width="${P - 4}" height="${P - 4}" rx="5" fill="${renk ? "#5a6170" : "#ddd"}"/><text x="${x}" y="${yy + 6}" text-anchor="middle" font-size="16" font-weight="800" fill="${renk ? "#fff" : "#000"}">?</text>`;
+      const [f, ha] = MM_R[c]; return `<circle cx="${x}" cy="${yy}" r="${P / 2 - 1}" fill="${renk ? f : "#fff"}" stroke="#222" stroke-width="1.3"/>` + (renk ? `<circle cx="${x - 4}" cy="${yy - 4}" r="3" fill="#fff" opacity=".35"/>` : `<text x="${x}" y="${yy + 5}" text-anchor="middle" font-size="13" font-weight="800">${ha}</text>`); };
+    const sira = (L, etiket, ipucu) => { h += `<text x="${sol - 10}" y="${y + P / 2 + 5}" text-anchor="end" font-size="13" font-weight="700" fill="#333">${etiket}</text>`;
+      L.forEach((c, i) => { h += piyon(sol + i * (P + A) + P / 2, y + P / 2, c); });
+      if (ipucu) { const x0 = sol + 5 * (P + A) + 6; let j = 0;
+        for (let i = 0; i < 5; i++) { const tur = i < ipucu.k ? "k" : i < ipucu.k + ipucu.b ? "b" : ""; const cx = x0 + (j % 3) * 13 + 6, cy = y + 6 + Math.floor(j / 3) * 13; j++;
+          h += tur === "k" ? `<circle cx="${cx}" cy="${cy}" r="5" fill="${renk ? "#d62828" : "#000"}" stroke="#222"/>` : tur === "b" ? `<circle cx="${cx}" cy="${cy}" r="5" fill="#fff" stroke="#222" stroke-width="1.3"/>` : `<circle cx="${cx}" cy="${cy}" r="2" fill="#999"/>`; }
+        h += `<text x="${x0 + 46}" y="${y + P / 2 + 4}" font-size="11" fill="#333">${ipucu.k}K ${ipucu.b}B</text>`; }
+      y += P + 8; };
+    if (t.sifre !== undefined) { sira(t.sifre || [null, null, null, null, null], "Şifre"); h += `<path d="M6 ${y - 3}H${gen - 6}" stroke="#999" stroke-dasharray="4 3"/>`; y += 6; }
+    (t.satir || []).forEach((s, i) => sira(s.t, (i + 1) + ".", s.k != null ? s : null));
+    if (t.sec) { y += 4; t.sec.forEach((s, i) => sira(s, "ABCD"[i])); }
+    if (!renk) { h += `<text x="6" y="${y + 8}" font-size="10" fill="#333">${MM_AD}</text>`; y += 14; }
+    return `<svg viewBox="0 0 ${gen} ${y + 4}" style="width:${boy};max-width:640px;display:block;margin:auto" role="img" aria-label="Mastermind">${h}</svg>`;
+  }
+
+  // ---------- Qwirkle ----------
+  // tas: [satır, sütun, renk, şekil] · yeni: yeni konan taşlar (halkalı) · el: elindeki taş · harf: [satır, sütun, "A"] aday kareler · yildiz: [satır, sütun]
+  const QW_R = [["#d62828", "K"], ["#f77f00", "T"], ["#f6c90e", "S"], ["#2a9d4b", "Y"], ["#1e88e5", "M"], ["#7b3fd1", "O"]];
+  const QW_SEKIL = ["daire", "kare", "baklava", "yıldız", "yonca", "çarpı yıldız"];
+  function qwSekil(sk, x, y, a, f) {
+    const s = `fill="${f}" stroke="#111" stroke-width=".8"`;
+    if (sk === 0) return `<circle cx="${x}" cy="${y}" r="${a * 0.8}" ${s}/>`;
+    if (sk === 1) return `<rect x="${x - a * 0.72}" y="${y - a * 0.72}" width="${a * 1.44}" height="${a * 1.44}" ${s}/>`;
+    if (sk === 2) return `<path d="M${x} ${y - a}L${x + a * 0.8} ${y}L${x} ${y + a}L${x - a * 0.8} ${y}Z" ${s}/>`;
+    if (sk === 3) { let d = ""; for (let i = 0; i < 16; i++) { const r = i % 2 ? a * 0.45 : a, q = (i * Math.PI) / 8; d += (i ? "L" : "M") + (x + r * Math.sin(q)).toFixed(1) + " " + (y - r * Math.cos(q)).toFixed(1); } return `<path d="${d}Z" ${s}/>`; }
+    if (sk === 4) { const r = a * 0.42, o = a * 0.45; return [[0, -o], [o, 0], [0, o], [-o, 0]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="${r}" ${s}/>`).join("") + `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`; }
+    let d = ""; for (let i = 0; i < 8; i++) { const r = i % 2 ? a * 0.3 : a, q = (i * Math.PI) / 4 + Math.PI / 4; d += (i ? "L" : "M") + (x + r * Math.sin(q)).toFixed(1) + " " + (y - r * Math.cos(q)).toFixed(1); } return `<path d="${d}Z" ${s}/>`;
+  }
+  function qwTas(x, y, K, rk, sk, renk) {
+    return `<rect x="${x + 1.5}" y="${y + 1.5}" width="${K - 3}" height="${K - 3}" rx="4" fill="${renk ? "#1b1b1b" : "#fff"}" stroke="#111" stroke-width="1"/>` + qwSekil(sk, x + K / 2, y + K / 2, K * 0.34, renk ? QW_R[rk][0] : "#fff")
+      + (renk ? "" : `<text x="${x + K - 5}" y="${y + K - 4}" text-anchor="middle" font-size="9" font-weight="800">${QW_R[rk][1]}</text>`);
+  }
+  function qwirkle(t, boy, renk) {
+    const K = 30, [sat, sut] = t.n, sol = 18, ust = 16, W = sol + sut * K, H = ust + sat * K; let h = `<rect x="${sol}" y="${ust}" width="${sut * K}" height="${sat * K}" fill="${renk ? "#eef0e6" : "#fff"}"/>`;
+    for (let r = 0; r <= sat; r++) h += `<path d="M${sol} ${ust + r * K}H${W}" stroke="#ccc" stroke-width=".6"/>`;
+    for (let c = 0; c <= sut; c++) h += `<path d="M${sol + c * K} ${ust}V${H}" stroke="#ccc" stroke-width=".6"/>`;
+    for (let c = 0; c < sut; c++) h += `<text x="${sol + c * K + K / 2}" y="11" text-anchor="middle" font-size="10" font-weight="700" fill="#333">${HARF[c] || ""}</text>`;
+    for (let r = 0; r < sat; r++) h += `<text x="8" y="${ust + r * K + K / 2 + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#333">${r + 1}</text>`;
+    t.tas.forEach(([r, c, rk, sk]) => { h += qwTas(sol + c * K, ust + r * K, K, rk, sk, renk); });
+    (t.yeni || []).forEach(([r, c]) => { h += `<rect x="${sol + c * K - 1}" y="${ust + r * K - 1}" width="${K + 2}" height="${K + 2}" rx="6" fill="none" stroke="${renk ? "#0b8a3e" : "#000"}" stroke-width="3"/>`; });
+    (t.harf || []).forEach(([r, c, l]) => { h += `<rect x="${sol + c * K + 3}" y="${ust + r * K + 3}" width="${K - 6}" height="${K - 6}" rx="5" fill="${renk ? "#fff3c4" : "#fff"}" stroke="${renk ? "#e8590c" : "#000"}" stroke-width="1.6" stroke-dasharray="3 2"/><text x="${sol + c * K + K / 2}" y="${ust + r * K + K / 2 + 6}" text-anchor="middle" font-size="16" font-weight="800" fill="${renk ? "#c2410c" : "#000"}">${l}</text>`; });
+    (t.yildiz || []).forEach(([r, c]) => { h += `<rect x="${sol + c * K + 3}" y="${ust + r * K + 3}" width="${K - 6}" height="${K - 6}" rx="5" fill="none" stroke="${renk ? "#e8590c" : "#000"}" stroke-width="1.6" stroke-dasharray="3 2"/><text x="${sol + c * K + K / 2}" y="${ust + r * K + K / 2 + 6}" text-anchor="middle" font-size="17" fill="${renk ? "#e8590c" : "#000"}">★</text>`; });
+    let gen = W + 6;
+    if (t.el) { const x = W + 22; h += `<text x="${x + K / 2}" y="${ust + 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#333">Elindeki</text>` + qwTas(x, ust + 16, K, t.el[0], t.el[1], renk); gen = x + K + 10; }
+    return `<svg viewBox="0 0 ${gen} ${H + 4}" style="width:${boy};max-width:560px;display:block;margin:auto" role="img" aria-label="Qwirkle tablosu">${h}</svg>`;
+  }
+
+  // ---------- Six (altıgen taşlar; eksenel koordinat q, r) ----------
+  // tas: [q, r, "S" | "K"] siyah / kırmızı · harf: [q, r, "A"] aday yerler
+  function six(t, boy, renk) {
+    const R = 15, w = Math.sqrt(3) * R, L = t.tas.concat(t.harf || []);
+    const X = (q, r) => w * (q + r / 2), Y = (q, r) => 1.5 * R * r;
+    const xs = L.map(([q, r]) => X(q, r)), ys = L.map(([q, r]) => Y(q, r)), x0 = Math.min(...xs) - w, y0 = Math.min(...ys) - 2 * R;
+    const gen = Math.max(...xs) - x0 + w, yuk = Math.max(...ys) - y0 + 2 * R;
+    const alti = (q, r) => { const cx = X(q, r) - x0, cy = Y(q, r) - y0; let d = ""; for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + (i * Math.PI) / 3; d += (i ? "L" : "M") + (cx + (R - 0.6) * Math.cos(a)).toFixed(1) + " " + (cy + (R - 0.6) * Math.sin(a)).toFixed(1); } return [d + "Z", cx, cy]; };
+    let h = "";
+    t.tas.forEach(([q, r, k]) => { const [d] = alti(q, r); h += `<path d="${d}" fill="${k === "S" ? (renk ? "#1b1b1b" : "#111") : renk ? "#d62828" : "#fff"}" stroke="${renk ? "#555" : "#000"}" stroke-width="1.2"/>`; });
+    (t.harf || []).forEach(([q, r, l]) => { const [d, cx, cy] = alti(q, r); h += `<path d="${d}" fill="${renk ? "#fff3c4" : "#fff"}" stroke="${renk ? "#e8590c" : "#000"}" stroke-width="1.4" stroke-dasharray="3 2"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${renk ? "#c2410c" : "#000"}">${l}</text>`; });
+    return `<svg viewBox="0 0 ${gen} ${yuk}" style="width:${boy};max-width:460px;display:block;margin:auto" role="img" aria-label="Six taşları">${h}</svg>`;
+  }
+
   function tahta(t, boy, renk) {
     if (!t) return "";
+    if (t.tur === "mm") return mastermind(t, boy, renk);
+    if (t.tur === "qw") return qwirkle(t, boy, renk);
+    if (t.tur === "six") return six(t, boy, renk);
     if (t.tur === "kk") return kkSVG(t, boy, renk);
     if (t.tur === "mo" || t.tur === "mos") return motif(t, boy, renk);
     if (t.tur === "e") return eqTahta(t, boy, renk);
