@@ -1,6 +1,8 @@
 {
-  // Cloudflare yayını. Derleme komutu yalnız site dosyalarını dist/ klasörüne kopyalar,
+  // Cloudflare yayını: tasarim-ve-veri dalına gönderilen her commit kendiliğinden derlenip yayına çıkar
+  // (Workers Builds). Derleme komutu Cloudflare ayarlarında; yalnız site dosyalarını dist/ klasörüne kopyalar,
   // yayına yalnız dist/ gider (.git, araclar, tasks asla gitmez):
+  // Kök dizine yeni dosya eklenirse oradaki listeye de eklenmeli:
   //   mkdir -p dist && cp -r index.html sw.js css font img indir js veri dist/
   "name": "egitmen-masasi",
   "compatibility_date": "2026-12-16",
