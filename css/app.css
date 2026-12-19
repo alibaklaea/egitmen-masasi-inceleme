@@ -1336,3 +1336,4 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 /* oyun kuralları: sayfa içi panel (eylem düğmelerinin altında açılır, içeriği aşağı iter) */
 .iki[hidden] { display: none } .kural-panel { margin-bottom: 14px } .kp-ust { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px } .kp-ust h2 { margin: 0 }
 .kp-liste { columns: 2 420px; column-gap: 32px; margin: 0; line-height: 1.45 } .kp-liste li { break-inside: avoid }
+.ok-simge { flex: none; vertical-align: -3px } .dugme:has(> .ok-simge), .oy-geri:has(> .ok-simge) { gap: 6px } .oy-geri { display: inline-flex; align-items: center }
