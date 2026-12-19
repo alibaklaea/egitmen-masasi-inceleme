@@ -336,20 +336,21 @@
     const yeni = mod === "yeni" || !sinif(), s = yeni ? { id: "s" + Date.now().toString(36), ad: "", ayar: yeniAyar() } : JSON.parse(JSON.stringify(sinif()));
     const A = s.ayar, g = genel(); A.sikistir = A.sikistir || "hayir";
     // yeni sınıfta varsayılan oyunlar yılın ders saatine sığacak kadar seçilir (ilk açılışta "sığmıyor" uyarısı görülmesin)
-    if (yeni) { const sec = []; A.secili.forEach((id) => { const den = [...sec, id]; if (!PLAN.ihtiyac({ ...A, secili: den }, TAKVIM).sigmayan.length) sec.push(id); }); if (sec.some((id) => (oyun(id) || {}).kat === "turnuva")) { const cik = A.secili.filter((id) => !sec.includes(id)); A.secili = sec; if (cik.length) setTimeout(() => bildir(`${cik.length} oyun yılın ders saatine sığmadığı için seçimden çıkarıldı. İsterseniz aşağıdan yeniden seçebilirsiniz.`), 300); } }
+    if (yeni) { const sec = []; A.secili.forEach((id) => { const den = [...sec, id]; if (!PLAN.ihtiyac({ ...A, secili: den }, TAKVIM).sigmayan.length) sec.push(id); }); if (sec.some((id) => (oyun(id) || {}).kat === "turnuva")) { const cik = A.secili.filter((id) => !sec.includes(id)); A.secili = sec; if (cik.length) setTimeout(() => bildir(`${cik.length} oyun yılın ders saatine sığmadığı için seçimden çıkarıldı. İsterseniz Oyunlar sekmesinden yeniden seçebilirsiniz.`), 300); } }
     const radyo = (ad, deger, baslik, kisa, uzun) => `<label class="secim"><input type="radio" name="${ad}" value="${deger}"${A[ad] === deger ? " checked" : ""}><span><b>${baslik}</b><small>${kisa}</small>${uzun ? `<details class="secim-bilgi"><summary aria-label="Ayrıntı">?</summary><small>${uzun}</small></details>` : ""}</span></label>`;
-    const bolum = (n, baslik) => `<h2 id="kurB${n}">${n}. ${baslik}</h2>`;
+    // sekme takımı: L = [id, düğme içeriği, panel içeriği]; gizli paneldeki alanlar da formda kalır, kaydedilir
+    const sekmeler = (sinifAd, etiket, L) => `<div class="${sinifAd}" role="tablist" aria-label="${etiket}">${L.map(([id, ad], i) => `<button type="button" role="tab" id="sek-${id}" aria-controls="pan-${id}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ""}>${ad}</button>`).join("")}</div>${L.map(([id, , ic], i) => `<div class="kur-panel" role="tabpanel" id="pan-${id}" aria-labelledby="sek-${id}"${i ? " hidden" : ""}>${ic}</div>`).join("")}`;
     const oyunSatir = (o) => `<label title="${esc(o.amac || "")}"><input type="checkbox" name="oyun" value="${o.id}"${A.secili.includes(o.id) ? " checked" : ""}>${gorseller(o).length ? `<img src="${esc(gorseller(o)[0])}" alt="">` : `<span class="mini-yok">görsel<br>yok</span>`}
       <span><b>${esc(o.ad)}</b>${o.favori ? ' <span class="rozet kk">favori</span>' : ""}<small>${esc(o.oyuncu)} kişi · ${esc(o.yas)}</small><small class="yas-uyari" data-yas="${esc(o.id)}"></small><small class="saat" data-saat="${o.id}"></small>
       <small>Set: <input type="number" min="1" max="20" name="set-${o.id}" value="${A.setler[o.id] || 2}" onclick="event.stopPropagation()"></small></span></label>`;
-    // gruplar açılır-kapanır: sayfa 58 kartla uzamasın; Turnuva (yılın omurgası) açık başlar, başlıkta seçili sayısı görünür
-    const katlar = Object.keys(KAT).map((k, i) => { const L = tumOyunlar().filter((o) => o.kat === k);
-      return `<details class="kat-grup"${i === 0 ? " open" : ""}><summary class="kat-baslik">${rozetKat(k)}<h3>${esc(KAT[k].ad)}</h3><span class="kat-say" data-kat-say="${k}"></span><button type="button" class="dugme kucuk" data-tum="${k}">Tümü</button><button type="button" class="dugme kucuk" data-hic="${k}">Hiçbiri</button></summary><p class="not" style="margin:0 0 8px">${esc(KAT[k].aciklama)}</p><div class="oyun-sec">${L.map(oyunSatir).join("")}</div></details>`; }).join("");
+    // oyun grupları alt sekmede: sayfa 58 kartla uzamasın; Turnuva (yılın omurgası) açık başlar, sekmede seçili sayısı görünür
+    const katlar = sekmeler("kur-alt", "Oyun grupları", Object.keys(KAT).map((k) => [`kat-${k}`, `${rozetKat(k)}<span class="kat-say" data-kat-say="${k}"></span>`,
+      `<div class="kat-baslik"><h3>${esc(KAT[k].ad)}</h3><button type="button" class="dugme kucuk" data-tum="${k}">Tümünü seç</button><button type="button" class="dugme kucuk" data-hic="${k}">Hiçbirini seçme</button></div><p class="not" style="margin:0 0 8px">${esc(KAT[k].aciklama)}</p><div class="oyun-sec">${tumOyunlar().filter((o) => o.kat === k).map(oyunSatir).join("")}</div>`]));
     sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${yeni ? "Yeni sınıf" : "Plan ayarları"}</div><h1>${yeni ? "Yıllık planınızı kuralım" : esc(s.ad) + " · plan ayarları"}</h1><p>Seçimlerinize göre yıllık plan, günlük planlar ve etkinlik kâğıtları kendiliğinden hazırlanır. İstediğiniz zaman değiştirebilirsiniz.</p></div></div>
     <form id="kur" class="kur-duzen">
       <div class="kart kur-ana">
-      ${bolum(1, "Sınıf bilgileri")}
-      <div class="form">
+      ${sekmeler("kur-sekme", "Plan ayarları bölümleri", [
+        ["bilgi", "<span>1</span>Sınıf bilgileri", `<div class="form">
         <label>Sınıf / grup adı <small class="zorunlu">(zorunlu)</small><input name="ad" aria-required="true" aria-describedby="adHata" placeholder="Örn. 3-A ya da Turnuva grubu" value="${esc(s.ad)}"><small class="alan-hata" id="adHata" hidden>Sınıfa bir ad verin; örneğin 3-A.</small></label>
         <label>Sınıf düzeyi<select name="sinifSeviye">${["Okul öncesi", "1", "2", "3", "4", "5", "6", "7", "8"].map((x) => `<option value="${x}"${A.sinifSeviye === x ? " selected" : ""}>${x === "Okul öncesi" ? x : x + ". sınıf"}</option>`).join("")}</select></label>
         <label>Maarif programı (MEB okulları için)<select name="programDuzey">${[["", "Kapalı"], ["oto", "Sınıf düzeyine göre (5-6: Düzey I, 7-8: Düzey II)"], ["1", "Düzey I (başlangıç ve orta)"], ["2", "Düzey II (ileri)"]].map(([v, t]) => `<option value="${v}"${(A.programDuzey === "yok" ? "" : A.programDuzey || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
@@ -358,37 +359,40 @@
         <label>Bir ders kaç dakika?<input name="dk" type="number" min="20" max="90" value="${A.dk}"></label>
         <label>Okul adı (kâğıtlarda yazar)<input name="okul" value="${esc(g.okul)}"></label>
         <label>Öğretmen adı (günlük planda)<input name="ogretmen" value="${esc(g.ogretmen)}"></label>
-      </div>
-      <div class="kur-ikili"><section>${bolum(2, "Oyunları nasıl öğreteceksiniz?")}
+      </div>`],
+        ["duzen", "<span>2</span>Ders düzeni", `<div class="kur-ikili"><section><h2>Oyunları nasıl öğreteceksiniz?</h2>
       <div class="secim-kart">${radyo("bicim", "istasyon", "İstasyon (masa) düzeni", "4 kişilik masalar sırayla döner.", "Sınıf 4 kişilik masalara ayrılır; konu masası öğretmenin yanında, öteki masalarda öğrenilmiş oyunlar ve etkinlikler. Masalar belli aralıklarla döner. Kalabalık sınıf ve az oyun seti için.")}
         ${radyo("bicim", "tek", "Bütün sınıf aynı oyun", "Herkes eşleşip aynı oyunu oynar.", "Herkes eşleşip aynı oyunu oynar. Set yetmezse fazla öğrenciler hakem/gözlemci olur ve rol değiştirilir.")}</div>
-      </section><section>${bolum(3, "Hafta düzeni")}
+      </section><section><h2>Hafta düzeni</h2>
       <div class="secim-kart">${radyo("model", "ikili", "Turnuva + grup oyunu", "Her hafta bir turnuva/strateji oyunu, yanında grup oyunu.", "Haftanın ana konusu turnuva oyunu ya da strateji oyunu; yanında 4 kişilik bir grup oyunu. 2 saatte ikinci saat grup oyununa ayrılır.")}
         ${radyo("model", "tek", "Her hafta tek oyun", "Hafta tek oyuna ayrılır; daha çok taktik sığar.", "Hafta tek oyuna ayrılır; grup oyunları ayrı haftalara yerleşir. 2+ saatlik derslerde ikinci saate bir taktik daha eklenir, daha çok taktik sığar.")}</div></section></div>
-      ${bolum(4, "Öğreteceğiniz oyunlar")}
-      <p class="not">Sıralama: önce turnuva oyunları (her aya iki oyun), sonra iki kişilik strateji oyunları; aralara grup ve tek kişilik oyunlar. "Set" o oyundan kaç takımınız olduğunu gösterir (istasyon ve eşleşme düzeni buna göre kurulur).</p>
-      ${katlar}
-      <div class="uyari">Listede olmayan bir oyun mu öğreteceksiniz? <a href="#ekle">Diğer oyun ekle</a> sayfasından kurallarını ve görsellerini girin; oyun bu listeye gelir ve ders planına dönüşür.</div>
-      <div class="kur-ikili"><section>${bolum(5, "Ders saati yetmezse")}
+      <section><h2>Ders saati yetmezse</h2>
       <p class="not">Her konu (tanışma, kurallar, her taktik) bir ders saati ister. Seçtikleriniz yılınıza sığmazsa ne yapalım?</p>
       <div class="secim-kart">${radyo("sikistir", "hayir", "Sıkıştırma", "Her konu kendi ders saatinde.", "Her konu kendi ders saatinde işlenir; sığmayan konular yıllık planın altında listelenir.")}
         ${radyo("sikistir", "taktik", "Yalnız taktikleri sıkıştır", "Bir oyunun iki taktiği tek derste.", "Aynı oyunun iki taktiği tek ders saatinde işlenir. Tanışma ve kural dersleri tek kalır.")}
-        ${radyo("sikistir", "hepsi", "İki konu tek saatte", "Konular ikişer birleşir.", "Sığana kadar konular ikişer birleşir (örneğin tanışma + kurallar). Günlük plan iki konuyu kısaltılmış sürelerle verir.")}</div></section>
-      <section>${bolum(6, "Ders günleri ve veli bilgi notu")}
-      <p class="not">Bu grupla hangi günler dersiniz var? O günlerin akşamı saat 20.00'de veli notu hatırlatılır; o günün çalışmaları kendiliğinden listelenir.</p>
+        ${radyo("sikistir", "hepsi", "İki konu tek saatte", "Konular ikişer birleşir.", "Sığana kadar konular ikişer birleşir (örneğin tanışma + kurallar). Günlük plan iki konuyu kısaltılmış sürelerle verir.")}</div></section>`],
+        ["oyunlar", "<span>3</span>Oyunlar", `<p class="not">Sıralama: önce turnuva oyunları (her aya iki oyun), sonra iki kişilik strateji oyunları; aralara grup ve tek kişilik oyunlar. "Set" o oyundan kaç takımınız olduğunu gösterir (istasyon ve eşleşme düzeni buna göre kurulur).</p>
+      ${katlar}
+      <div class="uyari">Listede olmayan bir oyun mu öğreteceksiniz? <a href="#ekle">Diğer oyun ekle</a> sayfasından kurallarını ve görsellerini girin; oyun bu listeye gelir ve ders planına dönüşür.</div>`],
+        ["gunler", "<span>4</span>Ders günleri ve veli", `<p class="not">Bu grupla hangi günler dersiniz var? O günlerin akşamı saat 20.00'de veli notu hatırlatılır; o günün çalışmaları kendiliğinden listelenir.</p>
       <div class="gun-sec">${["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"].map((g, i) => `<label><input type="checkbox" name="gun" value="${i + 1}"${(A.gunler || []).includes(i + 1) ? " checked" : ""}><span>${g}</span></label>`).join("")}</div>
       <div class="form" style="margin-top:12px">
         <label style="grid-column:1/-1">Veli listesi <small class="not">(her satıra: Öğrenci adı ; Veli adı ; Telefon — Excel'den kopyalayıp yapıştırabilirsiniz)</small><textarea name="veliler" placeholder="Ayşe Yılmaz ; Fatma Yılmaz ; 0532 111 22 33">${esc((s.veliler || []).map((x) => [x.ogrenci, x.veli, x.tel].join(" ; ")).join("\n"))}</textarea></label>
         <label style="grid-column:1/-1">WhatsApp veli grubunun adı <small class="not">(isteğe bağlı, hatırlatma için)</small><input name="grupAdi" value="${esc(s.grupAdi || "")}" placeholder="Örn. 4-B Akıl Oyunları Velileri"></label>
-      </div></section></div>
+      </div>`],
+      ])}
       </div>
       <aside class="kur-yan" aria-label="Plan özeti">
-      <nav class="kur-adim" aria-label="Bölümler">${["Sınıf bilgileri", "Öğretim biçimi", "Hafta düzeni", "Oyunlar", "Ders saati yetmezse", "Ders günleri ve veli"].map((x, i) => `<button type="button" data-git="kurB${i + 1}"><span>${i + 1}</span>${x}</button>`).join("")}</nav>
       <div class="saat-ozet" id="saatOzet"><div class="ozet-baslik">Ders saati özeti</div><div id="saatOzetIc" style="display:contents"></div><span class="dugmeler"><button class="dugme ana" type="submit">Planı oluştur</button>${!yeni ? `<button class="dugme" type="button" id="sinifSil">Bu sınıfı sil</button>` : ""}</span></div>
       </aside>
     </form>`);
     const f = $("#kur");
-    f.onclick = (e) => { const t = e.target, git = t.closest("[data-git]"); if (git) { const h = document.getElementById(git.dataset.git); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); return; } if (t.dataset.tum || t.dataset.hic) { e.preventDefault(); /* başlıktaki düğme grubu açıp kapatmasın */ const k = t.dataset.tum || t.dataset.hic; tumOyunlar().filter((o) => o.kat === k).forEach((o) => { const c = f.querySelector(`input[name=oyun][value="${o.id}"]`); if (c) c.checked = !!t.dataset.tum; }); } };
+    const sekmeAc = (b) => $$("[role=tab]", b.parentElement).forEach((x) => { const ac = x === b; x.setAttribute("aria-selected", ac); x.tabIndex = ac ? 0 : -1; document.getElementById(x.getAttribute("aria-controls")).hidden = !ac; });
+    // bir alanın bulunduğu sekme(ler)i aç: hata gizli sekmede kalmasın
+    const alaniGoster = (el) => { for (let p = el.closest("[role=tabpanel]"); p; p = p.parentElement.closest("[role=tabpanel]")) sekmeAc(document.getElementById(p.getAttribute("aria-labelledby"))); };
+    f.addEventListener("invalid", (e) => { if (e.target === f.querySelector("input:invalid, select:invalid")) alaniGoster(e.target); }, true);
+    f.onkeydown = (e) => { const b = e.target.closest("[role=tab]"), yon = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!b || !yon) return; e.preventDefault(); const T = $$("[role=tab]", b.parentElement), h = T[(T.indexOf(b) + yon + T.length) % T.length]; sekmeAc(h); h.focus(); };
+    f.onclick = (e) => { const t = e.target, sk = t.closest("[role=tab]"); if (sk) { sekmeAc(sk); return; } if (t.dataset.tum || t.dataset.hic) { const k = t.dataset.tum || t.dataset.hic; tumOyunlar().filter((o) => o.kat === k).forEach((o) => { const c = f.querySelector(`input[name=oyun][value="${o.id}"]`); if (c) c.checked = !!t.dataset.tum; }); } };
     // formdaki seçimlerden ayar (kaydetmeden)
     const formAyar = () => { const v = new FormData(f), a = { ...A, sinifSeviye: v.get("sinifSeviye"), programDuzey: v.get("programDuzey") || "", mevcut: +v.get("mevcut") || 24, saat: +v.get("saat") || 1, dk: +v.get("dk") || 40, bicim: v.get("bicim"), model: v.get("model"), sikistir: v.get("sikistir") || "hayir", secili: v.getAll("oyun"), gunler: v.getAll("gun").map(Number) };
       a.setler = {}; tumOyunlar().forEach((o) => { const n = +v.get("set-" + o.id); if (n) a.setler[o.id] = n; }); return a; };
@@ -400,7 +404,7 @@
       // yaş uyarısı: sınıf düzeyinin yaşı (1. sınıf ≈ 6-7) oyunun önerilen yaşından küçükse
       const sinifYas = parseInt(a.sinifSeviye, 10) ? parseInt(a.sinifSeviye, 10) + 6 : 5;
       $$("[data-yas]", f).forEach((el) => { const o = oyun(el.dataset.yas), y = parseInt(String((o || {}).yas || ""), 10); el.textContent = y && sinifYas < y ? `⚠ önerilen yaş ${o.yas}` : ""; });
-      $$("[data-kat-say]", f).forEach((el) => { const L = tumOyunlar().filter((o) => o.kat === el.dataset.katSay), n = L.filter((o) => (f.querySelector(`input[name=oyun][value="${o.id}"]`) || {}).checked).length; el.textContent = `${n}/${L.length} seçili`; el.classList.toggle("bos", !n); });
+      $$("[data-kat-say]", f).forEach((el) => { const L = tumOyunlar().filter((o) => o.kat === el.dataset.katSay), n = L.filter((o) => (f.querySelector(`input[name=oyun][value="${o.id}"]`) || {}).checked).length; el.textContent = `${n}/${L.length}`; el.title = `${n} oyun seçili`; el.classList.toggle("bos", !n); });
       $$("[data-saat]", f).forEach((el) => { const o = oyun(el.dataset.saat), n = PLAN.oyunSaati(o, a); el.textContent = o.kat === "kagit" ? "haftanın ilk dersinde 5-10 dk ısınma" : o.kat === "grup" && a.model === "ikili" ? "grup oyunu saatinde" : `${n} ders saati`; });
       const durum = I.sigmayan.length ? `<div class="kirmizi"><b>${I.sigmayan.length} konu sığmıyor</b><span>${a.sikistir === "hayir" ? `${I.eksik} ders saati eksik` : `sıkıştırmayla ${I.birlesen} ders birleşti, yine de sığmıyor`}</span></div>`
         : `<div class="yesil"><b>Hepsi sığıyor</b><span>${I.birlesen ? `${I.birlesen} ders ikişer birleşti (sıkıştırma)` : `${I.konuYeri - I.konu} saat tekrar ve maça kalıyor`}</span></div>`;
@@ -429,7 +433,7 @@
         ${secenek("geri", "Geri dön, oyun çıkarayım", "Ayarlara dönersiniz; alttaki özet her seçimde güncellenir.")}
         <details style="margin-top:10px"><summary>Sığmayan konular (${I.sigmayan.length})</summary><div class="liste">${liste}</div></details>`);
       P.d.onclick = (e) => { const b = e.target.closest("[data-s]"); if (e.target === P.d) { P.kapat(); return; } if (!b) return; P.kapat(); const k = b.dataset.s;
-        if (k === "geri") { const ilk = f.querySelector(".kat-baslik"); if (ilk) ilk.scrollIntoView({ behavior: "smooth" }); return; }
+        if (k === "geri") { alaniGoster(f.querySelector(".oyun-sec")); return; }
         if (k === "kaydet") { kaydet(a); return; }
         const r = f.querySelector(`input[name=sikistir][value="${k}"]`); if (r) r.checked = true; ozetCiz();
         const b2 = { ...a, sikistir: k }; if (PLAN.ihtiyac(b2, TAKVIM).sigmayan.length) sor(b2); else kaydet(b2); };
@@ -437,9 +441,9 @@
     f.onsubmit = (e) => {
       e.preventDefault(); const a = formAyar();
       const adK = f.querySelector("input[name=ad]"), adH = $("#adHata");
-      if (!adK.value.trim()) { adH.hidden = false; adK.classList.add("hatali"); adK.focus(); adK.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      if (!adK.value.trim()) { alaniGoster(adK); adH.hidden = false; adK.classList.add("hatali"); adK.focus(); adK.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
       adH.hidden = true; adK.classList.remove("hatali");
-      if (!a.secili.some((id) => (oyun(id) || {}).kat === "turnuva")) { bildir("En az bir turnuva oyunu seçin."); return; }
+      if (!a.secili.some((id) => (oyun(id) || {}).kat === "turnuva")) { alaniGoster(f.querySelector(".oyun-sec")); sekmeAc($("#sek-kat-turnuva")); bildir("En az bir turnuva oyunu seçin."); return; }
       if (PLAN.ihtiyac(a, TAKVIM).sigmayan.length) { sor(a); return; }
       kaydet(a);
     };

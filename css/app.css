@@ -141,12 +141,7 @@ textarea { min-height: 110px; resize: vertical }
 .oyun-sec img, .oyun-sec .mini-yok { width: 46px; height: 46px; object-fit: contain; border-radius: 8px; background: #faf7f0 } .mini-yok { display: grid; place-items: center; font-size: .65rem; color: #a08d63; border: 1px dashed #d8c9a6 }
 .oyun-sec small { display: block; color: var(--soluk); font-size: .78rem } .oyun-sec input[type=number] { width: 52px; padding: 2px 4px; border: 1px solid #ddd; border-radius: 6px }
 .kat-baslik { display: flex; align-items: center; gap: 10px; margin: 22px 0 8px } .kat-baslik h3 { margin: 0 }
-.kat-grup > summary { cursor: pointer; list-style: none; margin: 10px 0 6px; padding: 6px 4px; border-radius: 10px } .kat-grup > summary::-webkit-details-marker { display: none }
-.kat-grup > summary:hover { background: #f3f6fe }
-.kat-grup > summary::before { content: ""; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #eef3ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='%231f5fd6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; transition: transform .15s }
-.kat-grup[open] > summary::before { transform: rotate(90deg) } .kat-grup > summary:hover::before { background-color: #dfe8fd }
 .kat-say { font-size: .8rem; font-weight: 700; color: var(--ana); background: #eef3ff; border-radius: 999px; padding: 2px 10px } .kat-say.bos { color: var(--soluk); background: #f2f2f2 }
-.kat-grup { border-bottom: 1px solid var(--cizgi); padding-bottom: 6px } .kat-grup[open] { padding-bottom: 12px }
 /* oyun kataloğu */
 .oyun-kart { display: grid; grid-template-rows: auto 1fr; text-decoration: none; color: inherit; overflow: hidden; padding: 0 }
 .oyun-kart .gorsel { height: 150px; background: #fff; display: grid; place-items: center; border-bottom: 1px solid var(--cizgi) } .oyun-kart .gorsel img { max-height: 140px; max-width: 90%; object-fit: contain }
@@ -842,6 +837,25 @@ main { min-height: 0 }
 /* ================= PLAN AYARLARI: solda form, sağda yapışkan özet (18.12.2026) ================= */
 .kur-duzen { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start }
 .kur-ana h2 { scroll-margin-top: calc(var(--ust-h, 64px) + 14px); margin: 20px 0 10px } .kur-ana > h2:first-child { margin-top: 0 }
+/* sekmeler: üstte bölümler, Oyunlar içinde oyun grupları; dar ekranda ikişer sütun (yana kayıp gizlenmesin) */
+.kur-sekme { display: flex; flex-wrap: wrap; gap: 4px; margin: -4px 0 16px; border-bottom: 2px solid var(--cizgi) }
+.kur-sekme button { display: inline-flex; align-items: center; gap: 8px; margin-bottom: -2px; padding: 10px 16px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--soluk); font: 700 .95rem var(--baslik); cursor: pointer }
+.kur-sekme button:hover { color: var(--lac) } .kur-sekme button[aria-selected=true] { color: var(--ana); border-bottom-color: var(--ana) }
+.kur-sekme span { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: #eaf0ff; color: var(--lac); font-size: .8rem } .kur-sekme button[aria-selected=true] span { background: var(--ana); color: #fff }
+/* kutu boyu bütün sekmelerde aynı: ekranda kalan yer kadar; sığmayan içerik kutunun içinde kayar (telefonda sayfa kayar) */
+@media (min-width: 701px) {
+  .kur-ana { --kur-alt-bosluk: 285px; display: flex; flex-direction: column; height: max(440px, calc(100vh - var(--kur-alt-bosluk))) }
+  .kur-ana > .kur-sekme { flex: none } .kur-ana > .kur-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 3px 10px; scrollbar-width: thin; scrollbar-color: #8fb4f5 transparent }
+}
+@media (min-width: 701px) and (max-width: 1100px) { .kur-ana { --kur-alt-bosluk: 400px } }
+.kur-alt { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px }
+.kur-alt button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 4px 7px; border: 1px solid var(--cizgi); border-radius: 12px; background: #fff; font: inherit; cursor: pointer }
+.kur-alt button:hover { background: #f3f6fe } .kur-alt button[aria-selected=true] { border-color: var(--ana); background: #eef3ff; box-shadow: inset 0 0 0 1px var(--ana) }
+.kur-panel[hidden] { display: none } .kur-panel > :first-child { margin-top: 0 } .kur-panel > section > h2:first-child, .kur-panel .kur-ikili h2 { margin-top: 4px } .kur-panel > .kur-ikili + section { margin-top: 18px }
+.kur-panel .oyun-sec small:has(input) { white-space: nowrap } .kur-ana .kur-panel textarea[name=veliler] { min-height: 190px }
+.kur-panel > section > .secim-kart { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) }
+.kur-panel .kat-baslik { flex-wrap: wrap; margin: 0 0 6px } .kur-panel .uyari { margin-top: 14px }
+@media (max-width: 700px) { .kur-sekme { display: grid; grid-template-columns: 1fr 1fr } .kur-sekme button { padding: 10px 6px; font-size: .88rem; text-align: left } }
 .kur-ana .form { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) }
 .kur-ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; align-items: start }
 .kur-ikili .secim-kart { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) }
@@ -849,9 +863,6 @@ main { min-height: 0 }
 .secim-bilgi { margin-top: 2px } .secim-bilgi summary { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #eaf0ff; color: var(--ana); font: 700 .8rem var(--baslik); cursor: pointer; list-style: none }
 .secim-bilgi summary::-webkit-details-marker { display: none } .secim-bilgi[open] summary { background: var(--ana); color: #fff } .secim-bilgi small { display: block; margin-top: 4px }
 .kur-yan { position: sticky; top: calc(var(--ust-h, 64px) + 12px); display: grid; gap: 12px }
-.kur-adim { display: grid; gap: 2px; padding: 8px; background: #fff; border: 1px solid var(--cizgi); border-radius: 18px; box-shadow: var(--golge) }
-.kur-adim button { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; border-radius: 12px; background: none; color: var(--lac); font: 600 .9rem var(--baslik); text-align: left; cursor: pointer }
-.kur-adim button:hover { background: #f1f5ff } .kur-adim span { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: #eaf0ff; font-size: .8rem }
 .kur-yan .saat-ozet { position: static; margin: 0; border-radius: 18px; padding: 16px; flex-direction: column; align-items: stretch; gap: 12px; box-shadow: var(--golge) }
 .saat-ozet .ozet-baslik { display: none } .kur-yan .ozet-baslik { display: block; font: 700 .78rem var(--baslik); letter-spacing: .06em; text-transform: uppercase; color: #c9d4e3 }
 .kur-yan .saat-ozet .dugmeler { display: grid; gap: 8px; margin: 4px 0 0 } .kur-yan .saat-ozet .dugme { justify-content: center; width: 100% }
@@ -868,13 +879,12 @@ main { min-height: 0 }
 .kur-ana .oyun-sec b { font-size: .9rem } .kur-ana .oyun-sec small { font-size: .76rem }
 .kur-ana .secim-bilgi summary { width: 20px; height: 20px; top: 7px; right: 7px; font-size: .72rem }
 /* panel kısa ekranda da bütünüyle görünsün */
-.kur-adim { padding: 6px } .kur-adim button { padding: 5px 8px; font-size: .84rem } .kur-adim span { width: 20px; height: 20px; font-size: .74rem }
 .kur-yan .saat-ozet { padding: 12px 14px; gap: 8px } .kur-yan .saat-ozet b { font-size: 1.12rem } .kur-yan .saat-ozet span { font-size: .8rem }
 .kur-yan .saat-ozet .dugme { min-height: 38px }
 @media (max-width: 1300px) { .kur-ikili { grid-template-columns: minmax(0, 1fr) } }
 /* dar ekranda özet yeniden altta yapışık şerit olur */
 @media (max-width: 1100px) {
-  .kur-duzen { grid-template-columns: minmax(0, 1fr) } .kur-adim { display: none }
+  .kur-duzen { grid-template-columns: minmax(0, 1fr) }
   .kur-yan { position: sticky; top: auto; bottom: 0; z-index: 10 }
   .kur-yan .saat-ozet { flex-direction: row; flex-wrap: wrap; align-items: center; border-radius: 18px 18px 0 0 } .kur-yan .ozet-baslik { display: none }
   .kur-yan .saat-ozet .dugmeler { display: flex; margin-left: auto } .kur-yan .saat-ozet .dugme { width: auto }
@@ -1295,7 +1305,6 @@ body.sinif-modu::after, body.yazdir::after { display: none }
 /* ---- mobil uyum (denetim 19.12.2026) ---- */
 @media (max-width: 700px) {
   /* plan ayarları: grup başlığı alt satıra kayar, Tümü/Hiçbiri ekrandan taşmaz */
-  .kat-grup > summary { flex-wrap: wrap; gap: 6px 8px } .kat-grup > summary h3 { flex: 1 1 140px; min-width: 0 }
   /* dokunma alanları: geri bağlantısı ve paragraf içi liste bağlantıları parmakla tutulur */
   .oy-geri { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px 0 0 }
   main p > a:first-child:not(.dugme), .uyari a { display: inline-block; padding: 7px 0 }
