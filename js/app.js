@@ -1099,20 +1099,20 @@
   }
 
   // ---------- performans görevleri (veri/gorevler.js) ----------
-  // Maarif açık: tema sırası, Düzey I/II ve öğrenme çıktısı kodları yazar. Kapalı: alan adı, temel/ileri düzey ve yalnız görevin kazanımları.
+  // Maarif kapalı: yalnız turnuva görevleri (duzey 0). Açık: programın tema görevleri (Düzey I/II, çıktı kodlarıyla) ve ayrı sekmede turnuva görevleri.
   const gvMaarif = () => { const s = sinif(); return s ? programDuzey(s.ayar) : 0; };
-  const gvDuzey = (d) => (gvMaarif() ? ["", "Düzey I", "Düzey II"] : ["", "Temel düzey", "İleri düzey"])[d];
-  const gvTema = (g) => `${gvMaarif() ? `${g.tema}. tema · ` : ""}${esc(TEMALAR[g.tema])}`;
+  const gvDuzey = (d) => ["Turnuva oyunları", "Düzey I", "Düzey II"][d];
+  const gvTema = (g) => (g.duzey ? `${g.tema}. tema · ${esc(TEMALAR[g.tema])}` : esc(oyun(g.oyunlar[0]).ad));
   sayfalar.gorevler = (a, b) => {
-    const g = (window.GOREVLER || []).find((x) => x.id === a);
+    const mr = gvMaarif(), T = (window.GOREVLER || []).filter((x) => mr || !x.duzey), g = T.find((x) => x.id === a);
     if (g && b === "yazdir") return gvYazdir(g);
     if (g && b === "cizelge") return gvCizelge(g);
     if (g) return gvDetay(g);
-    const mr = gvMaarif(), dz = a === "2" ? 2 : a === "1" ? 1 : mr || 1, L = (window.GOREVLER || []).filter((x) => x.duzey === dz);
-    sahne(`<div class="sayfa-ust"><div><h1>Performans görevleri</h1><p>${mr ? "Program her tema sonunda bir performans görevi ister. " : "Bir oyun grubunu bitirince verebileceğiniz hazır görevler. "}Her görevde öğrenci yönergesi ve 4 ölçütlü dereceli puanlama anahtarı var; ölçütler D1/D2/D3 düzeylerine göre yazıldı.</p></div>
-      <div class="sekme">${[1, 2].map((d) => `<a class="dugme kucuk${d === dz ? " ana" : ""}" href="#gorevler/${d}">${gvDuzey(d)}</a>`).join("")}</div></div>
+    const dz = mr && ["0", "1", "2"].includes(a) ? +a : mr, L = T.filter((x) => x.duzey === dz);
+    sahne(`<div class="sayfa-ust"><div><h1>Performans görevleri</h1><p>${dz ? "Program her tema sonunda bir performans görevi ister." : "Turnuva oyunlarının her biri için bir görev; oyunun derslerini bitirince verebilirsiniz."} Her görevde öğrenci yönergesi ve 4 ölçütlü dereceli puanlama anahtarı var; ölçütler D1/D2/D3 düzeylerine göre yazıldı.</p></div>
+      ${mr ? `<div class="sekme">${[1, 2, 0].map((d) => `<a class="dugme kucuk${d === dz ? " ana" : ""}" href="#gorevler/${d}">${gvDuzey(d)}</a>`).join("")}</div>` : ""}</div>
       <div class="izgara">${L.map((x) => `<a class="kart gv-kart" href="#gorevler/${x.id}"><span class="rozet">${gvTema(x)}</span><h3>${esc(x.ad)}</h3><p>${esc(x.amac)}</p><small class="not">${esc(x.sure)} · ${esc(x.grup)}</small></a>`).join("")}</div>
-      <p class="not" style="margin-top:14px">Değerler, eğilimler, okuryazarlık ve sosyal-duygusal öğrenme becerileri ${mr ? "programa göre " : ""}notla değerlendirilmez; ölçütler yalnız beceriyi ve ürünü kapsar.</p>`);
+      <p class="not" style="margin-top:14px">Değerler, eğilimler, okuryazarlık ve sosyal-duygusal öğrenme becerileri ${dz ? "programa göre " : ""}notla değerlendirilmez; ölçütler yalnız beceriyi ve ürünü kapsar.</p>`);
   };
   const gvCikti = (g) => g.cikti.map((k) => `<li><b>${esc(k)}</b> ${esc(ozMetin(k))}</li>`).join("");
   const gvAnahtar = (g, baski) => `<table class="${baski ? "gp tr-baski gv-baski" : "tablo gv-tablo"}"><tr><th>Ölçüt</th><th>D1 Başlangıç (1 puan)</th><th>D2 Orta (2 puan)</th><th>D3 İleri (3 puan)</th>${baski ? "<th>Puan</th>" : ""}</tr>
@@ -1126,8 +1126,8 @@
         <div class="kart"><h2>Öğrenciye yönerge</h2><ol class="gv-adim">${g.adimlar.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><p><b>Ürün:</b> ${esc(g.urun)}</p></div>
       </div><div>
         <div class="kart"><p><b>Süre:</b> ${esc(g.sure)}<br><b>Çalışma:</b> ${esc(g.grup)}<br><b>Malzeme:</b> ${esc(g.malzeme)}</p>
-          <h3>${gvMaarif() ? "Görev hedefleri" : "Kazanımlar"}</h3><ul class="gv-cikti">${g.kazanim.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-          ${gvMaarif() ? `<h3>Öğrenme çıktıları</h3><ul class="gv-cikti">${gvCikti(g)}</ul>` : ""}
+          <h3>${g.duzey ? "Görev hedefleri" : "Kazanımlar"}</h3><ul class="gv-cikti">${g.kazanim.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          ${g.duzey ? `<h3>Öğrenme çıktıları</h3><ul class="gv-cikti">${gvCikti(g)}</ul>` : ""}
           ${oy.length ? `<h3>İlgili oyunlar</h3><p>${oy.map((o) => `<a href="#oyun/${esc(o.id)}">${esc(o.ad)}</a>`).join(", ")}</p>` : ""}</div>
         <div class="uyari"><b>Öğretmene not:</b> ${esc(g.ogretmen)}</div>
       </div></div>
@@ -1137,14 +1137,14 @@
     const gl = genel(), s = sinif();
     const ust = (b) => `<div class="k-ust"><b>${gl.okul ? esc(gl.okul) + " · " : ""}Akıl ve Zeka Oyunları · Performans görevi</b><span>${s ? esc(s.ad) + " · " : ""}${b}</span></div>`;
     const ad = '<p class="gv-ad">Adı soyadı: ________________________________ &nbsp; No: ______ &nbsp; Teslim tarihi: ____ / ____ / ________</p>';
-    onizle(`<div class="a4">${ust(gvMaarif() ? `${g.tema}. tema · ${gvDuzey(g.duzey)}` : gvDuzey(g.duzey))}<h1>${esc(g.ad)}</h1>${ad}
+    onizle(`<div class="a4">${ust(g.duzey ? `${g.tema}. tema · ${gvDuzey(g.duzey)}` : gvTema(g))}<h1>${esc(g.ad)}</h1>${ad}
       <p class="k-yon"><b>Amaç:</b> ${esc(g.amac)}<br><b>Süre:</b> ${esc(g.sure)} · <b>Çalışma:</b> ${esc(g.grup)}<br><b>Malzeme:</b> ${esc(g.malzeme)}</p>
       <h3>Ne yapacağım?</h3><ol class="gv-adim">${g.adimlar.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
       <h3>Teslim edeceğim ürün</h3><p>${esc(g.urun)}</p>
       <h3>Nasıl değerlendirileceğim?</h3><p>Çalışman ${g.olcut.length} ölçüte göre değerlendirilecek: ${g.olcut.map((o) => esc(o.ad).toLocaleLowerCase("tr")).join(", ")}. Puanlama anahtarı bir sonraki sayfada.</p></div>
       <div class="a4">${ust("Dereceli puanlama anahtarı")}<h1>${esc(g.ad)}</h1>${ad}${gvAnahtar(g, true)}
       <p style="margin-top:4mm">100'lük karşılık: toplam ÷ ${g.olcut.length * 3} × 100 = ________</p>
-      <p class="k-alt" style="position:static;margin-top:3mm">${gvMaarif() ? "Görev hedefleri" : "Kazanımlar"}: ${g.kazanim.map(esc).join(" ")}${gvMaarif() ? ` Öğrenme çıktıları: ${g.cikti.map((k) => `${esc(k)} ${esc(ozMetin(k))}`).join(" ")}` : ""} Değerler, eğilimler, okuryazarlık ve sosyal-duygusal beceriler notla değerlendirilmez.</p></div>`, `#gorevler/${g.id}`, `${g.ad} · yönerge ve puanlama anahtarı`, `#gorevler/${g.id}/cizelge`, "Sınıf çizelgesi");
+      <p class="k-alt" style="position:static;margin-top:3mm">${g.duzey ? "Görev hedefleri" : "Kazanımlar"}: ${g.kazanim.map(esc).join(" ")}${g.duzey ? ` Öğrenme çıktıları: ${g.cikti.map((k) => `${esc(k)} ${esc(ozMetin(k))}`).join(" ")}` : ""} Değerler, eğilimler, okuryazarlık ve sosyal-duygusal beceriler notla değerlendirilmez.</p></div>`, `#gorevler/${g.id}`, `${g.ad} · yönerge ve puanlama anahtarı`, `#gorevler/${g.id}/cizelge`, "Sınıf çizelgesi");
   }
   function gvCizelge(g) {
     const gl = genel(), s = sinif(), O = gzOgrenciler(gzVeri()), n = g.olcut.length * 3;
