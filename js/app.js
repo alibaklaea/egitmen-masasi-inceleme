@@ -339,8 +339,9 @@
     const oyunSatir = (o) => `<label title="${esc(o.amac || "")}"><input type="checkbox" name="oyun" value="${o.id}"${A.secili.includes(o.id) ? " checked" : ""}>${gorseller(o).length ? `<img src="${esc(gorseller(o)[0])}" alt="">` : `<span class="mini-yok">görsel<br>yok</span>`}
       <span><b>${esc(o.ad)}</b>${o.favori ? ' <span class="rozet kk">favori</span>' : ""}<small>${esc(o.oyuncu)} kişi · ${esc(o.yas)}</small><small class="yas-uyari" data-yas="${esc(o.id)}"></small><small class="saat" data-saat="${o.id}"></small>
       <small>Set: <input type="number" min="1" max="20" name="set-${o.id}" value="${A.setler[o.id] || 2}" onclick="event.stopPropagation()"></small></span></label>`;
-    const katlar = Object.keys(KAT).map((k) => { const L = tumOyunlar().filter((o) => o.kat === k);
-      return `<div class="kat-baslik">${rozetKat(k)}<h3>${esc(KAT[k].ad)}</h3><button type="button" class="dugme kucuk" data-tum="${k}">Tümü</button><button type="button" class="dugme kucuk" data-hic="${k}">Hiçbiri</button></div><p class="not" style="margin:0 0 8px">${esc(KAT[k].aciklama)}</p><div class="oyun-sec">${L.map(oyunSatir).join("")}</div>`; }).join("");
+    // gruplar açılır-kapanır: sayfa 58 kartla uzamasın; Turnuva (yılın omurgası) açık başlar, başlıkta seçili sayısı görünür
+    const katlar = Object.keys(KAT).map((k, i) => { const L = tumOyunlar().filter((o) => o.kat === k);
+      return `<details class="kat-grup"${i === 0 ? " open" : ""}><summary class="kat-baslik">${rozetKat(k)}<h3>${esc(KAT[k].ad)}</h3><span class="kat-say" data-kat-say="${k}"></span><button type="button" class="dugme kucuk" data-tum="${k}">Tümü</button><button type="button" class="dugme kucuk" data-hic="${k}">Hiçbiri</button></summary><p class="not" style="margin:0 0 8px">${esc(KAT[k].aciklama)}</p><div class="oyun-sec">${L.map(oyunSatir).join("")}</div></details>`; }).join("");
     sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${yeni ? "Yeni sınıf" : "Plan ayarları"}</div><h1>${yeni ? "Yıllık planınızı kuralım" : esc(s.ad) + " · plan ayarları"}</h1><p>Seçimlerinize göre yıllık plan, günlük planlar ve etkinlik kâğıtları kendiliğinden hazırlanır. İstediğiniz zaman değiştirebilirsiniz.</p></div></div>
     <form id="kur" class="kur-duzen">
       <div class="kart kur-ana">
@@ -384,7 +385,7 @@
       </aside>
     </form>`);
     const f = $("#kur");
-    f.onclick = (e) => { const t = e.target, git = t.closest("[data-git]"); if (git) { const h = document.getElementById(git.dataset.git); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); return; } if (t.dataset.tum || t.dataset.hic) { const k = t.dataset.tum || t.dataset.hic; tumOyunlar().filter((o) => o.kat === k).forEach((o) => { const c = f.querySelector(`input[name=oyun][value="${o.id}"]`); if (c) c.checked = !!t.dataset.tum; }); } };
+    f.onclick = (e) => { const t = e.target, git = t.closest("[data-git]"); if (git) { const h = document.getElementById(git.dataset.git); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); return; } if (t.dataset.tum || t.dataset.hic) { e.preventDefault(); /* başlıktaki düğme grubu açıp kapatmasın */ const k = t.dataset.tum || t.dataset.hic; tumOyunlar().filter((o) => o.kat === k).forEach((o) => { const c = f.querySelector(`input[name=oyun][value="${o.id}"]`); if (c) c.checked = !!t.dataset.tum; }); } };
     // formdaki seçimlerden ayar (kaydetmeden)
     const formAyar = () => { const v = new FormData(f), a = { ...A, sinifSeviye: v.get("sinifSeviye"), programDuzey: v.get("programDuzey") || "", mevcut: +v.get("mevcut") || 24, saat: +v.get("saat") || 1, dk: +v.get("dk") || 40, bicim: v.get("bicim"), model: v.get("model"), sikistir: v.get("sikistir") || "hayir", secili: v.getAll("oyun"), gunler: v.getAll("gun").map(Number) };
       a.setler = {}; tumOyunlar().forEach((o) => { const n = +v.get("set-" + o.id); if (n) a.setler[o.id] = n; }); return a; };
@@ -396,6 +397,7 @@
       // yaş uyarısı: sınıf düzeyinin yaşı (1. sınıf ≈ 6-7) oyunun önerilen yaşından küçükse
       const sinifYas = parseInt(a.sinifSeviye, 10) ? parseInt(a.sinifSeviye, 10) + 6 : 5;
       $$("[data-yas]", f).forEach((el) => { const o = oyun(el.dataset.yas), y = parseInt(String((o || {}).yas || ""), 10); el.textContent = y && sinifYas < y ? `⚠ önerilen yaş ${o.yas}` : ""; });
+      $$("[data-kat-say]", f).forEach((el) => { const L = tumOyunlar().filter((o) => o.kat === el.dataset.katSay), n = L.filter((o) => (f.querySelector(`input[name=oyun][value="${o.id}"]`) || {}).checked).length; el.textContent = `${n}/${L.length} seçili`; el.classList.toggle("bos", !n); });
       $$("[data-saat]", f).forEach((el) => { const o = oyun(el.dataset.saat), n = PLAN.oyunSaati(o, a); el.textContent = o.kat === "kagit" ? "haftanın ilk dersinde 5-10 dk ısınma" : o.kat === "grup" && a.model === "ikili" ? "grup oyunu saatinde" : `${n} ders saati`; });
       const durum = I.sigmayan.length ? `<div class="kirmizi"><b>${I.sigmayan.length} konu sığmıyor</b><span>${a.sikistir === "hayir" ? `${I.eksik} ders saati eksik` : `sıkıştırmayla ${I.birlesen} ders birleşti, yine de sığmıyor`}</span></div>`
         : `<div class="yesil"><b>Hepsi sığıyor</b><span>${I.birlesen ? `${I.birlesen} ders ikişer birleşti (sıkıştırma)` : `${I.konuYeri - I.konu} saat tekrar ve maça kalıyor`}</span></div>`;
