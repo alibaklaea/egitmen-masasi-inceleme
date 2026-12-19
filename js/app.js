@@ -149,7 +149,7 @@
     if (ad === "ornekplan") { ornekPlan(); return; }
     if (!sinif() && !["turnuva", "gozlem", "gorevler", "kurulum", "oyunlar", "oyun", "ekle", "eksikler", "ustasindan", "kagitlar", "kagitkalem", "dokun", "lisans", "anlat", "veli", "hesap", "yedek"].includes(ad)) {
       // plana bağlı sayfalar sessizce ana sayfaya düşmez: sayfanın adıyla "önce planı kurun" kartı açılır
-      const PG = { yillik: ["Yıllık plan", "37 haftalık yıllık plan, öğrenme çıktıları ve A4 yatay baskı"], ana: ["Bu hafta", "haftanın dersi, istasyon düzeni ve kâğıtlar"], haftalar: ["Günlük planlar", "her ders saatinin günlük planı ve baskısı"],
+      const PG = { yillik: ["Yıllık plan", "37 haftalık yıllık plan ve A4 yatay baskı"], ana: ["Bu hafta", "haftanın dersi, istasyon düzeni ve kâğıtlar"], haftalar: ["Günlük planlar", "her ders saatinin günlük planı ve baskısı"],
         hafta: ["Hafta", "haftanın dersi ve günlük planı"], gunluk: ["Günlük plan", "ders saatinin günlük planı"], kk: ["Kâğıt-kalem sayfaları", "haftanın kâğıt-kalem ısınması"], kagit: ["Etkinlik kâğıtları", "haftanın 5 etkinlik kâğıdı"], sunum: ["Ders anlatımı", "akıllı tahta sunumu"] }[ad];
       if (!PG) { $$(".yan a[data-s]").forEach((a) => a.classList.toggle("secili", a.dataset.s === "hosgeldin")); sayfalar.hosgeldin(); return; }
       sahne(`<div class="sayfa-ust"><div><h1>${PG[0]}</h1></div></div><div class="kart plan-gerek"><h2>Önce planınızı oluşturun</h2><p>Bu sayfa (${PG[1]}) sınıfınızın planından hazırlanır. Sınıfınızı, haftalık ders saatinizi ve oyunlarınızı seçin; plan birkaç saniyede hazırlanır.</p>
@@ -352,7 +352,7 @@
       <div class="form">
         <label>Sınıf / grup adı <small class="zorunlu">(zorunlu)</small><input name="ad" aria-required="true" aria-describedby="adHata" placeholder="Örn. 3-A ya da Turnuva grubu" value="${esc(s.ad)}"><small class="alan-hata" id="adHata" hidden>Sınıfa bir ad verin; örneğin 3-A.</small></label>
         <label>Sınıf düzeyi<select name="sinifSeviye">${["Okul öncesi", "1", "2", "3", "4", "5", "6", "7", "8"].map((x) => `<option value="${x}"${A.sinifSeviye === x ? " selected" : ""}>${x === "Okul öncesi" ? x : x + ". sınıf"}</option>`).join("")}</select></label>
-        <label>Maarif programı düzeyi<select name="programDuzey">${[["", "Sınıf düzeyine göre (5-6: Düzey I, 7-8: Düzey II)"], ["1", "Düzey I (başlangıç ve orta)"], ["2", "Düzey II (ileri)"], ["yok", "Öğrenme çıktılarını gösterme"]].map(([v, t]) => `<option value="${v}"${(A.programDuzey || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+        <label>Maarif programı (MEB okulları için)<select name="programDuzey">${[["", "Kapalı"], ["oto", "Sınıf düzeyine göre (5-6: Düzey I, 7-8: Düzey II)"], ["1", "Düzey I (başlangıç ve orta)"], ["2", "Düzey II (ileri)"]].map(([v, t]) => `<option value="${v}"${(A.programDuzey === "yok" ? "" : A.programDuzey || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
         <label>Öğrenci sayısı<input name="mevcut" type="number" min="2" max="60" value="${A.mevcut}"></label>
         <label>Haftalık ders saati<select name="saat">${[1, 2, 3, 4].map((x) => `<option${+A.saat === x ? " selected" : ""}>${x}</option>`).join("")}</select></label>
         <label>Bir ders kaç dakika?<input name="dk" type="number" min="20" max="90" value="${A.dk}"></label>
@@ -489,7 +489,8 @@
     1: { 1: { kural: [1, 2], uyg: [3], taktik: [3, 4, 5] }, 3: { kural: [1], uyg: [2, 3], taktik: [3, 4] }, 4: { kural: [1], uyg: [2], taktik: [3, 4], turnuva: [4] }, 5: { kural: [1], uyg: [2, 3], taktik: [2, 3] } },
     2: { 1: { kural: [1], uyg: [2], taktik: [3, 4] }, 3: { kural: [1], uyg: [2], taktik: [3, 4] }, 4: { kural: [5], uyg: [5], taktik: [5, 2], turnuva: [1, 5] }, 5: { kural: [2], uyg: [1, 4], taktik: [1, 3, 4] } } };
   // Program ortaokul içindir; düzeyi öğretmen seçer, seçmediyse 5-6. sınıf Düzey I, 7-8. sınıf Düzey II sayılır
-  const programDuzey = (A) => { const v = A && A.programDuzey; if (v === "yok") return 0; if (v === "1" || v === "2") return +v; const n = parseInt(A && A.sinifSeviye, 10); return n >= 7 ? 2 : n >= 5 ? 1 : 0; };
+  // varsayılan kapalı: uygulamayı çoğunlukla turnuvaya hazırlayan eğitmenler kullanıyor; MEB okulları plan ayarlarından açar
+  const programDuzey = (A) => { const v = A && A.programDuzey; if (v === "1" || v === "2") return +v; if (v !== "oto") return 0; const n = parseInt(A && A.sinifSeviye, 10); return n >= 7 ? 2 : n >= 5 ? 1 : 0; };
   function birimKod(u, dz, tip) {
     if (!u || !dz || !window.OOEZO) return [];
     if (u.birlesik) return u.birlesik.flatMap((x) => birimKod(x, dz, tip));
@@ -530,10 +531,10 @@
       <div class="hk-alt">${rozet.join("")}</div></a>`;
   }
   sayfalar.yillik = (gorunum) => {
-    if (gorunum === "baski") { const P = plan(), s = sinif(); onizle(yillikBaski(P, s), "#yillik/tablo", `${s.ad} · yıllık plan (A4 yatay, ${P.plan.length} hafta)`, "#yillik/cerceve", "MEB çerçeve biçimi"); return; }
+    if (gorunum === "baski") { const P = plan(), s = sinif(); onizle(yillikBaski(P, s), "#yillik/tablo", `${s.ad} · yıllık plan (A4 yatay, ${P.plan.length} hafta)`, ...(programDuzey(s.ayar) ? ["#yillik/cerceve", "MEB çerçeve biçimi"] : [])); return; }
     if (gorunum === "cerceve" || gorunum === "excel") {
       const P = plan(), s = sinif();
-      if (!programDuzey(s.ayar)) { sahne(`<div class="kart"><h1>MEB çerçeve biçimi</h1><p>Bu biçim öğrenme çıktılarıyla hazırlanır. Sınıf ayarlarında "Maarif programı düzeyi" seçin (5-8. sınıflar için).</p><div class="dugmeler"><a class="dugme ana" href="#kurulum">Sınıf ayarları</a><a class="dugme" href="#yillik/tablo">Geri</a></div></div>`); return; }
+      if (!programDuzey(s.ayar)) { sahne(`<div class="kart"><h1>MEB çerçeve biçimi</h1><p>Bu biçim öğrenme çıktılarıyla hazırlanır. Plan ayarlarında "Maarif programı" seçeneğini açın.</p><div class="dugmeler"><a class="dugme ana" href="#kurulum">Sınıf ayarları</a><a class="dugme" href="#yillik/tablo">Geri</a></div></div>`); return; }
       if (gorunum === "excel") { cerceveExcel(P, s); history.replaceState(null, "", "#yillik/cerceve"); }
       onizle(cerceveBaski(P, s), "#yillik/tablo", `${s.ad} · MEB çerçeve yıllık plan biçimi (A4 yatay)`, "#yillik/baski", "Sade biçim");
       const ust = $(".onizleme-ust"), b = document.createElement("button"); b.className = "dugme"; b.textContent = "⬇ Excel (.xlsx) indir"; b.onclick = () => cerceveExcel(P, s);
@@ -544,7 +545,7 @@
       P.plan.forEach((h) => { const d = PLAN.tarih(h.pzt), k = d.getFullYear() * 12 + d.getMonth(); let b = aylar.find((x) => x.k === k); if (!b) aylar.push((b = { k, ad: `${AYLAR[d.getMonth()]} ${d.getFullYear()}`, L: [] })); b.L.push(h); });
       sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${esc(s.ad)} · ${s.ayar.model === "ikili" ? "turnuva + grup oyunu" : "her hafta tek oyun"} · ${s.ayar.bicim === "istasyon" ? "istasyon düzeni" : "bütün sınıf aynı oyun"}</div><h1>${esc(s.ad)} yıllık planı 2026-2027</h1>
         <p>${P.ozet.hafta} hafta. Haftaya tıklayın: günlük plan, ders anlatımı, etkinlik kâğıtları ve dokunmatik etkinlikler açılır.</p></div>
-        <div class="dugmeler"><a class="dugme ana" href="#hafta/${bu.no}">Bu haftaya git →</a><a class="dugme" href="#yillik/baski">Yıllık planı yazdır</a><a class="dugme" href="#yillik/cerceve">MEB çerçeve biçimi</a><a class="dugme" href="#yillik/tablo">Tablo görünümü</a></div></div>
+        <div class="dugmeler"><a class="dugme ana" href="#hafta/${bu.no}">Bu haftaya git →</a><a class="dugme" href="#yillik/baski">Yıllık planı yazdır</a>${programDuzey(s.ayar) ? `<a class="dugme" href="#yillik/cerceve">MEB çerçeve biçimi</a>` : ""}<a class="dugme" href="#yillik/tablo">Tablo görünümü</a></div></div>
         <div class="saat-serit"><div><b>${I.ihtiyac}</b><span>ders saati gerekli (${I.konu} konu + ${I.ozel} turnuva/kapanış)</span></div><div><b>${I.kapasite}</b><span>ders saatine yerleşiyor</span></div>
           ${I.birlesen ? `<div><b>${I.birlesen}</b><span>sıkıştırılmış ders (2 konu · 1 saat)</span></div>` : ""}<div class="${P.sigmayan.length ? "eksik" : ""}"><b>${P.sigmayan.length}</b><span>konu sığmadı</span></div><a class="dugme kucuk" href="#kurulum">Saat ve oyun ayarları</a></div>
         ${P.sigmayan.length ? `<details class="uyari"><summary><b>${P.sigmayan.length} konu bu yıla sığmadı.</b> Görmek için açın.</summary><p>${P.sigmayan.map((u) => `${esc((oyun(u.oyun) || {}).ad)}: ${esc(u.ad)}`).join(" · ")}</p><p class="not">Sığdırmak için Plan ayarları → "Ders saati yetmezse" bölümünden iki konuyu tek saate sıkıştırabilir, haftalık ders saatini artırabilir ya da bazı oyunların seçimini kaldırabilirsiniz. Bu konular oyun sayfalarında hazır durur.</p></details>` : ""}
@@ -562,7 +563,7 @@
         <td><small>${h.kagitlar.map((k, i) => `${i + 1}. ${esc((oyun(k.oyun) || {}).ad)} · ${esc(k.ad)}`).join("<br>")}</small></td></tr>`; };
     sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${esc(s.ad)} · ${P.ozet.hafta} hafta · ${s.ayar.saat} saat/hafta · ${s.ayar.model === "ikili" ? "turnuva + grup oyunu" : "her hafta tek oyun"} · ${s.ayar.bicim === "istasyon" ? "istasyon düzeni" : "bütün sınıf aynı oyun"}</div><h1>Yıllık plan 2026-2027</h1>
       <p>Önce turnuva oyunları (her aya iki oyun), sonra iki kişilik strateji oyunları; taktikler yıl boyunca yayıldı. Dönem sonlarında sınıf turnuvası.</p></div>
-      <div class="dugmeler"><a class="dugme ana" href="#yillik/baski">Yazdır (A4 yatay)</a><a class="dugme" href="#yillik/cerceve">MEB çerçeve biçimi</a><a class="dugme" href="#yillik/excel">⬇ Excel</a><a class="dugme" href="#yillik">Kart görünümü</a><a class="dugme" href="#kurulum">Ayarları değiştir</a></div></div>
+      <div class="dugmeler"><a class="dugme ana" href="#yillik/baski">Yazdır (A4 yatay)</a>${programDuzey(s.ayar) ? `<a class="dugme" href="#yillik/cerceve">MEB çerçeve biçimi</a><a class="dugme" href="#yillik/excel">⬇ Excel</a>` : ""}<a class="dugme" href="#yillik">Kart görünümü</a><a class="dugme" href="#kurulum">Ayarları değiştir</a></div></div>
       <div class="istatistik"><div><b>${P.ozet.turnuva}</b><span>turnuva oyunu</span></div><div><b>${P.ozet.strateji}</b><span>strateji oyunu</span></div><div><b>${P.ozet.grup}</b><span>grup oyunu</span></div><div><b>${P.ozet.tek}</b><span>tek kişilik oyun</span></div><div><b>${P.plan.filter((h) => h.ana.tur === "taktik").length + P.plan.filter((h) => h.ek).length}</b><span>taktik dersi</span></div><div><b>${P.plan.reduce((t, h) => t + h.kagitlar.length, 0)}</b><span>etkinlik kâğıdı</span></div></div>
       ${P.sigmayan.length ? `<details class="uyari"><summary><b>${P.sigmayan.length} taktik dersi bu yıla sığmadı.</b> Görmek için açın.</summary><p>${P.sigmayan.map((u) => `${esc((oyun(u.oyun) || {}).ad)}: ${esc(u.ad)}`).join(" · ")}</p><p class="not">Daha çok taktik sığdırmak için: haftalık ders saatini artırın, "Her hafta tek oyun" düzenini seçin (2+ saatte ikinci saate taktik eklenir) ya da az kullandığınız strateji/tek kişilik oyunların seçimini kaldırın. Bu taktikler oyun sayfalarında hazır durur.</p></details>` : ""}
       <div style="overflow:auto"><table class="tablo"><thead><tr><th>Hafta</th><th>Oyun</th><th>Konu / taktik</th><th>${programDuzey(s.ayar) ? "Öğrenme çıktıları / oyun hedefleri" : "Oyun hedefleri"}</th><th>${s.ayar.model === "ikili" ? "Grup oyunu" : "Ek saat"}</th><th>Etkinlik kâğıtları (5)</th></tr></thead><tbody>${P.plan.map(satir).join("")}</tbody></table></div>`);
@@ -1184,7 +1185,7 @@
       ${K.kriter.map((_, ki) => `<td><div class="gz-sec">${[1, 2, 3].map((l) => `<button type="button" class="gz-d${l}${(K.d[o.id] || [])[ki] === l ? " secili" : ""}" data-g="${esc(o.id)}/${ki}/${l}" aria-pressed="${(K.d[o.id] || [])[ki] === l}" title="${DUZEY[l][1]}">${DUZEY[l][0]}</button>`).join("")}</div></td>`).join("")}
       <td><input class="gz-not" data-not="${esc(o.id)}" value="${esc(K.not[o.id] || "")}" placeholder="kısa not" aria-label="${esc(o.ad)} için not"></td></tr>`;
     if (!K.kod) K.kod = gzKriter(tarih).kod;
-    sahne(`<div class="sayfa-ust"><div><h1>Gözlem formu</h1><p>${s ? esc(s.ad) + " · " : ""}${esc(K.baslik)}${K.kod.length ? `<br><small class="not">Öğrenme çıktıları: ${ozKod(K.kod)}</small>` : ""}</p></div>
+    sahne(`<div class="sayfa-ust"><div><h1>Gözlem formu</h1><p>${s ? esc(s.ad) + " · " : ""}${esc(K.baslik)}${s && programDuzey(s.ayar) && K.kod.length ? `<br><small class="not">Öğrenme çıktıları: ${ozKod(K.kod)}</small>` : ""}</p></div>
       <div class="dugmeler">${(() => { let h = null; try { h = s && plan().plan.find((x) => tarih <= x.cuma); } catch (e) {} return h ? `<a class="dugme" href="#hafta/${h.no}">${OK_GERI}${h.no}. haftaya dön</a>` : ""; })()}<a class="dugme" href="#gozlem/yazdir/${tarih}">Boş form yazdır</a><a class="dugme" href="#gozlem/harita">Sınıf ısı haritası</a></div></div>
       <div class="kart gz-ust"><div class="form">
         <label>Ders tarihi<input type="date" id="gzTarih" value="${tarih}"></label>
@@ -1247,7 +1248,7 @@
       ${veliNot ? `<p class="gz-veli"><b>Veliye not:</b> ${esc(veliNot)}</p>` : ""}
       ${G.length ? `<table class="gp tr-baski"><tr><th>Tarih</th><th>Hafta / oyun</th><th>Ölçüt</th><th>Düzey</th></tr>
         ${G.map((x) => { const k = V.gun[x], L = k.d[o.id] || [], R = k.kriter.map((kr, i) => [kr, L[i]]).filter((r) => r[1]);
-          const satirlar = R.map((r, i) => `<tr>${i ? "" : `<td rowspan="${R.length + (k.not[o.id] ? 1 : 0)}">${gzTarih(x)}</td><td rowspan="${R.length + (k.not[o.id] ? 1 : 0)}">${esc(k.baslik)}${(k.kod || []).length ? `<br><small>${k.kod.map((x) => esc(x.replace("OOEZO.", ""))).join(", ")}</small>` : ""}</td>`}<td>${esc(r[0])}</td><td><b>${DUZEY[r[1]][0]}</b> ${DUZEY[r[1]][1]}</td></tr>`).join("");
+          const satirlar = R.map((r, i) => `<tr>${i ? "" : `<td rowspan="${R.length + (k.not[o.id] ? 1 : 0)}">${gzTarih(x)}</td><td rowspan="${R.length + (k.not[o.id] ? 1 : 0)}">${esc(k.baslik)}${s && programDuzey(s.ayar) && (k.kod || []).length ? `<br><small>${k.kod.map((x) => esc(x.replace("OOEZO.", ""))).join(", ")}</small>` : ""}</td>`}<td>${esc(r[0])}</td><td><b>${DUZEY[r[1]][0]}</b> ${DUZEY[r[1]][1]}</td></tr>`).join("");
           const not = k.not[o.id] ? `<tr>${R.length ? "" : `<td>${gzTarih(x)}</td><td>${esc(k.baslik)}</td>`}<td colspan="2"><i>Not:</i> ${esc(k.not[o.id])}</td></tr>` : "";
           return satirlar + not; }).join("")}</table>` : "<p>Bu öğrenci için henüz gözlem kaydı yok.</p>"}
       <p class="k-alt" style="position:static;margin-top:4mm">D1 başlangıç: ${DUZEY[1][2]}. D2 orta: ${DUZEY[2][2]}. D3 ileri: ${DUZEY[3][2]}. Kart, öğrencinin oyun sürecinde gözlenen becerilerini gösterir; değerler ve eğilimler notlandırılmaz.</p></div>`;
@@ -1265,7 +1266,7 @@
     const satirlar = O.length ? O.map((o, i) => [i + 1, (oner.has(o.id) ? "★ " : "") + o.ad]) : Array.from({ length: 30 }, (_, i) => [i + 1, ""]);
     const kutu = '<span class="gz-kutu">D1</span><span class="gz-kutu">D2</span><span class="gz-kutu">D3</span>';
     onizle(`<div class="a4"><div class="k-ust"><b>${g.okul ? esc(g.okul) + " · " : ""}Akıl ve Zeka Oyunları</b><span>${s ? esc(s.ad) + " · " : ""}Gözlem formu</span></div>
-      <h1>Gözlem formu · ${gzTarih(tarih)}</h1><p class="k-yon">${esc(K.baslik)}${(K.kod || []).length ? ` (${K.kod.map(esc).join(", ")})` : ""}. Her ölçüt için gözlenen düzeyi daire içine alın. ${O.length ? "★ bugün gözlenmesi önerilen öğrenciler." : ""}</p>
+      <h1>Gözlem formu · ${gzTarih(tarih)}</h1><p class="k-yon">${esc(K.baslik)}${s && programDuzey(s.ayar) && (K.kod || []).length ? ` (${K.kod.map(esc).join(", ")})` : ""}. Her ölçüt için gözlenen düzeyi daire içine alın. ${O.length ? "★ bugün gözlenmesi önerilen öğrenciler." : ""}</p>
       <table class="gp tr-baski gz-bos"><tr><th>No</th><th>Öğrenci</th>${K.kriter.map((k, i) => `<th>${i + 1}. ${esc(k)}</th>`).join("")}<th>Not</th></tr>
       ${satirlar.map(([n, ad]) => `<tr><td>${n}</td><td>${esc(ad)}</td>${K.kriter.map(() => `<td>${kutu}</td>`).join("")}<td></td></tr>`).join("")}</table>
       <p class="k-alt" style="position:static;margin-top:3mm">D1 başlangıç: ${DUZEY[1][2]}. D2 orta: ${DUZEY[2][2]}. D3 ileri: ${DUZEY[3][2]}. Değerler ve eğilimler notlandırılmaz.</p></div>`, `#gozlem/${tarih}`, `Boş gözlem formu · ${gzTarih(tarih)}`);
