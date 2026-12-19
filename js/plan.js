@@ -300,7 +300,8 @@
     if (hafta.ikinci) { const g = oyunBul(hafta.ikinci.oyun); if (g && S.length < masaSay) { S.push({ oyun: g.ad, tur: "Grup oyunu" }); kul.add(g.id); } }
     for (const id of ogrenilen) { if (S.length >= masaSay) break; if (kul.has(id)) continue; const x = oyunBul(id); if (x) { S.push({ oyun: x.ad, tur: "Tekrar masası" }); kul.add(id); } }
     while (S.length < masaSay) S.push({ oyun: "Etkinlik kâğıtları / dokunmatik tahta", tur: "Etkinlik masası" });
-    return { tur: "istasyon", satirlar: S.map((x, i) => ({ masa: i + 1, ...x, kisi: Math.floor(n / masaSay) + (i < n % masaSay ? 1 : 0) })), not: `${n} öğrenci, ${masaSay} masa. Her ${Math.max(5, Math.round((ayar.dk || 40) * 0.45 / 2))} dakikada masalar saat yönünde döner; konu masası öğretmenin yanında olur.` };
+    const donus = Math.max(5, Math.round((ayar.dk || 40) * 0.45 / 2));
+    return { tur: "istasyon", donus, satirlar: S.map((x, i) => ({ masa: i + 1, ...x, kisi: Math.floor(n / masaSay) + (i < n % masaSay ? 1 : 0) })), not: `${n} öğrenci, ${masaSay} masa. Her ${donus} dakikada masalar saat yönünde döner; konu masası öğretmenin yanında olur.` };
   }
 
   G.PLAN = { ihtiyac, oyunSaati, KK_SIRA, KK_SAYFA, kkSB, kkDuzey, etkL, haftalar, yillikPlan, gunlukPlan, duzen, oyunBul, akis, konuBul, etkVar, soruN, etkYukle, etkEksik, etkAnahtar, TURNUVA_SIRA, iso, tarih };

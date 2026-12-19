@@ -1,7 +1,7 @@
 {
   // Cloudflare yayını. Derleme komutu yalnız site dosyalarını dist/ klasörüne kopyalar,
   // yayına yalnız dist/ gider (.git, araclar, tasks asla gitmez):
-  //   mkdir -p dist && cp -r index.html css font img indir js veri dist/
+  //   mkdir -p dist && cp -r index.html sw.js css font img indir js veri dist/
   "name": "egitmen-masasi",
   "compatibility_date": "2026-12-16",
   "workers_dev": true,

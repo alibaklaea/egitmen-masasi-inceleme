@@ -459,7 +459,9 @@
   sayfalar.ana = () => {
     const P = plan(), h = buHafta(P), s = sinif(), sonraki = P.plan.filter((x) => x.no > h.no).slice(0, 4);
     const eksik = tumOyunlar().filter((o) => s.ayar.secili.includes(o.id) && o.bilgi !== "tam");
-    sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${esc(s.ad)} · ${h.no}. hafta · ${tarihYaz(h.pzt)} – ${tarihYaz(h.cuma, 1)}</div><h1>Bu hafta</h1>${h.notlar.length ? `<p>${h.notlar.map(esc).join(" · ")}</p>` : ""}</div>
+    const sy = oku("sonYedek", ""), yedekGun = sy ? Math.floor((Date.now() - new Date(sy)) / 864e5) : null;
+    const yedekUyari = yedekGun == null || yedekGun >= 30 ? `<div class="uyari">${yedekGun == null ? "Verilerinizin hiç yedeği alınmadı." : `Son yedek ${yedekGun} gün önce alındı.`} Sınıflar, gözlemler ve turnuva sonuçları yalnız bu tarayıcıda duruyor. <a href="#yedek">Şimdi yedek al</a></div>` : "";
+    sahne(`${yedekUyari}<div class="sayfa-ust"><div><div class="ust-yazi">${esc(s.ad)} · ${h.no}. hafta · ${tarihYaz(h.pzt)} – ${tarihYaz(h.cuma, 1)}</div><h1>Bu hafta</h1>${h.notlar.length ? `<p>${h.notlar.map(esc).join(" · ")}</p>` : ""}</div>
       <div class="dugmeler"><a class="dugme ana" href="#sunum/${h.no}">▶ Ders anlatımı</a><a class="dugme" href="#hafta/${h.no}">Günlük plan</a><a class="dugme" href="#kagit/${h.no}">5 kâğıdı yazdır</a><a class="dugme" href="#dokun/h/${h.no}">Dokunmatik</a></div></div>
       <div class="iki"><div style="display:grid;gap:14px;align-content:start"><div class="kart">${birimKarti(h.ana)}</div>${ozKart(haftaKod(h, s.ayar), s.ayar)}</div>
       <div style="display:grid;gap:14px;align-content:start">
@@ -732,7 +734,7 @@
     const tazof = o && o.tazof && window.TAZOF_KURAL[o.tazof];
     sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${h.no}. hafta · ${tarihYaz(h.pzt)} – ${tarihYaz(h.cuma, 1)}${h.notlar.length ? " · " + h.notlar.map(esc).join("; ") : ""}</div><h1>${esc(h.ana.ad)}</h1></div>
       <div class="dugmeler">${h.no > 1 ? `<a class="dugme" href="#hafta/${h.no - 1}">${OK_GERI}Önceki</a>` : ""}${h.no < P.plan.length ? `<a class="dugme" href="#hafta/${h.no + 1}">Sonraki${OK_ILERI}</a>` : ""}</div></div>
-      <div class="dugmeler hf-eylem">${h.ana.tur === "turnuva" ? `<a class="dugme vurgu" href="#turnuva/yeni/${h.no}">Turnuvayı başlat (eşleştirme)</a>` : ""}<a class="dugme ana" href="#sunum/${h.no}">▶ Ders anlatımı (akıllı tahta)</a>${h.ana.oyun ? `<a class="dugme" href="#anlat/${h.ana.oyun}">◩ Tahtada anlat</a>` : ""}${(h.ana.konular || []).length || (h.ek && (h.ek.konular || []).length) || h.kagitlar.length ? `<a class="dugme" href="#dokun/h/${h.no}">☝ Dokunmatik etkinlik</a>` : ""}<a class="dugme" href="#gozlem/${(() => { const b = PLAN.iso(new Date()); return b >= h.pzt && b <= h.cuma ? b : h.pzt; })()}">Gözlem formu</a>
+      <div class="dugmeler hf-eylem">${h.ana.tur === "turnuva" ? `<a class="dugme vurgu" href="#turnuva/yeni/${h.no}">Turnuvayı başlat (eşleştirme)</a>` : ""}<a class="dugme ana" href="#sunum/${h.no}">▶ Ders anlatımı (akıllı tahta)</a>${h.ana.oyun ? `<a class="dugme" href="#anlat/${h.ana.oyun}">◩ Tahtada anlat</a>` : ""}${(h.ana.konular || []).length || (h.ek && (h.ek.konular || []).length) || h.kagitlar.length ? `<a class="dugme" href="#dokun/h/${h.no}">☝ Dokunmatik etkinlik</a>` : ""}<a class="dugme" href="#sayac/${h.no}/${sn}">⏱ Ders sayacı</a><a class="dugme" href="#gozlem/${(() => { const b = PLAN.iso(new Date()); return b >= h.pzt && b <= h.cuma ? b : h.pzt; })()}">Gözlem formu</a>
         ${tazof ? `<button type="button" class="dugme" data-kural aria-expanded="false" aria-controls="kuralPanel">📜 Oyun kuralları</button>` : ""}
         <details class="hf-menu"><summary class="dugme">Yazdır ▾</summary><div><a href="#gunluk/${h.no}/${sn}">Günlük plan (${sn}. ders saati)</a><a href="#gunluk/${h.no}/hepsi">Bütün ders saatleri</a>${h.kagitlar.length ? `<a href="#kagit/${h.no}">Etkinlik kâğıtları</a><a href="#kagit/${h.no}/cevap">Cevap anahtarı</a>` : ""}${(h.kkKagit || []).length ? `<a href="#kk/${h.no}">Kâğıt-kalem sayfaları</a>` : ""}</div></details></div>
       ${tazof ? `<section class="kart kural-panel" id="kuralPanel" hidden><div class="kp-ust"><h2>TAZOF ${esc(o.tazof)} kuralları <small class="not">rev. ${esc(tazof.revizyon)}</small></h2><button type="button" class="dugme kucuk" data-kural>Kapat ✕</button></div><ol class="kural-liste kp-liste">${tazof.maddeler.map(([n, t]) => `<li value="${n}">${esc(t)}</li>`).join("")}</ol></section>` : ""}
@@ -747,7 +749,7 @@
       <div style="display:grid;gap:14px;align-content:start">
         <div class="kart hazirlik"><h2>Derse hazırlık</h2>
           <section><h4>${d.tur === "istasyon" ? "İstasyon düzeni" : "Eşleşme düzeni"}</h4>
-            <ol class="masa-liste">${d.satirlar.map((x) => `<li><b>${esc(x.masa)}</b><span>${esc(x.oyun)}</span><small>${esc(x.tur || "")} · ${x.kisi} öğr.</small></li>`).join("")}</ol><p class="not">${esc(d.not)}</p></section>
+            <ol class="masa-liste">${d.satirlar.map((x) => `<li><b>${esc(x.masa)}</b><span>${esc(x.oyun)}</span><small>${esc(x.tur || "")} · ${x.kisi} öğr.</small></li>`).join("")}</ol><p class="not">${esc(d.not)}</p>${d.tur === "istasyon" && d.satirlar.length > 1 ? `<p class="hz-link"><a href="#sayac/${h.no}/${sn}/istasyon">⏱ İstasyon döndürme zamanlayıcısı</a></p>` : ""}</section>
           ${h.kk ? `<section><h4>Kâğıt-kalem ısınması · ${Math.max(5, Math.min(10, Math.round((A.dk || 40) * 0.22)))} dk</h4><p><b>${esc(h.kk.ad)}</b> ${h.kk.yeni ? '<span class="rozet kk">yeni tür</span>' : '<span class="rozet">tekrar</span>'}</p><p class="not">${esc(h.kk.kural)}</p>
             ${(h.kkKagit || []).length ? `<p class="hz-link"><a href="#kk/${h.no}">${h.kkKagit.length} sayfayı yazdır</a><a href="#kk/${h.no}/cevap">Cevaplar</a><a href="#dokun/k/${h.kkKagit[0].oyun}/${h.kkKagit[0].konu}">☝ Dokunmatik</a></p>` : '<p class="not">Bu türün etkinlik sayfası hazırlanıyor.</p>'}</section>` : ""}
           <section><h4>Etkinlik kâğıtları${h.kagitlar.length ? ` (${h.kagitlar.length})` : ""}</h4>${h.kagitNot ? `<p class="not">${esc(h.kagitNot)}</p>` : ""}
@@ -1233,8 +1235,16 @@
     const dag = [1, 2, 3].map((l) => hepsi.filter((x) => x === l).length), yari = Math.ceil(G.length / 2);
     const ilk = gzOrt(G.slice(0, yari).map((x) => V.gun[x].d[o.id] || []).flat()), son = gzOrt(G.slice(yari).map((x) => V.gun[x].d[o.id] || []).flat());
     const gidis = G.length < 2 || !ilk || !son ? "Gidişatı görmek için en az iki ders günü gözlem gerekir." : son - ilk >= 0.3 ? `İlk gözlemlerde ortalama ${gzSayi(ilk)}, son gözlemlerde ${gzSayi(son)}: gelişim gösteriyor.` : ilk - son >= 0.3 ? `İlk gözlemlerde ortalama ${gzSayi(ilk)}, son gözlemlerde ${gzSayi(son)}: desteklenmesi iyi olur.` : `Ortalama düzey ${gzSayi((ilk + son) / 2)} civarında, istikrarlı.`;
+    // veliye hazır not: genel düzey + gidişat + (varsa) en güçlü ölçüt; not verilmez, süreç anlatılır
+    const ort = gzOrt(hepsi), olc = {};
+    G.forEach((x) => { const k = V.gun[x]; (k.d[o.id] || []).forEach((l, i) => { if (l && k.kriter[i]) (olc[k.kriter[i]] = olc[k.kriter[i]] || []).push(l); }); });
+    const guclu = Object.entries(olc).filter(([, L]) => L.length >= 2 && gzOrt(L) >= 2.5).sort((a, b) => gzOrt(b[1]) - gzOrt(a[1]))[0];
+    const veliNot = !hepsi.length ? "" : `${o.ad}, Akıl ve Zeka Oyunları dersinde ${G.length} derste gözlendi. Oyunlarda genel olarak ${ort >= 2.5 ? "ileri düzeyde, kendi stratejisini kurarak" : ort >= 1.7 ? "orta düzeyde, kuralları doğru uygulayıp mantıklı hamleler yaparak" : "başlangıç düzeyinde, kuralları öğrenip uygulayarak"} çalışıyor` +
+      (G.length < 2 || !ilk || !son ? "." : son - ilk >= 0.3 ? " ve dönem içinde belirgin bir gelişim gösterdi." : ilk - son >= 0.3 ? "; son derslerde biraz desteğe ihtiyaç duyuyor, evde birlikte oyun oynamak iyi gelir." : " ve düzeyini istikrarla korudu.") +
+      (guclu ? ` Özellikle "${guclu[0].replace(/\.$/, "")}" konusunda güçlü.` : "");
     return `<div class="a4"><div class="k-ust"><b>${g.okul ? esc(g.okul) + " · " : ""}Akıl ve Zeka Oyunları</b><span>${s ? esc(s.ad) + " · " : ""}Öğrenci gelişim kartı</span></div>
       <h1>${esc(o.ad)}</h1><p class="k-yon">${G.length} ders gününde gözlendi · D1: ${dag[0]}, D2: ${dag[1]}, D3: ${dag[2]} işaret. ${gidis}</p>
+      ${veliNot ? `<p class="gz-veli"><b>Veliye not:</b> ${esc(veliNot)}</p>` : ""}
       ${G.length ? `<table class="gp tr-baski"><tr><th>Tarih</th><th>Hafta / oyun</th><th>Ölçüt</th><th>Düzey</th></tr>
         ${G.map((x) => { const k = V.gun[x], L = k.d[o.id] || [], R = k.kriter.map((kr, i) => [kr, L[i]]).filter((r) => r[1]);
           const satirlar = R.map((r, i) => `<tr>${i ? "" : `<td rowspan="${R.length + (k.not[o.id] ? 1 : 0)}">${gzTarih(x)}</td><td rowspan="${R.length + (k.not[o.id] ? 1 : 0)}">${esc(k.baslik)}${(k.kod || []).length ? `<br><small>${k.kod.map((x) => esc(x.replace("OOEZO.", ""))).join(", ")}</small>` : ""}</td>`}<td>${esc(r[0])}</td><td><b>${DUZEY[r[1]][0]}</b> ${DUZEY[r[1]][1]}</td></tr>`).join("");
@@ -1421,6 +1431,8 @@
     $$(".a4", k).forEach((a) => { a.style.zoom = ""; if (innerWidth > 900) return; const z = (k.clientWidth - 4) / a.offsetWidth; if (z < 1) a.style.zoom = z.toFixed(3); });
   }
   window.addEventListener("resize", onizlemeSigdir);
+  // internetsiz çalışma: sw.js dosyaları önbellekte tutar (file:// altında servis çalışanı yok)
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
   // açık "Yazdır ▾" menüsü dışarı tıklayınca kapanır
   document.addEventListener("click", (e) => { $$(".hf-menu[open]").forEach((m) => { if (!m.contains(e.target)) m.open = false; }); });
   function yazdir(html, yatay) {
@@ -1742,6 +1754,66 @@
     if (d === "tam") { planOnbellek = null; bildir(MESAJ.tam); yonlendir(); return; }
     if (d === "fiyat" || d === "demo") { if (location.hash === "#lisans") yonlendir(); return; }
     const e = $("#playMesaj"); if (e) e.textContent = MESAJ[d] || ""; else if (MESAJ[d]) bildir(MESAJ[d]);
+  };
+
+  // ---------- ders sayacı (akıllı tahta): günlük plan bölümleri + istasyon döndürme ----------
+  // Süre bitince yumuşak zil (veri/ses/zil.mp3, earshot ile üretildi) ve sıradakine kendiliğinden geçer.
+  const SY = { iv: null, tus: null };
+  const syDur = () => { if (SY.iv) clearInterval(SY.iv); SY.iv = null; if (SY.tus) document.removeEventListener("keydown", SY.tus); SY.tus = null; };
+  window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#sayac")) syDur(); });
+  const syZil = () => { try { const a = new Audio("veri/ses/zil.mp3"); a.volume = 0.8; a.play().catch(() => {}); } catch (e) {} };
+  const syYaz = (sn) => { sn = Math.max(0, Math.ceil(sn)); return `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, "0")}`; };
+  sayfalar.sayac = (no, saat, mod) => {
+    syDur();
+    const P = plan(), s = sinif(), h = P.plan.find((x) => x.no === +no) || buHafta(P), A = s.ayar, sn = Math.min(+saat || 1, A.saat);
+    if (kilitli(h.no)) { sahne(kilitKart()); return; }
+    const ogrenilen = [...new Set(P.plan.filter((x) => x.no < h.no && x.ana.oyun).map((x) => x.ana.oyun))].reverse();
+    const d = PLAN.duzen(h, A, ogrenilen), istasyon = d.tur === "istasyon" && d.satirlar.length > 1;
+    if (mod === "istasyon" && !istasyon) mod = "";
+    const B = PLAN.gunlukPlan(h, sn, A).bolumler.filter((b) => b.dk > 0);
+    // akış: her bölüm bir adım; istasyon: her tur bir adım (masa sayısı kadar tur = bütün gruplar bütün masaları gezer)
+    const M = d.satirlar.length, adimlar = mod === "istasyon"
+      ? Array.from({ length: M }, (_, t) => ({ ad: `${t + 1}. tur`, dk: d.donus || 9 }))
+      : B.map((b) => ({ ad: b.ad, dk: b.dk, maddeler: b.maddeler }));
+    const st = { i: 0, kalan: adimlar[0] ? adimlar[0].dk * 60 : 0, calisiyor: false, son: 0, bitti: false };
+    const sekme = `<div class="sekme sy-sekme"><a class="dugme kucuk${mod ? "" : " ana"}" href="#sayac/${h.no}/${sn}">Ders akışı</a>${istasyon ? `<a class="dugme kucuk${mod ? " ana" : ""}" href="#sayac/${h.no}/${sn}/istasyon">İstasyon döndürme</a>` : ""}</div>`;
+    sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">${h.no}. hafta · ${sn}. ders saati</div><h1>${mod ? "İstasyon döndürme" : "Ders akışı sayacı"}</h1></div>
+      <div class="dugmeler"><a class="dugme" href="#hafta/${h.no}/${sn}">${OK_GERI}Haftaya dön</a><button class="dugme" id="syTam">⛶ Tam ekran</button></div></div>
+      ${sekme}
+      ${adimlar.length ? `<div class="kart sy" id="sy">
+        <div class="sy-ust"><span id="syAd"></span><span class="not" id="sySira"></span></div>
+        <div class="sy-saat" id="sySaat">0:00</div>
+        <div class="sy-cubuk"><i id="syCubuk"></i></div>
+        <div class="dugmeler sy-dugme"><button class="dugme ana" id="syBasla">▶ Başlat</button><button class="dugme" id="syIleri">Sonraki ${OK_ILERI}</button><button class="dugme" id="syEk">+1 dk</button><button class="dugme" id="syBas">↺ Baştan</button></div>
+        <div id="syAlt"></div>
+      </div>` : '<div class="kart"><p>Bu ders saatinin planında süreli bölüm yok.</p></div>'}
+      <p class="not">Boşluk tuşu başlatır ya da durdurur, sağ ok sıradakine geçer. Süre bitince yumuşak bir zil çalar ve sayaç sıradakine kendiliğinden geçer.</p>`);
+    $("#syTam").onclick = () => { try { (document.fullscreenElement ? document.exitFullscreen() : $("#sy").requestFullscreen()).catch(() => {}); } catch (e) {} };
+    if (!adimlar.length) return;
+    const masaHTML = (t) => `<div class="sy-masalar">${d.satirlar.map((x, m) => `<div class="sy-masa"><small>Masa ${x.masa} · ${esc(x.tur || "")}</small><b>${esc(x.oyun)}</b><span>${((m - t) % M + M) % M + 1}. grup</span></div>`).join("")}</div>`;
+    const ciz = () => {
+      const a = adimlar[st.i], tum = a.dk * 60;
+      $("#syAd").textContent = st.bitti ? (mod ? "Bütün turlar bitti" : "Ders bitti") : a.ad;
+      const sonraki = adimlar[st.i + 1];
+      $("#sySira").textContent = st.bitti ? "" : `${st.i + 1} / ${adimlar.length}${sonraki ? ` · Sıradaki: ${sonraki.ad} (${sonraki.dk} dk)` : " · son adım"}`;
+      $("#sySaat").textContent = syYaz(st.bitti ? 0 : st.kalan);
+      $("#sy").classList.toggle("az", !st.bitti && st.kalan <= 60); $("#sy").classList.toggle("bitti", st.bitti);
+      $("#syCubuk").style.width = (st.bitti ? 100 : Math.min(100, (1 - st.kalan / tum) * 100)) + "%";
+      $("#syBasla").innerHTML = st.calisiyor ? "❚❚ Duraklat" : "▶ " + (st.kalan < tum && !st.bitti ? "Devam" : "Başlat");
+      $("#syAlt").innerHTML = mod
+        ? masaHTML(Math.min(st.i, M - 1))
+        : `<ol class="sy-liste">${adimlar.map((x, k) => `<li class="${k < st.i || st.bitti ? "gecti" : k === st.i ? "simdi" : ""}"><span>${esc(x.ad)}</span><span class="rozet">${x.dk} dk</span></li>`).join("")}</ol>${!st.bitti && a.maddeler ? `<ul class="sy-madde">${a.maddeler.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}`;
+    };
+    const gec = (zil) => { if (zil) syZil(); if (st.i < adimlar.length - 1) { st.i++; st.kalan = adimlar[st.i].dk * 60; } else { st.bitti = true; st.calisiyor = false; } ciz(); };
+    const tik = () => { if (!st.calisiyor) return; const t = performance.now(); st.kalan -= (t - st.son) / 1000; st.son = t; if (st.kalan <= 0) gec(true); else ciz(); };
+    const basDur = () => { if (st.bitti) return; st.calisiyor = !st.calisiyor; st.son = performance.now(); ciz(); };
+    $("#syBasla").onclick = basDur;
+    $("#syIleri").onclick = () => { if (!st.bitti) { st.son = performance.now(); gec(false); } };
+    $("#syEk").onclick = () => { if (!st.bitti) { st.kalan += 60; ciz(); } };
+    $("#syBas").onclick = () => { st.i = 0; st.kalan = adimlar[0].dk * 60; st.calisiyor = false; st.bitti = false; ciz(); };
+    SY.tus = (e) => { if (e.target.closest && e.target.closest("input,textarea")) return; if (e.key === " ") { basDur(); e.preventDefault(); } if (e.key === "ArrowRight") $("#syIleri").click(); };
+    document.addEventListener("keydown", SY.tus);
+    SY.iv = setInterval(tik, 250); ciz();
   };
 
   // ---------- eksik bilgiler ----------
