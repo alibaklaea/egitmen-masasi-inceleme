@@ -8,13 +8,17 @@
   const gr = (id, [a, b, c]) => `<radialGradient id="${id}" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
   const TAS_DEFS = `<defs>${Object.entries(TAS_GR).map(([k, v]) => gr("tas-" + k, v)).join("")}<filter id="tas-golge" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>`
     + `<radialGradient id="tas-isik" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient><linearGradient id="tas-yuzey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient><linearGradient id="tas-kece" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f9a62"/><stop offset="1" stop-color="#1f6e45"/></linearGradient>`
-    + `<linearGradient id="kl-0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d6a6"/><stop offset="1" stop-color="#d9b47a"/></linearGradient><linearGradient id="kl-1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2bf88"/><stop offset="1" stop-color="#c69a5c"/></linearGradient><linearGradient id="kl-2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecc994"/><stop offset="1" stop-color="#cfa466"/></linearGradient><radialGradient id="kl-cukur" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#8a6434"/><stop offset=".7" stop-color="#a77d45"/><stop offset="1" stop-color="#6b4a22"/></radialGradient><linearGradient id="tas-ahsap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a32"/><stop offset=".5" stop-color="#6b4223"/><stop offset="1" stop-color="#4e2f17"/></linearGradient></defs>`;
+    + `<linearGradient id="kl-0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d6a6"/><stop offset="1" stop-color="#d9b47a"/></linearGradient><linearGradient id="kl-1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2bf88"/><stop offset="1" stop-color="#c69a5c"/></linearGradient><linearGradient id="kl-2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecc994"/><stop offset="1" stop-color="#cfa466"/></linearGradient><radialGradient id="kl-cukur" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#8a6434"/><stop offset=".7" stop-color="#a77d45"/><stop offset="1" stop-color="#6b4a22"/></radialGradient><radialGradient id="pg-cukur" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#5e0b0b"/><stop offset=".75" stop-color="#8f1717"/><stop offset="1" stop-color="#c94040"/></radialGradient><linearGradient id="pg-tabla" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e04444"/><stop offset="1" stop-color="#a51c1c"/></linearGradient><linearGradient id="ab-kare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d6268"/><stop offset="1" stop-color="#43474c"/></linearGradient><linearGradient id="ab-blok" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a5f"/><stop offset=".5" stop-color="#d6332b"/><stop offset="1" stop-color="#8e1712"/></linearGradient><linearGradient id="eq-isik" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient><linearGradient id="tas-ahsap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a32"/><stop offset=".5" stop-color="#6b4223"/><stop offset="1" stop-color="#4e2f17"/></linearGradient></defs>`;
   // ---------- Equilibrio ----------
   const EQ_P = { kup: [1, 1, "#f6c445"], prizma: [1, 2, "#5fa8e8"], yamuk: [2, 1, "#7cc576"], silindir: [1, 2, "#e8736b"], ucgen: [2, 1, "#b38be0"], kopru: [2, 1, "#f2a65a"], yarim: [2, 1, "#6dd3c7"] };
   const EQ_AD = { kup: "Küp", prizma: "Kare prizma", yamuk: "Dik yamuk", silindir: "Silindir", ucgen: "Üçgen prizma", kopru: "Köprü", yarim: "Yarım silindir" };
   function eqParca(tur, x, y, u, renk) {
-    const [w, h, rk] = EQ_P[tur], W = w * u, H = h * u, s = `fill="${renk ? rk : "#fff"}" stroke="#222" stroke-width="1.6"`;
-    if (tur === "kup" || tur === "prizma") return `<rect x="${x}" y="${y - H}" width="${W}" height="${H}" rx="2" ${s}/>` + (tur === "prizma" ? `<path d="M${x} ${y - H / 2}h${W}" stroke="#222" stroke-dasharray="3 3"/>` : "");
+    if (!renk) return eqSekil(tur, x, y, u, `fill="#fff" stroke="#222" stroke-width="1.6"`);
+    return `<g transform="translate(1.5 2)" opacity=".35" filter="url(#tas-golge)">${eqSekil(tur, x, y, u, `fill="#000"`)}</g>` + eqSekil(tur, x, y, u, `fill="${EQ_P[tur][2]}" stroke="#2a2a2a" stroke-width="1.2"`) + eqSekil(tur, x, y, u, `fill="url(#eq-isik)"`, true);
+  }
+  function eqSekil(tur, x, y, u, s, isik) {
+    const [w, h] = EQ_P[tur], W = w * u, H = h * u;
+    if (tur === "kup" || tur === "prizma") return `<rect x="${x}" y="${y - H}" width="${W}" height="${H}" rx="2" ${s}/>` + (tur === "prizma" && !isik ? `<path d="M${x} ${y - H / 2}h${W}" stroke="#222" stroke-dasharray="3 3"/>` : "");
     if (tur === "yamuk") return `<path d="M${x} ${y}H${x + W}V${y - H}H${x + W / 2}Z" ${s}/>`;
     if (tur === "silindir") return `<path d="M${x} ${y - H + 5}V${y - 5}A${W / 2} 5 0 0 0 ${x + W} ${y - 5}V${y - H + 5}" ${s}/><ellipse cx="${x + W / 2}" cy="${y - H + 5}" rx="${W / 2}" ry="5" ${s}/>`;
     if (tur === "ucgen") return `<path d="M${x} ${y}H${x + W}L${x + W / 2} ${y - H}Z" ${s}/>`;
@@ -33,7 +37,7 @@
         s.forEach((p) => { const w = EQ_P[p][0] * u; h += eqParca(p, x + (cw - w) / 2, y, u, renk); y -= EQ_P[p][1] * u; }); x += cw + 22; });
       gen = x; yuk = zem + 10; h += `<path d="M4 ${zem + 1}H${gen}" stroke="#222" stroke-width="2.5"/>`;
     }
-    return `<svg viewBox="0 0 ${gen} ${yuk}" style="width:${boy};max-height:60vh;display:block;margin:auto">${h}</svg>`;
+    return `<svg viewBox="0 0 ${gen} ${yuk}" style="width:${boy};max-height:60vh;display:block;margin:auto">${renk ? TAS_DEFS : ""}${h}</svg>`;
   }
   const eqGosterge = (renk) => `<div class="eq-gos">${Object.keys(EQ_P).map((k) => `<span>${eqTahta({ tur: "e", dizi: [[k]] }, "auto", renk)}<small>${EQ_AD[k]}</small></span>`).join("")}</div>`;
 
@@ -45,10 +49,10 @@
     let h = "";
     const tas = (x, y, ch) => {
       const R = K * 0.36;
-      if (ch === "X") return renk ? `<rect x="${x - K * 0.4}" y="${y - K * 0.4}" width="${K * 0.8}" height="${K * 0.8}" rx="3" fill="#d6332b" stroke="#7a1410"/>` : `<rect x="${x - K * 0.4}" y="${y - K * 0.4}" width="${K * 0.8}" height="${K * 0.8}" rx="2" fill="#fff" stroke="#000" stroke-width="1.4"/><path d="M${x - 7} ${y - 7}L${x + 7} ${y + 7}M${x + 7} ${y - 7}L${x - 7} ${y + 7}" stroke="#000" stroke-width="1.6"/>`;
+      if (ch === "X") return renk ? `<rect x="${x - K * 0.38}" y="${y - K * 0.34}" width="${K * 0.8}" height="${K * 0.8}" rx="3" fill="#000" opacity=".45" filter="url(#tas-golge)"/><rect x="${x - K * 0.4}" y="${y - K * 0.4}" width="${K * 0.8}" height="${K * 0.8}" rx="3" fill="url(#ab-blok)" stroke="#6e100c" stroke-width=".7"/><rect x="${x - K * 0.3}" y="${y - K * 0.3}" width="${K * 0.6}" height="${K * 0.6}" rx="2" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".8"/>` : `<rect x="${x - K * 0.4}" y="${y - K * 0.4}" width="${K * 0.8}" height="${K * 0.8}" rx="2" fill="#fff" stroke="#000" stroke-width="1.4"/><path d="M${x - 7} ${y - 7}L${x + 7} ${y + 7}M${x + 7} ${y - 7}L${x - 7} ${y + 7}" stroke="#000" stroke-width="1.6"/>`;
       const renkler = renk ? { S: ["#151515", "#000"], B: [t.tur === "a" ? "#f1e8d0" : "#fbfbf7", "#333"], M: ["#7B3FD1", "#3d1a75"], T: ["#FF8A1F", "#8a4204"], K: ["#d62828", "#6e0d0d"] } : { S: ["#111", "#000"], B: ["#fff", "#000"], M: ["#111", "#000"], T: ["#fff", "#000"], K: ["#fff", "#000"] };
       const [f, k] = renkler[ch] || ["#ccc", "#333"];
-      if (t.tur === "a" && renk && (ch === "S" || ch === "B")) return `<rect x="${x - K * 0.36}" y="${y - K * 0.36}" width="${K * 0.72}" height="${K * 0.72}" rx="${K * 0.13}" fill="${f}" stroke="${k}" stroke-width="1.4"/><rect x="${x - K * 0.26}" y="${y - K * 0.27}" width="${K * 0.4}" height="${K * 0.13}" rx="2" fill="#fff" opacity="${ch === "B" ? 0.6 : 0.18}"/>`;
+      if (t.tur === "a" && renk && (ch === "S" || ch === "B")) return `<rect x="${x - K * 0.34}" y="${y - K * 0.3}" width="${K * 0.72}" height="${K * 0.72}" rx="${K * 0.13}" fill="#000" opacity=".5" filter="url(#tas-golge)"/><rect x="${x - K * 0.36}" y="${y - K * 0.36}" width="${K * 0.72}" height="${K * 0.72}" rx="${K * 0.13}" fill="${f}" stroke="${k}" stroke-width="1.4"/><rect x="${x - K * 0.26}" y="${y - K * 0.27}" width="${K * 0.4}" height="${K * 0.13}" rx="2" fill="#fff" opacity="${ch === "B" ? 0.6 : 0.18}"/><rect x="${x - K * 0.36}" y="${y - K * 0.36}" width="${K * 0.72}" height="${K * 0.72}" rx="${K * 0.13}" fill="url(#eq-isik)"/>`;
       if (renk && TAS_GR[ch]) { // gerçekçi pul: gölge + ışıklı geçiş + parlama; Reversi pulu yassı disk (kenar halkası)
         const r2 = t.tur === "r" ? K * 0.4 : R;
         let s2 = `<ellipse cx="${x + r2 * 0.1}" cy="${y + r2 * 0.18}" rx="${r2 * 1.02}" ry="${r2 * 1.02}" fill="#000" opacity=".38" filter="url(#tas-golge)"/>`;
@@ -65,6 +69,15 @@
       h += `<rect x="${sol - 6}" y="${sol - 6}" width="${G + 12}" height="${G + 12}" rx="6" fill="url(#tas-ahsap)"/><rect x="${sol}" y="${sol}" width="${G}" height="${G}" fill="url(#tas-kece)"/>`;
       for (let i = 1; i < n; i++) h += `<path d="M${sol + i * K} ${sol}V${sol + G}M${sol} ${sol + i * K}H${sol + G}" stroke="#123f27" stroke-opacity=".75" stroke-width=".9"/>`;
       for (const [a, b] of [[2, 2], [2, 6], [6, 2], [6, 6]]) h += `<circle cx="${sol + b * K}" cy="${sol + a * K}" r="2.2" fill="#123f27"/>`;
+    } else if (t.tur === "k" && renk) { // Küre: ahşap tahta, renkli başlangıç sıraları, oyulmuş çukurlar
+      h += `<rect x="${sol - 4}" y="${sol - 4}" width="${G + 8}" height="${G + 8}" rx="7" fill="url(#tas-ahsap)"/><rect x="${sol}" y="${sol}" width="${G}" height="${G}" rx="3" fill="url(#kl-0)"/>`;
+      h += `<rect x="${sol + 2}" y="${sol + 2}" width="${G - 4}" height="${K - 4}" rx="3" fill="#ff8a1f" opacity=".28"/><rect x="${sol + 2}" y="${sol + 6 * K + 2}" width="${G - 4}" height="${K - 4}" rx="3" fill="#7b3fd1" opacity=".22"/>`;
+      for (let i = 1; i < n; i++) h += `<path d="M${sol + i * K} ${sol + 3}V${sol + G - 3}M${sol + 3} ${sol + i * K}H${sol + G - 3}" stroke="#8a5d2a" stroke-opacity=".3" stroke-width=".7"/>`;
+      t.s.forEach((sat, r) => [...sat].forEach((_, c) => { h += `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.36}" fill="url(#kl-cukur)"/><path d="M${X(c) - K * 0.25} ${Y(r) + K * 0.25}A${K * 0.36} ${K * 0.36} 0 0 0 ${X(c) + K * 0.25} ${Y(r) - K * 0.25}" stroke="#fff3dc" stroke-opacity=".5" stroke-width=".9" fill="none"/>`; }));
+    } else if (t.tur === "a" && renk) { // Abluka: koyu tabla, kabartmalı kareler
+      h += `<rect x="${sol - 4}" y="${sol - 4}" width="${G + 8}" height="${G + 8}" rx="6" fill="#26292c"/>`;
+      t.s.forEach((sat, r) => [...sat].forEach((_, c) => { const x = sol + c * K, y = sol + r * K;
+        h += `<rect x="${x + 1}" y="${y + 1}" width="${K - 2}" height="${K - 2}" rx="2" fill="url(#ab-kare)"/><path d="M${x + 1.5} ${y + K - 2}V${y + 1.5}H${x + K - 2}" stroke="#fff" stroke-opacity=".14" stroke-width=".8" fill="none"/>`; }));
     } else if (t.tur === "k" || t.tur === "a" || t.tur === "r") {
       h += `<rect x="${sol}" y="${sol}" width="${G}" height="${G}" fill="${renk ? ({ k: "#e9f3f4", a: "#4f5357", r: "#2e8b57" })[t.tur] : "#fff"}"/>`;
       if (t.tur === "k") h += `<rect x="${sol}" y="${sol}" width="${G}" height="${K}" fill="${renk ? "#ffd8b0" : "#ddd"}"/><rect x="${sol}" y="${sol + 6 * K}" width="${G}" height="${K}" fill="${renk ? "#dcc8f5" : "#ddd"}"/>`;
@@ -95,8 +108,11 @@
         h += `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.3}" fill="${renk ? "#b8955c" : "#fff"}" stroke="${renk ? "#8a6a38" : "#999"}"/>`;
       }
     } else {
-      for (const [a, b] of n === 6 ? [[0, 0], [0, 3], [3, 0], [3, 3]] : [[0, 0]]) h += `<rect x="${X(b) - K / 2 + 0.8}" y="${Y(a) - K / 2 + 0.8}" width="${3 * K - 1.6}" height="${3 * K - 1.6}" rx="6" fill="${renk ? "#c92a2a" : "#fff"}" stroke="${renk ? "#8d1414" : "#000"}" stroke-width="1.6"/>`;
-      t.s.forEach((s, r) => [...s].forEach((_, c) => { h += `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.38}" fill="${renk ? "#a51e1e" : "none"}" stroke="${renk ? "#7d1010" : "#aaa"}"/>`; }));
+      for (const [a, b] of n === 6 ? [[0, 0], [0, 3], [3, 0], [3, 3]] : [[0, 0]]) {
+        const x = X(b) - K / 2 + 0.8, y = Y(a) - K / 2 + 0.8, w = 3 * K - 1.6;
+        if (renk) h += `<rect x="${x + 1}" y="${y + 2}" width="${w}" height="${w}" rx="6" fill="#000" opacity=".45" filter="url(#tas-golge)"/><rect x="${x}" y="${y}" width="${w}" height="${w}" rx="6" fill="url(#pg-tabla)" stroke="#7a1010" stroke-width="1"/><path d="M${x + 5} ${y + 1.2}H${x + w - 5}" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>`;
+        else h += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="6" fill="#fff" stroke="#000" stroke-width="1.6"/>`; }
+      t.s.forEach((s, r) => [...s].forEach((_, c) => { h += renk ? `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.36}" fill="url(#pg-cukur)"/>` : `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.38}" fill="none" stroke="#aaa"/>`; }));
     }
     t.s.forEach((s, r) => [...s].forEach((ch, c) => { if (ch !== ".") h += tas(X(c), Y(r), ch); }));
     (t.pul || []).forEach(([r, c]) => { h += `<circle cx="${X(c)}" cy="${Y(r)}" r="${K * 0.46}" fill="none" stroke="${renk ? "#1f6feb" : "#000"}" stroke-width="2.6"/>`; });
@@ -161,7 +177,7 @@
   const MO_DESEN = `<defs><pattern id="mo-tarama" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#999"/><path d="M0 0V4" stroke="#444" stroke-width="1.6"/></pattern></defs>`;
   function motif(t, boy, renk) {
     if (t.tur === "mo") { const K = t.parca ? 26 : 22, W = t.s[0].length * K, H = t.s.length * K;
-      if (t.parca) return `<svg viewBox="-4 -4 ${W + 8} ${H + 8}" style="width:${boy};max-width:${Math.max(18, W * 0.9)}mm;display:block;margin:auto">${MO_DESEN}${motifIzgara(t.s, 0, 0, K, renk ? "#e4472e" : "url(#mo-tarama)", "")}<path d="${outline(t.s, K)}" fill="none" stroke="#222" stroke-width="1.4"/></svg>`;
+      if (t.parca) return `<svg viewBox="-4 -4 ${W + 8} ${H + 8}" style="width:${boy};max-width:${boy === "100%" ? Math.max(160, W * 4) + "px" : Math.max(18, W * 0.9) + "mm"};display:block;margin:auto">${MO_DESEN}${motifIzgara(t.s, 0, 0, K, renk ? "#e4472e" : "url(#mo-tarama)", "")}<path d="${outline(t.s, K)}" fill="none" stroke="#222" stroke-width="1.4"/></svg>`;
       return `<svg viewBox="0 0 ${W + 20} ${H + 20}" style="width:${boy};display:block;margin:auto" role="img" aria-label="${t.kart ? "Motif kartı" : "Motif tablası"}">${MO_DESEN}${motifTek(t.s, 10, 10, K, t.kart, renk, "", t.qb)}</svg>`; }
     // mos: kart + seçenek tablaları
     if (!t.ikili && t.sec.length === 4) { // kart solda büyük, seçenekler sağda 2 × 2
