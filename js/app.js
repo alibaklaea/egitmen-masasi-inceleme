@@ -790,11 +790,17 @@
       <div style="display:flex;justify-content:space-between;margin-top:10mm;font-size:10pt"><span>Ders öğretmeni: ${esc(g.ogretmen || "..............................")}</span><span>Okul müdürü: ..............................</span></div>
       <div class="k-alt"><span>Akıl ve Zeka Oyunları Masası</span><span>${esc(o.ad || "")}</span></div></div>`;
   }
+  // A4'ü aşan günlük plan (ör. Maarif çıktıları eklenince) tek sayfaya iner: önce satır aralığı, sonra punto küçülür
+  function a4Sigdir(html) {
+    const olc = document.createElement("div"); olc.style.cssText = "position:absolute;left:-10000px;top:0"; olc.innerHTML = html; document.body.appendChild(olc);
+    $$(".a4", olc).forEach((a) => { const sinir = a.offsetWidth / 210 * 297; for (let i = 1; i <= 4 && a.offsetHeight > sinir + 1; i++) { a.classList.remove("sik" + (i - 1)); a.classList.add("sik" + i); } });
+    const r = olc.innerHTML; olc.remove(); return r;
+  }
   sayfalar.gunluk = (no, sn) => {
     const P = plan(), s = sinif(), h = P.plan.find((x) => x.no === +no) || buHafta(P);
     if (kilitli(h.no)) { sahne(kilitKart()); return; }
     const saatler = sn === "hepsi" ? Array.from({ length: s.ayar.saat }, (_, i) => i + 1) : [+sn || 1];
-    onizle(saatler.map((x) => gunlukBaski(h, x, s)).join(""), `#hafta/${h.no}`, `${h.no}. hafta günlük plan`);
+    onizle(a4Sigdir(saatler.map((x) => gunlukBaski(h, x, s)).join("")), `#hafta/${h.no}`, `${h.no}. hafta günlük plan`);
   };
 
   // ---------- etkinlik kâğıtları ----------
