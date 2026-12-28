@@ -137,7 +137,8 @@
     });
     const saatBilgi = { ihtiyac: ihtiyacBirim + ozelSay, konu: ihtiyacBirim, ozel: ozelSay, kapasite: kapasite + ozelSay, konuYeri: kapasite, hafta: H.length, haftaKonu: ekTaktik ? 2 : 1, birlesen, sikistir: sk };
     kagitDagit(plan, Tn);
-    kagitKalemDagit(plan, sec.filter((o) => o.kat === "kagit"), ayar);
+    // kâğıt-kalem kâğıtları kalktı (28.12): etkinlik kâğıdı yalnız 7 turnuva oyununda
+    plan.forEach((h) => { h.kk = null; h.kkKagit = []; });
     return { plan, sigmayan, saat: saatBilgi, ozet: { turnuva: Tn.length, strateji: S.length, grup: Gr.length, tek: I.length, hafta: H.length } };
   }
 
@@ -147,60 +148,42 @@
   function ihtiyac(ayar, T) { const P = yillikPlan({ ...ayar, sikistir: ayar.sikistir || "hayir" }, T); const oyunlar = ayar.secili.map(oyunBul).filter(Boolean).map((o) => ({ id: o.id, ad: o.ad, kat: o.kat, saat: oyunSaati(o, ayar) }));
     return { ...P.saat, eksik: Math.max(0, P.saat.konu - P.saat.konuYeri), sigmayan: P.sigmayan, oyunlar }; }
 
-  // ---------- haftalık 5 etkinlik kâğıdı ----------
-  // Turnuva oyunu haftasında o haftanın konuları; ötekilerde öğrenilmiş turnuva oyunlarının sıradaki taktik konuları.
+  // ---------- etkinlik testleri: her konu (taktik dersi) sonrası 2 test × 10 soru ----------
+  // Turnuva oyunu haftasında o haftanın konularının testleri; konusu olmayan haftada öğrenilmiş konuların testleri dönüşümlü tekrar.
+  const testSay = (k) => (k && Array.isArray(k.test) && k.test.length ? k.test.length : soruN(k) ? Math.min(2, Math.ceil(soruN(k) / 10)) : 0);
   function kagitDagit(plan, Tn) {
-    const imlec = {}, ogretilen = []; // ogretilen: [oyun, konu] (anlatılmış konular, sırayla)
-    const boyut = (oyunId, kid) => { const k = konuBul(oyunId, kid); return soruN(k); };
-    const al = (oyunId, kid) => { const k = konuBul(oyunId, kid); if (!k) return null; const key = oyunId + "/" + kid; const i = imlec[key] || 0; imlec[key] = i + 6;
-      return { oyun: oyunId, konu: kid, ad: k.ad, bas: i % soruN(k), tekrar: i + 6 > soruN(k) }; };
-    const taze = (o, k) => boyut(o, k) - (imlec[o + "/" + k] || 0); // kalan kullanılmamış soru
-    const ogret = (o, L) => L.forEach((k) => { if (boyut(o, k) && !ogretilen.some(([x, y]) => x === o && y === k)) ogretilen.push([o, k]); });
-    const oyunKul = {};
-    // dengeli seçim: önce her konudan (farkliOyun ise her oyundan) bir kâğıt, sonra en çok taze sorusu kalan
-    const dengeli = (aday, n, farkliOyun) => { const R = [], buSefer = {};
-      const anahtar = (x) => (farkliOyun ? x[0] : x[0] + "/" + x[1]);
-      for (let j = 0; j < n && aday.length; j++) {
-        const s = aday.map((x, i) => ({ x, p: [(buSefer[anahtar(x)] || 0), farkliOyun ? (oyunKul[x[0]] || 0) : 0, -(taze(...x) >= 6 ? 1 : 0), -taze(...x), i] }))
-          .sort((u, v) => { for (let k = 0; k < 5; k++) if (u.p[k] !== v.p[k]) return u.p[k] - v.p[k]; return 0; })[0];
-        R.push(al(...s.x)); buSefer[anahtar(s.x)] = (buSefer[anahtar(s.x)] || 0) + 1; oyunKul[s.x[0]] = (oyunKul[s.x[0]] || 0) + 1;
-      }
-      return R; };
-    const enTaze = dengeli;
+    const ogretilen = [], verildi = {}; let tekrarI = 0;
+    const testler = (o, kid, tekrar) => { const k = konuBul(o, kid); if (!k) return []; return Array.from({ length: testSay(k) }, (_, t) => ({ oyun: o, konu: kid, ad: k.ad, test: t, testN: testSay(k), tekrar: !!tekrar || !!verildi[o + "/" + kid + "/" + t] })); };
+    const ver = (L) => { L.forEach((x) => (verildi[x.oyun + "/" + x.konu + "/" + x.test] = 1)); return L; };
     for (const h of plan) {
       const a = h.ana, K = [];
       const birimler = [a, h.ek].filter(Boolean);
-      const anlatilan = birimler.filter((u) => u.kat !== "kagit" && etkVar(u.oyun) && (u.konular || []).some((k) => boyut(u.oyun, k)));
+      const anlatilan = birimler.filter((u) => u.kat === "turnuva" && etkVar(u.oyun) && (u.konular || []).some((k) => soruN(konuBul(u.oyun, k))));
       if (anlatilan.length) {
-        anlatilan.forEach((u) => ogret(u.oyun, u.konular));
-        const yeni = anlatilan.flatMap((u) => u.konular.filter((k) => boyut(u.oyun, k)).map((k) => [u.oyun, k]));
-        K.push(...enTaze(yeni, 4, false));
-        // 5. kâğıt: aynı oyunun daha önce öğrenilmiş bir konusu (tekrar); yoksa yeni konudan
-        const once = ogretilen.filter(([o, k]) => o === anlatilan[0].oyun && !yeni.some(([x, y]) => x === o && y === k));
-        K.push(...enTaze(once.length ? once : yeni, 1, false));
-      } else if (ogretilen.length) {
-        // etkinlik hazırlanamayan oyun haftası: öğrenilmiş turnuva konularından, farklı oyunlara dağıtarak
-        const son = ogretilen.slice(-12);
-        K.push(...enTaze(son, 5, true));
-      } else {
-        const ilk = Tn.find((o) => etkVar(o.id)); if (ilk) { const u = akis(ilk)[0]; ogret(ilk.id, u.konular || []); K.push(...enTaze(ogretilen, 5, false)); }
+        for (const u of anlatilan) for (const kid of u.konular) if (soruN(konuBul(u.oyun, kid))) { if (!ogretilen.some(([x, y]) => x === u.oyun && y === kid)) ogretilen.push([u.oyun, kid]); K.push(...ver(testler(u.oyun, kid))); }
+      } else if (a.tur !== "turnuva" && a.tur !== "kapanis" && ogretilen.length) {
+        // etkinliği olmayan oyun haftası: öğrenilmiş konulardan 2 test (son öğrenilenlerden dönüşümlü)
+        const son = ogretilen.slice(-8), [o, kid] = son[tekrarI++ % son.length], L = testler(o, kid, true);
+        K.push(...L.slice(0, 2));
+      } else if (a.tur !== "turnuva" && a.tur !== "kapanis" && !ogretilen.length) {
+        const ilk = Tn.find((o) => etkVar(o.id)); if (ilk) { const u = akis(ilk)[0]; const kid = (u.konular || []).find((x) => soruN(konuBul(ilk.id, x))); if (kid) { ogretilen.push([ilk.id, kid]); K.push(...ver(testler(ilk.id, kid))); } }
       }
       h.kagitlar = K.filter(Boolean);
-      h.kagitNot = a.kat === "turnuva" && !anlatilan.length && a.tur !== "turnuva" ? `${(oyunBul(a.oyun) || {}).ad || a.ad} için etkinlik kâğıdı hazırlanamadı (oyun bilgisi bekleniyor); öğrenilen turnuva oyunlarının etkinlikleriyle devam edildi.`
-        : !anlatilan.length && a.tur !== "turnuva" && a.tur !== "kapanis" && h.kagitlar.length ? "Bu haftanın oyunu için etkinlik kâğıdı yok; kâğıtlar öğrenilen turnuva oyunlarının taktikleriyle devam ediyor." : "";
+      h.kagitNot = a.kat === "turnuva" && !anlatilan.length && a.tur !== "turnuva" && a.tur !== "kapanis" ? `${(oyunBul(a.oyun) || {}).ad || a.ad} için bu haftanın testi yok; öğrenilen turnuva konularının testleriyle tekrar yapılır.`
+        : !anlatilan.length && a.tur !== "turnuva" && a.tur !== "kapanis" && h.kagitlar.length ? "Bu haftanın oyunu için test yok; öğrenilen turnuva oyunu konularının testleriyle tekrar yapılır." : "";
     }
   }
 
   // ---------- kâğıt-kalem (Oyuncu Beyinler) ----------
-  // Kolaydan zora tanıtım sırası; her ders 10 dk ısınma; haftada en çok 2 sayfa (sayfa başı 4 bulmaca).
+  // Kolaydan zora tanıtım sırası; her ders 10 dk ısınma; haftada tek etkinlik kâğıdı (10 bulmaca, ön-arka).
   const KK_SIRA = ["kk-sudoku", "kk-apartmanlar", "kk-yildiz", "kk-karalama", "kk-piramit", "kk-abc", "kk-futoshiki", "kk-patika", "kk-bolgesel", "kk-kendoku", "kk-islem", "kk-cit", "kk-amiral", "kk-pentomino-kk", "kk-colours-kk", "kk-numbers-kk", "kk-metaforms-kk", "kk-kakuro", "kk-carpmaca"];
   const kkDuzey = (sv) => { const n = parseInt(sv, 10); return !n || n <= 4 ? "i" : n <= 6 ? "o56" : "o78"; };
-  const KK_SAYFA = 4;
+  const KK_SAYFA = 10;
   const KK_KART = ["kk-colours-kk", "kk-numbers-kk", "kk-metaforms-kk"]; // geniş ipucu kartlı türler: sayfada 2 bulmaca
-  const kkSB = (id) => (KK_KART.includes(id) ? 2 : KK_SAYFA);
+  const kkSB = (id) => (KK_KART.includes(id) ? 4 : KK_SAYFA);
   function kagitKalemDagit(plan, KK, ayar) {
     if (!KK.length) return;
-    const sira = KK.slice().sort((a, b) => (KK_SIRA.indexOf(a.id) + 1 || 99) - (KK_SIRA.indexOf(b.id) + 1 || 99));
+    const sira = KK.filter((o) => !KK_KART.includes(o.id)).sort((a, b) => (KK_SIRA.indexOf(a.id) + 1 || 99) - (KK_SIRA.indexOf(b.id) + 1 || 99));
     const dz = kkDuzey(ayar.sinifSeviye), imlec = {}, ogrenilen = []; let yeniI = 0, haftaSay = 0, tekrarI = 0;
     const konu = (o) => o.id.replace(/^kk-/, "") + "-" + dz;
     const sayfa = (o) => { const K = konuBul(o.id, konu(o)); if (!K) return null; const key = o.id; const i = imlec[key] || 0; imlec[key] = i + kkSB(o.id);
@@ -213,13 +196,11 @@
       else { o = sira[0]; }
       haftaSay++;
       h.kk = { oyun: o.id, ad: o.ad, yeni, etkinlik: !!etkVar(o.id), kural: o.amac };
-      // 2 sayfa: 1) bu haftanın türü (etkinliği yoksa öğrenilmiş etkinlikli tür) 2) tekrar: öğrenilmiş başka bir tür
+      // tek kâğıt (10 bulmaca): bu haftanın türü; etkinliği yoksa son öğrenilmiş etkinlikli tür
       const etkinlikli = ogrenilen.filter((x) => etkVar(x.id)), S = [];
       const birinci = etkVar(o.id) ? o : etkinlikli[etkinlikli.length - 1] || null;
       if (birinci) S.push(sayfa(birinci));
-      const ikinciAday = etkinlikli.filter((x) => x !== birinci); const ikinci = ikinciAday.length ? ikinciAday[haftaSay % ikinciAday.length] : birinci;
-      if (ikinci) S.push(sayfa(ikinci));
-      h.kkKagit = S.filter(Boolean).slice(0, 2);
+      h.kkKagit = S.filter(Boolean).slice(0, 1);
     }
   }
 
@@ -230,7 +211,7 @@
     if (kk && saatNo === 1 && hafta.ana.tur !== "turnuva" && hafta.ana.tur !== "kapanis" && !hafta.ana.sikistirilmis) { // sıkıştırılmış derste ısınma yok: süre iki konuya kalsın
       const isinma = Math.max(5, Math.min(10, Math.round(dk0 * 0.22))), g = gunlukPlanIc(hafta, saatNo, { ...ayar, dk: dk0 - isinma });
       g.bolumler.unshift({ ad: `Kâğıt-kalem ısınması · ${kk.ad}`, dk: isinma, maddeler: kk.yeni
-        ? [`Yeni tür: ${kk.ad}. Kural tahtada bir örnekle anlatılır: ${kk.kural}`, "Örnek bulmaca birlikte çözülür; turnuvada çözümün kendisi değil, çözümden çıkan bilgi sorulur (örneğin ? işaretli hücrelerin toplamı).", kk.etkinlik ? "Haftanın kâğıt-kalem sayfası (2 sayfa) dağıtılır; bitiremeyen evde ya da telefon uygulamasında sürdürür." : "Bu türün etkinlik sayfası hazırlanıyor; kural ve örnek tahtada çalışılır."]
+        ? [`Yeni tür: ${kk.ad}. Kural tahtada bir örnekle anlatılır: ${kk.kural}`, "Örnek bulmaca birlikte çözülür; turnuvada çözümün kendisi değil, çözümden çıkan bilgi sorulur (örneğin ? işaretli hücrelerin toplamı).", kk.etkinlik ? "Haftanın kâğıt-kalem etkinlik kâğıdı (10 bulmaca) dağıtılır; bitiremeyen evde sürdürür." : "Bu türün etkinlik sayfası hazırlanıyor; kural ve örnek tahtada çalışılır."]
         : [`Tekrar: ${kk.ad}. İki bulmaca süre tutularak çözülür (turnuva temposu).`, "Cevaplar birlikte kontrol edilir; hızlı bitirenler telefon uygulamasındaki ek bulmacalara geçer."] });
       g.kk = kk; return g;
     }
@@ -281,7 +262,7 @@
     const [g, e, d, s] = sure([0.5, 4, 3, 0.5]);
     bolumler = [{ ad: "Giriş", dk: g, maddeler: ["Haftanın konusunu bir soruyla açma."] },
       { ad: "Etkinlik kâğıtları", dk: e, maddeler: kagit(K.slice(3)) },
-      { ad: "Dokunmatik etkinlik", dk: d, maddeler: ["Akıllı tahtada haftanın dokunmatik soruları: öğrenciler sırayla gelir, 'Doğru mu?' ile kontrol edilir."] },
+      { ad: "Slaytla etkinlik", dk: d, maddeler: ["Akıllı tahtada haftanın slayt soruları: öğrenciler sırayla gelir, soruyu tek başına çözer, 'Doğru mu?' ile kontrol edilir."] },
       { ad: "Sonuç", dk: s, maddeler: ["Kâğıtların cevap anahtarıyla birlikte kontrolü."] }];
     return { odak: a, bolumler, kagitlar: K.slice(3) };
   }
@@ -299,10 +280,10 @@
     if (o.id) { for (let i = 0; i < Math.min(set(o.id), masaSay); i++) S.push({ oyun: o.ad, tur: "Konu masası" }); kul.add(o.id); }
     if (hafta.ikinci) { const g = oyunBul(hafta.ikinci.oyun); if (g && S.length < masaSay) { S.push({ oyun: g.ad, tur: "Grup oyunu" }); kul.add(g.id); } }
     for (const id of ogrenilen) { if (S.length >= masaSay) break; if (kul.has(id)) continue; const x = oyunBul(id); if (x) { S.push({ oyun: x.ad, tur: "Tekrar masası" }); kul.add(id); } }
-    while (S.length < masaSay) S.push({ oyun: "Etkinlik kâğıtları / dokunmatik tahta", tur: "Etkinlik masası" });
+    while (S.length < masaSay) S.push({ oyun: "Testler / slaytla etkinlik", tur: "Etkinlik masası" });
     const donus = Math.max(5, Math.round((ayar.dk || 40) * 0.45 / 2));
     return { tur: "istasyon", donus, satirlar: S.map((x, i) => ({ masa: i + 1, ...x, kisi: Math.floor(n / masaSay) + (i < n % masaSay ? 1 : 0) })), not: `${n} öğrenci, ${masaSay} masa. Her ${donus} dakikada masalar saat yönünde döner; konu masası öğretmenin yanında olur.` };
   }
 
-  G.PLAN = { ihtiyac, oyunSaati, KK_SIRA, KK_SAYFA, kkSB, kkDuzey, etkL, haftalar, yillikPlan, gunlukPlan, duzen, oyunBul, akis, konuBul, etkVar, soruN, etkYukle, etkEksik, etkAnahtar, TURNUVA_SIRA, iso, tarih };
+  G.PLAN = { testSay, ihtiyac, oyunSaati, KK_SIRA, KK_SAYFA, kkSB, kkDuzey, etkL, haftalar, yillikPlan, gunlukPlan, duzen, oyunBul, akis, konuBul, etkVar, soruN, etkYukle, etkEksik, etkAnahtar, TURNUVA_SIRA, iso, tarih };
 })(typeof window !== "undefined" ? window : globalThis);

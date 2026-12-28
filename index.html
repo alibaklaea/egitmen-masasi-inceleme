@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akıl ve Zeka Oyunları Masası</title>
-<meta name="description" content="Akıl ve zeka oyunları eğitmenleri için yıllık plan, günlük plan, ders anlatımı, etkinlik kâğıtları ve dokunmatik etkinlikler.">
+<meta name="description" content="Akıl ve zeka oyunları eğitmenleri için yıllık plan, günlük plan, ders anlatımı, etkinlik kâğıtları ve slaytlı etkinlikler.">
 <link rel="icon" href="img/simge.png">
 <link rel="preload" href="font/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=0.10.54">
+<link rel="stylesheet" href="css/app.css?v=0.11.0">
 </head>
 <body>
 <aside class="yan" id="yanPanel" aria-label="Ana menü">
@@ -25,9 +25,9 @@
     <a href="#kagitlar" data-s="kagitlar"><svg class="ik" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg>Etkinlik Kâğıtları</a>
     <details class="acilir"><summary><svg class="ik" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="14" r="1"/></svg>Oyunlar<svg class="ik ok" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="acilir-liste">
-        <a href="#kagitkalem" data-s="kagitkalem"><svg class="ik" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>Kâğıt-Kalem</a>
-        <a href="#dokun" data-s="dokun"><svg class="ik" viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 013 0v6M12 10a1.5 1.5 0 013 0v1M15 11a1.5 1.5 0 013 0v4c0 3.5-2.2 6-6 6h-1c-1.8 0-3-.8-4-2l-3-4a1.5 1.5 0 012.2-2L9 15"/></svg>Dokunarak Etkinlik</a>
-        <a href="#anlat" data-s="anlat"><svg class="ik" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/></svg>Anlatım Tahtası</a>
+        <a href="#kagitkalem" data-s="kagitkalem"><svg class="ik" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>Turnuva Kâğıtları</a>
+        <a href="#dokun" data-s="dokun"><svg class="ik" viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 013 0v6M12 10a1.5 1.5 0 013 0v1M15 11a1.5 1.5 0 013 0v4c0 3.5-2.2 6-6 6h-1c-1.8 0-3-.8-4-2l-3-4a1.5 1.5 0 012.2-2L9 15"/></svg>Slaytla Etkinlik</a>
+        <a href="#videolar" data-s="videolar"><svg class="ik" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Videolar</a>
         <a href="#oyunlar" data-s="oyunlar"><svg class="ik" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8"/></svg>Oyunlar ve Taktikler</a>
       </div></details>
   </nav>
@@ -38,7 +38,7 @@
         <a href="#kurulum" data-s="kurulum">Plan ayarları</a><a href="#yedek" data-s="yedek">Yedekle / yükle</a><a href="#hesap/kulami" data-s="hesap">Kulami puan hesaplayıcı</a><a href="#ekle" data-s="ekle">Diğer oyun ekle</a><a href="#eksikler" data-s="eksikler">Eksik bilgiler</a><a href="#lisans" data-s="lisans" id="lisansMenu"><span>Lisans</span></a>
       </div></details>
   </nav>
-  <div class="yan-sus" id="yanSus" aria-hidden="true"><img src="img/ana/kitaplar.webp" alt=""></div>
+  <div class="yan-sus" id="yanSus" aria-hidden="true"><img src="img/ana/kitaplar-kupsuz.webp" alt=""></div>
 </aside>
 <div class="yan-perde" id="yanPerde" hidden></div>
 <header class="ust" id="ust">
@@ -58,21 +58,23 @@
 <div id="slayt" hidden></div>
 <div id="baski"></div>
 <div id="bildirim" role="status" aria-live="polite"></div>
-<script src="veri/urun.js?v=0.10.0"></script>
-<script src="js/lisans.js?v=0.10.0"></script>
-<script src="veri/takvim.js?v=0.10.1"></script>
-<script src="veri/oyunlar.js?v=0.10.41"></script>
-<script src="veri/tazof-kurallar.js?v=0.10.0"></script>
-<script src="veri/taktikler.js?v=0.10.41"></script>
-<script src="veri/ooezo.js?v=0.10.1"></script>
-<script src="veri/gorevler.js?v=0.10.68"></script>
-<script src="veri/etkinlik/ozet.js?v=0.10.41"></script>
-<script src="js/plan.js?v=0.10.41"></script>
-<script src="js/cizim.js?v=0.10.49"></script>
-<script src="js/anlatim.js?v=0.10.61"></script>
-<script src="js/kulami-hesap.js?v=0.10.1"></script>
-<script src="js/turnuva.js?v=0.10.3"></script>
-<script src="js/zeka-kupu.js?v=0.10.2"></script>
-<script src="js/app.js?v=0.10.68"></script>
+<script src="veri/urun.js?v=0.11.0"></script>
+<script src="js/lisans.js?v=0.11.0"></script>
+<script src="veri/takvim.js?v=0.11.0"></script>
+<script src="veri/oyunlar.js?v=0.11.0"></script>
+<script src="veri/videolar.js?v=0.11.0"></script>
+<script src="veri/tazof-kurallar.js?v=0.11.0"></script>
+<script src="veri/taktikler.js?v=0.11.0"></script>
+<script src="veri/ooezo.js?v=0.11.0"></script>
+<script src="veri/gorevler.js?v=0.11.0"></script>
+<script src="veri/etkinlik/ozet.js?v=0.11.0"></script>
+<script src="js/plan.js?v=0.11.0"></script>
+<script src="js/cizim.js?v=0.11.0"></script>
+<script src="js/anlatim.js?v=0.11.0"></script>
+<script src="js/kulami-hesap.js?v=0.11.0"></script>
+<script src="js/turnuva.js?v=0.11.0"></script>
+<script src="js/zeka-kupu.js?v=0.11.0"></script>
+<script src="js/app.js?v=0.11.0"></script>
+<script src="js/duzelt.js?v=0.11.0"></script>
 </body>
 </html>
