@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İnceleme rehberi · Akıl ve Zeka Oyunları Masası</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --kece: #1E4D3F; --kece-k: #163a30; --ahsap: #E8D2A6; --ahsap-k: #c9a96e; --kagit: #F4F7F4;
+  --murekkep: #13201B; --soluk: #4d5d56; --kirmizi: #C23B2E; --pirinc: #C79A2B; --cizgi: #d5ddd8;
+  --baslik: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --govde: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth } @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } *, *::before, *::after { animation: none !important; transition: none !important } }
+body { margin: 0; background: var(--kagit); color: var(--murekkep); font: 18px/1.6 var(--govde) }
+a { color: var(--kece) } :focus-visible { outline: 3px solid var(--pirinc); outline-offset: 3px; border-radius: 6px }
+img { max-width: 100%; display: block }
+
+/* Üst şerit: sabit küçük tahta */
+.serit { position: sticky; top: 0; z-index: 20; background: var(--kece); color: #fff; display: flex; align-items: center; gap: 18px; padding: 10px clamp(16px, 4vw, 48px) }
+.serit b { font: 700 17px var(--baslik); white-space: nowrap }
+.mini { display: flex; gap: 6px; flex: 1; overflow: auto }
+.mini a { flex: 0 0 22px; height: 22px; border-radius: 50%; background: var(--kece-k); box-shadow: inset 0 2px 4px rgba(0,0,0,.45); display: block }
+.mini a.tamam { background: radial-gradient(circle at 35% 30%, #ff8a7d, var(--kirmizi) 55%, #7d1a12) ; box-shadow: 0 1px 2px rgba(0,0,0,.4) }
+.serit .say { font-size: 15px; white-space: nowrap; opacity: .9 }
+.serit .gonder-k { background: var(--pirinc); color: var(--murekkep); border-radius: 999px; padding: 6px 14px; font-weight: 700; text-decoration: none; white-space: nowrap; font-size: 15px }
+
+/* Giriş */
+.giris { background: var(--kece); color: #fff; padding: clamp(36px, 6vw, 80px) clamp(16px, 4vw, 48px) clamp(48px, 7vw, 96px); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; position: relative; overflow: hidden }
+.giris::after { content: ""; position: absolute; inset: auto 0 0 0; height: 18px; background: repeating-linear-gradient(90deg, var(--ahsap) 0 46px, var(--ahsap-k) 46px 48px) }
+.giris h1 { font: 800 clamp(40px, 5.4vw, 74px)/1.02 var(--baslik); letter-spacing: -.02em; margin: 0 0 22px; max-width: 13ch }
+.giris p { max-width: 58ch; margin: 0 0 14px; color: #dbe8e2 }
+.giris .imza { color: var(--ahsap); font-style: italic }
+.basla { display: inline-flex; gap: 10px; align-items: center; margin-top: 18px; background: var(--ahsap); color: var(--murekkep); font: 700 19px var(--baslik); padding: 14px 24px; border-radius: 14px; text-decoration: none; box-shadow: 0 4px 0 var(--ahsap-k) }
+.basla:hover { transform: translateY(-1px) } .basla:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ahsap-k) }
+
+/* Büyük tahta: 12 durak = 12 çukur */
+.tahta { background: linear-gradient(160deg, #f0dcb2, var(--ahsap) 50%, #dcc08a); border-radius: 34px; padding: clamp(18px, 2.4vw, 30px); box-shadow: 0 24px 50px rgba(0,0,0,.35), inset 0 -6px 0 rgba(0,0,0,.08); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 1.6vw, 18px) }
+.cukur { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 60%, #b8935a, #8a6a3a 70%); box-shadow: inset 0 6px 12px rgba(60,35,10,.55), 0 1px 0 rgba(255,255,255,.5); display: grid; place-items: center; text-decoration: none; color: #4a3518; position: relative }
+.cukur span { font: 700 clamp(14px, 1.5vw, 18px) var(--baslik); text-align: center; line-height: 1.1; padding: 0 8%; color: #fff6e4; text-shadow: 0 1px 2px rgba(0,0,0,.5) }
+.cukur i { position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #ffb1a6, var(--kirmizi) 50%, #6e140d); box-shadow: 0 6px 10px rgba(0,0,0,.35); transform: scale(0); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1) }
+.cukur.tamam i { transform: scale(1) } .cukur.tamam span { position: relative; z-index: 1 }
+.tahta-alt { grid-column: 1 / -1; display: flex; justify-content: space-between; font: 700 16px var(--baslik); color: #5a4220; margin-top: 4px }
+
+/* Duraklar */
+main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px) }
+.yol-bas { padding: 64px 0 8px; max-width: 66ch } .yol-bas h2 { font: 800 clamp(30px, 3.4vw, 44px)/1.1 var(--baslik); margin: 0 0 12px } .yol-bas p { color: var(--soluk); margin: 0 }
+.durak { display: grid; grid-template-columns: 76px minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 40px); padding: 48px 0; border-bottom: 1px solid var(--cizgi); align-items: start; scroll-margin-top: 70px }
+.no { width: 64px; height: 64px; border-radius: 50%; background: var(--kece); color: #fff; font: 800 26px var(--baslik); display: grid; place-items: center; transition: background .3s }
+.durak.tamam .no { background: radial-gradient(circle at 34% 28%, #ff9d91, var(--kirmizi) 55%, #7d1a12) }
+.ekran { border-radius: 14px; overflow: hidden; border: 1px solid var(--cizgi); background: #fff; box-shadow: 0 18px 36px -18px rgba(19,32,27,.45) }
+.ekran .ust { height: 26px; background: #e6ece8; display: flex; gap: 6px; align-items: center; padding: 0 10px } .ekran .ust u { width: 9px; height: 9px; border-radius: 50%; background: #c3ccc7; text-decoration: none }
+.ekran button { all: unset; cursor: zoom-in; display: block } .ekran img { width: 100% }
+.metin h3 { font: 800 clamp(24px, 2.4vw, 32px)/1.15 var(--baslik); margin: 0 0 10px }
+.metin .ne { margin: 0 0 14px }
+.metin h4 { font: 700 16px var(--govde); margin: 18px 0 6px; color: var(--kece) }
+.metin ul { margin: 0; padding-left: 20px } .metin li { margin: 4px 0 }
+.eylem { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px }
+.ac { background: var(--kece); color: #fff; text-decoration: none; padding: 11px 18px; border-radius: 12px; font-weight: 700 }
+.ac:hover { background: var(--kece-k) }
+.incele { border: 2px solid var(--kece); background: #fff; color: var(--kece); padding: 9px 16px; border-radius: 12px; font: 700 16px var(--govde); cursor: pointer; display: inline-flex; gap: 8px; align-items: center }
+.incele::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor }
+.durak.tamam .incele { background: var(--kirmizi); border-color: var(--kirmizi); color: #fff } .durak.tamam .incele::before { background: #fff; border-color: #fff }
+.not { width: 100%; margin-top: 14px; font: 16px/1.5 var(--govde); border: 1px solid var(--cizgi); border-radius: 12px; padding: 10px 12px; background: #fff; resize: vertical; min-height: 64px }
+.not:focus { border-color: var(--kece) }
+
+/* Düzeltme anlatımı */
+.duzelt { margin: 72px 0 0; background: var(--ahsap); border-radius: 28px; padding: clamp(24px, 4vw, 48px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 48px); align-items: center }
+.duzelt h2 { font: 800 clamp(28px, 3vw, 40px)/1.1 var(--baslik); margin: 0 0 14px }
+.duzelt ol { padding-left: 22px; margin: 0 } .duzelt li { margin: 10px 0 } .duzelt kbd { background: #ffd84a; border-radius: 999px; padding: 1px 10px; font: 700 15px var(--govde); border: 1px solid #c9a63a }
+
+/* Gönder */
+.gonder { margin: 72px 0 96px; scroll-margin-top: 70px }
+.gonder h2 { font: 800 clamp(30px, 3.4vw, 44px)/1.1 var(--baslik); margin: 0 0 10px } .gonder > p { color: var(--soluk); max-width: 64ch; margin: 0 0 18px }
+.genel { width: 100%; min-height: 110px; font: 17px/1.5 var(--govde); border: 1px solid var(--cizgi); border-radius: 14px; padding: 12px 14px; background: #fff }
+.rapor { white-space: pre-wrap; background: #fff; border: 1px dashed var(--ahsap-k); border-radius: 14px; padding: 16px 18px; font: 15px/1.55 var(--govde); color: #2c3a34; max-height: 360px; overflow: auto; margin: 16px 0 }
+.gonder .eylem button { border: 0; border-radius: 12px; padding: 12px 20px; font: 700 17px var(--govde); cursor: pointer; background: var(--kece); color: #fff }
+.gonder .eylem button.wa { background: #1f8f4e } .gonder .eylem button.ikinci { background: #fff; color: var(--kece); border: 2px solid var(--kece) }
+.onay { min-height: 1.6em; color: var(--kece); font-weight: 700 }
+footer { background: var(--kece); color: #cfe0d8; padding: 28px clamp(16px, 4vw, 48px); font-size: 15px }
+
+/* Büyük görsel */
+dialog { border: 0; padding: 0; background: transparent; max-width: 96vw } dialog::backdrop { background: rgba(10,20,16,.82) }
+dialog img { max-height: 90vh; border-radius: 12px } dialog form { text-align: right } dialog button { background: #fff; border: 0; border-radius: 999px; padding: 6px 14px; font: 700 15px var(--govde); margin-bottom: 8px; cursor: pointer }
+
+@media (max-width: 520px) { .cukur span { font-size: 12px; padding: 0 4% } .tahta { gap: 8px; padding: 14px } }
+@media (max-width: 900px) {
+  .giris { grid-template-columns: 1fr } .tahta { max-width: 520px }
+  .durak { grid-template-columns: 1fr; gap: 16px } .no { width: 52px; height: 52px; font-size: 22px }
+  .duzelt { grid-template-columns: 1fr } .serit .say { display: none }
+}
+</style>
+</head>
+<body>
+<div class="serit" role="navigation" aria-label="İnceleme ilerlemesi"><b>İnceleme</b><div class="mini" id="mini"></div><span class="say" id="say"></span><a class="gonder-k" href="#gonder">Notları gönder</a></div>
+
+<header class="giris">
+  <div>
+    <h1>Esra Hocam, masayı birlikte gözden geçirelim</h1>
+    <p>Akıl ve Zeka Oyunları Masası'nın yeni sürümü hazır. Turnuva oyunlarına konu başına iki test, slaytlı dersler, Drive'daki oyun fotoğrafları, TAZOF videoları ve her taktiğe bir animasyon eklendi.</p>
+    <p>Aşağıda 12 durak var. Her durakta bölümü açın, bakın, notunuzu yazın. İncelediğiniz her durak tahtaya bir bilye koyar. Sonunda bütün notlar tek mesajda toplanır.</p>
+    <p class="imza">Sayfadaki yazıları doğrudan da düzeltebilirsiniz: uygulamada sağ alttaki “Düzelt” düğmesi.</p>
+    <a class="basla" href="#d1">İlk duraktan başlayın</a>
+  </div>
+  <div class="tahta" id="tahta" aria-label="12 durak"></div>
+</header>
+
+<main>
+  <div class="yol-bas"><h2>İnceleme yolu</h2><p>Sıra önerimizdir; istediğiniz duraktan başlayabilirsiniz. “Bölümü aç” uygulamayı örnek bir sınıfla (Örnek 5-A) yeni sekmede açar, kendi verilerinize dokunmaz.</p></div>
+  <div id="duraklar"></div>
+
+  <section class="duzelt" aria-labelledby="dz-b">
+    <div>
+      <h2 id="dz-b">Gördüğünüz yanlışı yerinde düzeltin</h2>
+      <ol>
+        <li>Uygulamada sağ alttaki <kbd>✎ Düzelt</kbd> düğmesine basın.</li>
+        <li>Yanlış yazıya tıklayın, doğrusunu yazın, dışarı tıklayın. Düzelttiğiniz yer sarı çizgiyle işaretlenir.</li>
+        <li>Bir sayfanın tamamı için not bırakmak isterseniz paneldeki “Bu sayfaya not” kutusunu kullanın.</li>
+        <li>Düzeltmeleriniz bu tarayıcıda saklanır ve aşağıdaki mesaja kendiliğinden eklenir.</li>
+      </ol>
+    </div>
+    <div class="ekran"><div class="ust"><u></u><u></u><u></u></div><button type="button" data-buyut="img/duzelt.webp" aria-label="Düzeltme kipi ekranını büyüt"><img src="img/duzelt.webp" alt="Abluka sayfasında düzeltme kipi açık; bir yazı düzeltilmiş, sağda düzeltme listesi" loading="lazy"></button></div>
+  </section>
+
+  <section class="gonder" id="gonder" aria-labelledby="g-b">
+    <h2 id="g-b">Notlarınızı gönderin</h2>
+    <p>Durak notlarınız ve uygulamada yaptığınız düzeltmeler aşağıda tek mesajda toplanıyor. Genel görüşünüzü de ekleyip WhatsApp'la gönderebilir ya da kopyalayabilirsiniz.</p>
+    <label for="genel" style="font-weight:700">Genel görüşünüz</label>
+    <textarea class="genel" id="genel" placeholder="Genel izleniminiz, öncelik verilmesini istediğiniz konular…"></textarea>
+    <div class="rapor" id="rapor" aria-live="polite"></div>
+    <div class="eylem"><button type="button" class="wa" data-g="wa">WhatsApp'la gönder</button><button type="button" data-g="kopya">Kopyala</button><button type="button" class="ikinci" data-g="indir">Dosya olarak indir</button></div>
+    <p class="onay" id="onay" role="status"></p>
+  </section>
+</main>
+<footer>Akıl ve Zeka Oyunları Masası · inceleme sürümü 0.11. Notlar yalnızca bu tarayıcıda saklanır; siz gönderene kadar kimseye gitmez.</footer>
+
+<dialog id="buyuk"><form method="dialog"><button>Kapat</button></form><img alt=""></dialog>
+
+<script>
+(() => {
+  const APP = "../index.html#ornekplan/";
+  const D = [
+    { k: "ana", ad: "Ana sayfa", r: "hosgeldin", ne: "Çizgi film çocukların yerine gerçek fotoğraf görünümlü yeni bir görsel geldi; masada başka oyunların malzemesi yok. \"Bugün Ne Yapsak?\" bölümü kaldırıldı.",
+      bak: ["Görsel sınıf ortamına ve yaş grubuna uygun mu?", "Sayılar (turnuva oyunu, etkinlik sorusu, taktik dersi) doğru görünüyor mu?"] },
+    { k: "yillik", ad: "Yıllık plan", r: "yillik", ne: "Plan Serhat Bey'le yapılan çalışmaya göre güncellendi: turnuva oyunları her aya iki oyun, taktikler yıl boyunca yayılıyor.",
+      bak: ["Oyunların sırası ve aylara dağılımı uygun mu?", "Tekrar ve turnuva haftaları yerinde mi?"] },
+    { k: "hafta", ad: "Haftalık ders", r: "hafta/4", ne: "Her haftanın ders akışı: slaytlı anlatım, uygulama, testler. Tahtada oyun oynatma ve kağıt-kalem ısınması kalktı.",
+      bak: ["Ders akışının süreleri bir ders saatine sığıyor mu?", "Öğretmen yönergeleri anlaşılır mı?"] },
+    { k: "test", ad: "Taktik testleri", r: "kagit/4", ne: "Turnuva oyunlarında her taktik konusundan sonra 10'ar soruluk iki test: birinci test kolay, ikinci test zor. Sorular tekrar etmez, cevaplar oyun motoruyla hesaplanmıştır.",
+      bak: ["Soruların zorluğu sınıf düzeyine uygun mu?", "Soru kökleri açık ve tek anlamlı mı?", "A4 sayfa düzeni yazdırmaya uygun mu?"] },
+    { k: "kk", ad: "Turnuva kâğıtları", r: "kagitkalem", ne: "Kağıt-kalem bölümünün yerine geldi: etkinlik kâğıdı yalnız 7 turnuva oyununda var. Her konunun iki testi tek yerde yazdırılır.",
+      bak: ["Konu adları ve sırası doğru mu?", "Eksik görünen bir turnuva konusu var mı?"] },
+    { k: "ders", ad: "Slaytlı ders anlatımı", r: "ders/pentago/pentago-t3", ne: "Her kural ve taktik dersi akıllı tahtada slayt olarak anlatılıyor. Ok tuşlarıyla ilerler.",
+      bak: ["Slaytların sırası bir dersi anlatmaya yetiyor mu?", "Yazılar tahtadan okunacak büyüklükte mi?"] },
+    { k: "slayt", ad: "Slaytla etkinlik", r: "dokun/h/4", ne: "Sorular tam ekran slaytta; öğrenci tahtaya dokunarak ya da seçenek seçerek çözer, \"Doğru mu?\" ile kontrol eder. Karşılıklı oynanan dijital oyun yok.",
+      bak: ["Cevabı gösterme ve sonraki soruya geçme rahat mı?", "Sınıfta kullanırken eksik bir şey var mı?"] },
+    { k: "turnuva", ad: "Turnuva oyunu sayfası", r: "oyun/kulami/akis", ne: "Yedi turnuva oyununda ders akışı, etkinlik konuları, videolar ve TAZOF kuralları bir arada. Her taktiğin altında taktik videosu açılır.",
+      bak: ["Taktiklerin sırası ve anlatımı doğru mu?", "Kural ve taktik bilgilerinde hata var mı?"] },
+    { k: "diger", ad: "Diğer oyunlar", r: "oyun/qwirkle", ne: "Turnuva dışındaki oyunlarda oynanış, Drive fotoğrafları ve slaytla anlatım var; etkinlik kâğıdı ve tahtada oynatma yok.",
+      bak: ["Fotoğraflar doğru oyuna mı ait?", "Oynanış anlatımı eksiksiz mi?"] },
+    { k: "videolar", ad: "Videolar", r: "videolar", ne: "TAZOF kanalının kural ve turnuva videoları, bizim kural animasyonlarımız ve her turnuva taktiği için yeni taktik videoları tek sayfada.",
+      bak: ["Taktik videolarındaki örnekler ve adımlar doğru mu?", "Hangi videoların derste kullanılmasını önerirsiniz?"] },
+    { k: "motif", ad: "Motif kuralları", r: "oyun/motif", ne: "Motif'in oynanışı resmî oyun kuralları dosyasından tamamlandı: alan toplamı, döndürme, kart okuma, özel kartlar.",
+      bak: ["Kurallar turnuvada uygulananla aynı mı?", "Öğrenciye anlatırken eksik kalan bir nokta var mı?"] },
+    { k: "duzelt", ad: "Düzeltme kipi", r: "oyun/abluka", ne: "Sizin için eklendi: uygulamadaki her yazıyı yerinde düzeltebilir, sayfalara not bırakabilirsiniz.",
+      bak: ["Bir yazıyı düzeltip deneyin.", "Düzeltme listesi aşağıdaki mesaja geliyor mu?"] },
+  ];
+  const KEY = "egt-inceleme-v1", DZ = "egt-duzeltmeler-v1";
+  const oku = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const yaz = (v) => localStorage.setItem(KEY, JSON.stringify(v));
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const $ = (s) => document.querySelector(s);
+
+  $("#tahta").innerHTML = D.map((d, i) => `<a class="cukur" href="#d${i + 1}" data-i="${i}" aria-label="${i + 1}. durak: ${esc(d.ad)}"><i></i><span>${esc(d.ad)}</span></a>`).join("") + `<div class="tahta-alt"><span>Başlangıç</span><span id="tSay"></span></div>`;
+  $("#mini").innerHTML = D.map((d, i) => `<a href="#d${i + 1}" data-i="${i}" title="${i + 1}. ${esc(d.ad)}" aria-label="${i + 1}. durak: ${esc(d.ad)}"></a>`).join("");
+  $("#duraklar").innerHTML = D.map((d, i) => `<section class="durak" id="d${i + 1}" data-i="${i}" aria-labelledby="h${i}">
+      <div class="no" aria-hidden="true">${i + 1}</div>
+      <div class="ekran"><div class="ust"><u></u><u></u><u></u></div><button type="button" data-buyut="img/${d.k}.webp" aria-label="${esc(d.ad)} ekranını büyüt"><img src="img/${d.k}.webp" alt="${esc(d.ad)} ekranı" loading="lazy"></button></div>
+      <div class="metin"><h3 id="h${i}">${esc(d.ad)}</h3><p class="ne">${esc(d.ne)}</p>
+        <h4>Neye bakabilirsiniz?</h4><ul>${d.bak.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
+        <div class="eylem"><a class="ac" href="${APP + d.r}" target="_blank" rel="noopener">Bölümü aç</a><button type="button" class="incele" data-i="${i}" aria-pressed="false">İnceledim</button></div>
+        <label class="gizli" for="n${i}" style="position:absolute;left:-9999px">${esc(d.ad)} için notunuz</label>
+        <textarea class="not" id="n${i}" data-i="${i}" placeholder="Bu bölümle ilgili notunuz (isteğe bağlı)"></textarea></div></section>`).join("");
+
+  function ciz() {
+    const v = oku(), n = D.filter((_, i) => v["t" + i]).length;
+    document.querySelectorAll("[data-i]").forEach((el) => { const t = !!v["t" + el.dataset.i]; if (el.classList.contains("cukur") || el.parentElement.id === "mini" || el.classList.contains("durak")) el.classList.toggle("tamam", t); if (el.classList.contains("incele")) { el.setAttribute("aria-pressed", t); el.textContent = t ? "İncelendi" : "İnceledim"; } });
+    $("#say").textContent = `${n} / ${D.length} durak`; $("#tSay").textContent = n === D.length ? "Hepsi incelendi, teşekkürler!" : `${n} / ${D.length} durak incelendi`;
+    $("#rapor").textContent = rapor();
+  }
+  function rapor() {
+    const v = oku(), s = ["AKIL VE ZEKA OYUNLARI MASASI · İNCELEME NOTLARI", new Date().toLocaleDateString("tr-TR"), `İncelenen durak: ${D.filter((_, i) => v["t" + i]).length}/${D.length}`, ""];
+    if (v.genel) s.push("Genel görüş:", v.genel, "");
+    D.forEach((d, i) => { if (v["n" + i]) s.push(`${i + 1}. ${d.ad}: ${v["n" + i]}`); });
+    let dz = { d: [], n: {} }; try { dz = JSON.parse(localStorage.getItem(DZ)) || dz; } catch (e) {}
+    const sayfaNot = Object.entries(dz.n || {}).filter(([, t]) => t);
+    if ((dz.d || []).length || sayfaNot.length) {
+      s.push("", "Uygulamada yapılan düzeltmeler:");
+      sayfaNot.forEach(([r, t]) => s.push(`• Sayfa notu (${r}): ${t}`));
+      (dz.d || []).forEach((x, i) => s.push(`${i + 1}) ${x.b || x.r}`, `   Eski: ${x.eski}`, `   Yeni: ${x.yeni}`));
+    }
+    if (s.length <= 4) s.push("(Henüz not yok.)");
+    return s.join("\n");
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".incele"); if (b) { const v = oku(), k = "t" + b.dataset.i; v[k] = !v[k]; yaz(v); ciz(); return; }
+    const z = e.target.closest("[data-buyut]"); if (z) { const d = $("#buyuk"); d.querySelector("img").src = z.dataset.buyut; d.querySelector("img").alt = z.getAttribute("aria-label").replace(" ekranını büyüt", " ekranı"); d.showModal(); return; }
+    const g = e.target.closest("[data-g]"); if (!g) return; const t = rapor(), on = $("#onay");
+    if (g.dataset.g === "wa") window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener");
+    if (g.dataset.g === "kopya") navigator.clipboard.writeText(t).then(() => (on.textContent = "Mesaj kopyalandı. WhatsApp ya da e-postaya yapıştırabilirsiniz."), () => (on.textContent = "Kopyalanamadı; metni seçip elle kopyalayın."));
+    if (g.dataset.g === "indir") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + t], { type: "text/plain;charset=utf-8" })); a.download = "inceleme-notlari.txt"; a.click(); on.textContent = "Dosya indirildi."; }
+  });
+  document.addEventListener("input", (e) => { const v = oku(); if (e.target.classList.contains("not")) v["n" + e.target.dataset.i] = e.target.value.trim(); else if (e.target.id === "genel") v.genel = e.target.value.trim(); else return; yaz(v); $("#rapor").textContent = rapor(); });
+  { const v = oku(); D.forEach((_, i) => { if (v["n" + i]) document.getElementById("n" + i).value = v["n" + i]; }); if (v.genel) $("#genel").value = v.genel; }
+  window.addEventListener("storage", ciz); window.addEventListener("focus", ciz); // uygulama sekmesindeki düzeltmeler mesaja gelsin
+  ciz();
+})();
+</script>
+</body>
+</html>
