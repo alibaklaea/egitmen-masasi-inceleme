@@ -1413,3 +1413,21 @@ body.dz-kip #sahne :is(h1,h2,h3,h4,p,li,td,th,label,summary,small,b,span,a,butto
 body:has(#slayt:not([hidden])) #dz { bottom: 78px }
 /* turnuva kâğıtları: konular kartın üstünden başlasın */
 .kk-tur > .dugmeler:not(:first-child) { margin-top: 6px }
+/* kâğıt-kalem haftalık sayfası: 10 bulmaca tek A4 (3 sütun × 4 sıra) */
+.k-sorular.kk10 { grid-template-columns: repeat(3, 1fr); gap: 2mm 3mm }
+.kk10 .k-soru { padding: 1.6mm 2mm; gap: 1mm; justify-items: center }
+.kk10 .k-soru .m { font-size: 8.4pt; line-height: 1.22; justify-self: stretch }
+.kk10 .k-soru .c { font-size: 7.8pt; justify-self: stretch }
+.a4 .kk10 .k-soru svg, .a4 .kk10 .k-soru svg[aria-label="bulmaca"], .a4 .kk10 .k-soru svg[aria-label="İşlem karesi"] { max-height: 41mm; width: auto; max-width: 100% }
+.a4:has(.kk10) .kk-bant p { font-size: 9pt } .a4:has(.kk10) .kk-ornek svg { height: 18mm }
+/* Zekâ Kutusu önerisi (yalnız ekranda) */
+.zk-kart { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 14px 0 18px; padding: 14px 18px; border-radius: 16px; background: #fff8e6; border: 1.5px solid #f2c94c }
+.zk-kart img { width: 64px; height: 64px; border-radius: 14px; flex: none }
+.zk-yazi { flex: 1 1 280px; min-width: 0 } .zk-yazi small { color: #8a6100; font-weight: 600 } .zk-yazi h3 { margin: 2px 0 4px; font-size: 1.1rem } .zk-yazi p { margin: 0; font-size: .92rem; color: #444 }
+.zk-dugmeler { display: flex; gap: 8px; flex-wrap: wrap }
+@media print { .zk-kart { display: none !important } }
+/* YouTube bağlantı kartı (gömülü video yok) */
+.yt-bag { display: grid; grid-template-columns: 160px 1fr; grid-template-rows: auto auto; gap: 2px 12px; align-items: center; text-decoration: none; color: inherit; border: 1px solid #d6ddd9; border-radius: 12px; padding: 8px; background: #fff; position: relative }
+.yt-bag img { grid-row: 1 / 3; width: 160px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px }
+.yt-bag .yt-oynat { position: absolute; left: 68px; top: 50%; transform: translateY(-50%); background: #c4302b; color: #fff; border-radius: 10px; padding: 3px 12px; font-size: 14px }
+.yt-bag small { color: #b4452b; font-weight: 600 } a.vid-kapak { display: block; position: relative }

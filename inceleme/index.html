@@ -101,6 +101,7 @@ dialog img { max-height: 90vh; border-radius: 12px } dialog form { text-align: r
   <div>
     <h1>Esra Hocam, masayı birlikte gözden geçirelim</h1>
     <p>Akıl ve Zeka Oyunları Masası'nın yeni sürümü hazır. Turnuva oyunlarına konu başına iki test, slaytlı dersler, Drive'daki oyun fotoğrafları, TAZOF videoları ve her taktiğe bir animasyon eklendi.</p>
+    <p>Bütün oyunlar ayrıca tek tek uzman denetiminden geçti: 7 turnuva oyununun soruları ayrı ayrı yazılmış çözücülerle yeniden hesaplandı, kurallar TAZOF'un son kural metinleri ve videolarıyla karşılaştırıldı. Çift cevaplı ya da kurulamayan sorular değiştirildi.</p>
     <p>Aşağıda 12 durak var. Her durakta bölümü açın, bakın, notunuzu yazın. İncelediğiniz her durak tahtaya bir bilye koyar. Sonunda bütün notlar tek mesajda toplanır.</p>
     <p class="imza">Sayfadaki yazıları doğrudan da düzeltebilirsiniz: uygulamada sağ alttaki “Düzelt” düğmesi.</p>
     <a class="basla" href="#d1">İlk duraktan başlayın</a>
@@ -143,16 +144,16 @@ dialog img { max-height: 90vh; border-radius: 12px } dialog form { text-align: r
 (() => {
   const APP = "../index.html#ornekplan/";
   const D = [
-    { k: "ana", ad: "Ana sayfa", r: "hosgeldin", ne: "Çizgi film çocukların yerine gerçek fotoğraf görünümlü yeni bir görsel geldi; masada başka oyunların malzemesi yok. \"Bugün Ne Yapsak?\" bölümü kaldırıldı.",
+    { k: "ana", ad: "Ana sayfa", r: "hosgeldin", ne: "Çizgi film çocukların yerine gerçek fotoğraf görünümlü yeni bir görsel geldi; masada başka oyunların malzemesi yok. \"Bugün Ne Yapsak?\" bölümü kaldırıldı. Altta öğretmenlere \"daha fazla soru için\" Zekâ Kutusu uygulaması öneriliyor (öğrenci kâğıtlarına basılmaz).",
       bak: ["Görsel sınıf ortamına ve yaş grubuna uygun mu?", "Sayılar (turnuva oyunu, etkinlik sorusu, taktik dersi) doğru görünüyor mu?"] },
     { k: "yillik", ad: "Yıllık plan", r: "yillik", ne: "Plan Serhat Bey'le yapılan çalışmaya göre güncellendi: turnuva oyunları her aya iki oyun, taktikler yıl boyunca yayılıyor.",
       bak: ["Oyunların sırası ve aylara dağılımı uygun mu?", "Tekrar ve turnuva haftaları yerinde mi?"] },
-    { k: "hafta", ad: "Haftalık ders", r: "hafta/4", ne: "Her haftanın ders akışı: slaytlı anlatım, uygulama, testler. Tahtada oyun oynatma ve kağıt-kalem ısınması kalktı.",
+    { k: "hafta", ad: "Haftalık ders", r: "hafta/4", ne: "Her haftanın ders akışı: slaytlı anlatım, uygulama, testler ve haftanın tek sayfalık kağıt-kalem ısınması. Tahtada oyun oynatma kalktı.",
       bak: ["Ders akışının süreleri bir ders saatine sığıyor mu?", "Öğretmen yönergeleri anlaşılır mı?"] },
-    { k: "test", ad: "Taktik testleri", r: "kagit/4", ne: "Turnuva oyunlarında her taktik konusundan sonra 10'ar soruluk iki test: birinci test kolay, ikinci test zor. Sorular tekrar etmez, cevaplar oyun motoruyla hesaplanmıştır.",
+    { k: "test", ad: "Taktik testleri", r: "kagit/4", ne: "Turnuva oyunlarında her taktik konusundan sonra 10'ar soruluk iki test: birinci test kolay, ikinci test zor. Sorular tekrar etmez, cevaplar oyun motoruyla hesaplanmıştır. Bütün konuların testleri menüdeki \"Turnuva Kâğıtları\" sayfasında.",
       bak: ["Soruların zorluğu sınıf düzeyine uygun mu?", "Soru kökleri açık ve tek anlamlı mı?", "A4 sayfa düzeni yazdırmaya uygun mu?"] },
-    { k: "kk", ad: "Turnuva kâğıtları", r: "kagitkalem", ne: "Kağıt-kalem bölümünün yerine geldi: etkinlik kâğıdı yalnız 7 turnuva oyununda var. Her konunun iki testi tek yerde yazdırılır.",
-      bak: ["Konu adları ve sırası doğru mu?", "Eksik görünen bir turnuva konusu var mı?"] },
+    { k: "kk", ad: "Kâğıt-kalem", r: "kk/4", ne: "Her haftaya tek A4 sayfa: 10 bulmaca. Kural bir kez başlıkta yazılı, bir türden yıl boyunca en çok 3 sayfa verilir. 3420 bulmacanın hepsi iki ayrı çözücüyle denetlendi: hepsi tek çözümlü.",
+      bak: ["Sayfa tek A4'e rahat sığıyor mu, yazılar okunuyor mu?", "Başlıktaki kural öğrencinin çözmesi için yeterli mi?"] },
     { k: "ders", ad: "Slaytlı ders anlatımı", r: "ders/pentago/pentago-t3", ne: "Her kural ve taktik dersi akıllı tahtada slayt olarak anlatılıyor. Ok tuşlarıyla ilerler.",
       bak: ["Slaytların sırası bir dersi anlatmaya yetiyor mu?", "Yazılar tahtadan okunacak büyüklükte mi?"] },
     { k: "slayt", ad: "Slaytla etkinlik", r: "dokun/h/4", ne: "Sorular tam ekran slaytta; öğrenci tahtaya dokunarak ya da seçenek seçerek çözer, \"Doğru mu?\" ile kontrol eder. Karşılıklı oynanan dijital oyun yok.",

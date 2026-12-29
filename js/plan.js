@@ -137,8 +137,7 @@
     });
     const saatBilgi = { ihtiyac: ihtiyacBirim + ozelSay, konu: ihtiyacBirim, ozel: ozelSay, kapasite: kapasite + ozelSay, konuYeri: kapasite, hafta: H.length, haftaKonu: ekTaktik ? 2 : 1, birlesen, sikistir: sk };
     kagitDagit(plan, Tn);
-    // kâğıt-kalem kâğıtları kalktı (28.12): etkinlik kâğıdı yalnız 7 turnuva oyununda
-    plan.forEach((h) => { h.kk = null; h.kkKagit = []; });
+    kagitKalemDagit(plan, sec.filter((o) => o.kat === "kagit"), ayar); // her hafta tek kâğıt-kalem sayfası (10 bulmaca)
     return { plan, sigmayan, saat: saatBilgi, ozet: { turnuva: Tn.length, strateji: S.length, grup: Gr.length, tek: I.length, hafta: H.length } };
   }
 
@@ -178,9 +177,9 @@
   // Kolaydan zora tanıtım sırası; her ders 10 dk ısınma; haftada tek etkinlik kâğıdı (10 bulmaca, ön-arka).
   const KK_SIRA = ["kk-sudoku", "kk-apartmanlar", "kk-yildiz", "kk-karalama", "kk-piramit", "kk-abc", "kk-futoshiki", "kk-patika", "kk-bolgesel", "kk-kendoku", "kk-islem", "kk-cit", "kk-amiral", "kk-pentomino-kk", "kk-colours-kk", "kk-numbers-kk", "kk-metaforms-kk", "kk-kakuro", "kk-carpmaca"];
   const kkDuzey = (sv) => { const n = parseInt(sv, 10); return !n || n <= 4 ? "i" : n <= 6 ? "o56" : "o78"; };
-  const KK_SAYFA = 10;
+  const KK_SAYFA = 10, KK_EN_COK = 3; // sayfada 10 bulmaca; bir türden yılda en çok 3 sayfa
   const KK_KART = ["kk-colours-kk", "kk-numbers-kk", "kk-metaforms-kk"]; // geniş ipucu kartlı türler: sayfada 2 bulmaca
-  const kkSB = (id) => (KK_KART.includes(id) ? 4 : KK_SAYFA);
+  const kkSB = (id) => (KK_KART.includes(id) ? 2 : KK_SAYFA); // kartlı türlerde tek A4 = 2 bulmaca
   function kagitKalemDagit(plan, KK, ayar) {
     if (!KK.length) return;
     const sira = KK.filter((o) => !KK_KART.includes(o.id)).sort((a, b) => (KK_SIRA.indexOf(a.id) + 1 || 99) - (KK_SIRA.indexOf(b.id) + 1 || 99));
@@ -188,19 +187,20 @@
     const konu = (o) => o.id.replace(/^kk-/, "") + "-" + dz;
     const sayfa = (o) => { const K = konuBul(o.id, konu(o)); if (!K) return null; const key = o.id; const i = imlec[key] || 0; imlec[key] = i + kkSB(o.id);
       return { oyun: o.id, konu: konu(o), ad: K.ad, bas: i % soruN(K), tekrar: i + kkSB(o.id) > soruN(K) }; };
+    // her tür bütün yılda en çok KK_EN_COK sayfa (28.12 kararı): kotası dolan tür tekrar haftasına gelmez
+    const say = {}, kalan = (x) => (say[x.id] || 0) < KK_EN_COK && etkVar(x.id);
     for (const h of plan) {
-      if (h.ana.tur === "turnuva" || h.ana.tur === "kapanis") { h.kk = null; h.kkKagit = []; continue; }
-      let o, yeni = false;
-      if (yeniI < sira.length && haftaSay % 2 === 0) { o = sira[yeniI++]; yeni = true; ogrenilen.push(o); }
-      else if (ogrenilen.length) { const L = ogrenilen.length; o = ogrenilen[tekrarI % L]; tekrarI++; } // dönüşümlü: geçen haftanın türü / eski türler
-      else { o = sira[0]; }
+      h.kk = null; h.kkKagit = [];
+      if (h.ana.tur === "turnuva" || h.ana.tur === "kapanis") continue;
+      let o = null, yeni = false;
+      const tekrarAday = ogrenilen.filter(kalan);
+      if (yeniI < sira.length && (haftaSay % 2 === 0 || !tekrarAday.length)) { o = sira[yeniI++]; yeni = true; ogrenilen.push(o); }
+      else if (tekrarAday.length) { o = tekrarAday[tekrarI++ % tekrarAday.length]; }
+      if (!o || !kalan(o)) continue; // bütün türlerin sayfaları bitti: bu hafta kâğıt-kalem yok
       haftaSay++;
-      h.kk = { oyun: o.id, ad: o.ad, yeni, etkinlik: !!etkVar(o.id), kural: o.amac };
-      // tek kâğıt (10 bulmaca): bu haftanın türü; etkinliği yoksa son öğrenilmiş etkinlikli tür
-      const etkinlikli = ogrenilen.filter((x) => etkVar(x.id)), S = [];
-      const birinci = etkVar(o.id) ? o : etkinlikli[etkinlikli.length - 1] || null;
-      if (birinci) S.push(sayfa(birinci));
-      h.kkKagit = S.filter(Boolean).slice(0, 1);
+      say[o.id] = (say[o.id] || 0) + 1;
+      h.kk = { oyun: o.id, ad: o.ad, yeni, etkinlik: true, kural: o.amac };
+      h.kkKagit = [sayfa(o)].filter(Boolean); // tek kâğıt: 10 bulmaca, tek A4
     }
   }
 
@@ -285,5 +285,5 @@
     return { tur: "istasyon", donus, satirlar: S.map((x, i) => ({ masa: i + 1, ...x, kisi: Math.floor(n / masaSay) + (i < n % masaSay ? 1 : 0) })), not: `${n} öğrenci, ${masaSay} masa. Her ${donus} dakikada masalar saat yönünde döner; konu masası öğretmenin yanında olur.` };
   }
 
-  G.PLAN = { testSay, ihtiyac, oyunSaati, KK_SIRA, KK_SAYFA, kkSB, kkDuzey, etkL, haftalar, yillikPlan, gunlukPlan, duzen, oyunBul, akis, konuBul, etkVar, soruN, etkYukle, etkEksik, etkAnahtar, TURNUVA_SIRA, iso, tarih };
+  G.PLAN = { testSay, ihtiyac, oyunSaati, KK_SIRA, KK_SAYFA, KK_EN_COK, kkSB, kkDuzey, etkL, haftalar, yillikPlan, gunlukPlan, duzen, oyunBul, akis, konuBul, etkVar, soruN, etkYukle, etkEksik, etkAnahtar, TURNUVA_SIRA, iso, tarih };
 })(typeof window !== "undefined" ? window : globalThis);
