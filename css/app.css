@@ -1431,3 +1431,8 @@ body:has(#slayt:not([hidden])) #dz { bottom: 78px }
 .yt-bag img { grid-row: 1 / 3; width: 160px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px }
 .yt-bag .yt-oynat { position: absolute; left: 68px; top: 50%; transform: translateY(-50%); background: #c4302b; color: #fff; border-radius: 10px; padding: 3px 12px; font-size: 14px }
 .yt-bag small { color: #b4452b; font-weight: 600 } a.vid-kapak { display: block; position: relative }
+/* kâğıt-kalem animasyonlu anlatım */
+.kk-anim { margin-top: 8px } .kk-anim summary { cursor: pointer; font-weight: 700; color: #1e6a58 } .kk-anim[open] summary { margin-bottom: 8px }
+.kk-anim .anim { font-size: 14px }
+.izgara > .kk-tur:has(details.kk-anim[open]) { grid-column: 1 / -1 }
+.kk-anim .anim { max-width: 900px; margin: 0 auto }

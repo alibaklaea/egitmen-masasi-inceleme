@@ -111,6 +111,49 @@
       <div class="an-alt"><button type="button" data-an="geri" aria-label="Önceki">${OK_GERI}</button><button type="button" data-an="dur" aria-label="Durdur">❚❚</button><button type="button" data-an="ileri" aria-label="Sonraki">${OK_ILERI}</button>
       <span class="an-nokta">${K.map((_, i) => `<i${i ? "" : ' class="etkin"'}></i>`).join("")}</span><span class="an-not">Animasyonlu anlatım</span></div></div>`;
   }
+  // Kâğıt-kalem "nasıl çözülür?" animasyonu: kural → boş bulmaca → hücreler sırayla dolar → cevap → nereden başlanır
+  const KK_IPUCU = {
+    "kk-sudoku": "En dolu satır, sütun ya da bölgeden başla: tek eksik rakam hemen bulunur. Sonra her boş hücre için 'buraya hangi rakamlar gelemez?' diye sor.",
+    "kk-apartmanlar": "Kenarda 1 yazıyorsa hemen yanındaki hücre en yüksek apartmandır. En büyük sayı (satır uzunluğu) yazıyorsa o sıra küçükten büyüğe dizilir.",
+    "kk-yildiz": "En küçük bölgeden başla: yıldız oraya sıkışır. Bir yıldız koyunca çevresindeki 8 kareyi ve aynı satır, sütun, bölgeyi hemen çarpıla.",
+    "kk-karalama": "Sayısı en büyük sıradan başla. Blok ile boşlukların toplamı sıra uzunluğuna eşitse o sıra kesindir; dolu kareleri karala, boşlara nokta koy.",
+    "kk-futoshiki": "İşaret zinciri izle: a < b < c ise a en büyük olamaz, c en küçük olamaz. Satırda tek yere sığan rakamı yaz.",
+    "kk-bolgesel": "Sudoku gibi çöz ama bölgelerin biçimine dikkat et: bir bölgenin bir satıra taşan kısmı, o satırın başka hücrelerini eler.",
+    "kk-kendoku": "Tek hücreli kafesleri hemen yaz. Sonra seçeneği az olan kafeslere bak: örneğin 4×4 tabloda iki hücreli 'x 12' kafesi yalnız 3 ve 4 olabilir.",
+    "kk-islem": "Önce çarpma ve bölmeli satırlara bak; işlem önceliği seçenekleri azaltır. Kullandığın rakamları yanına yazıp çiz: her rakam bir kez.",
+    "kk-amiral": "Önce 0 yazan sıraları suyla doldur. Verilen gemi parçasının çaprazlarına gemi gelemez. En büyük gemiyi en çok parçası olan sıraya yerleştir.",
+    "kk-cit": "0 yazan kutunun dört kenarına da çarpı koy. 3 yazan kutuların kenarlarını çiz. Her noktada çit ya 0 ya 2 çizgiyle buluşur; çatal olmaz.",
+    "kk-abc": "Köşedeki ve kenardaki harflerden başla; yolları az olduğu için önce bağlanırlar. Çizgiler kesişemediği için birini çizince ötekinin yolu daralır.",
+    "kk-piramit": "Tekrar eden rakamlara dikkat et: aynı rakamdan ikisini seçemezsin. Alttan yukarı da düşünebilirsin; tek yolu kalan basamaktan başla.",
+    "kk-patika": "Köşeye sıkışan kutudan başla: iki çıkışı varsa yol oradan kesin geçer. Yol kendini kesmez ve kapalı olmalı; erken kapanan halkaya izin verme.",
+    "kk-kakuro": "İki kutulu küçük toplamlardan başla: 3 = 1 + 2, 4 = 1 + 3, 17 = 8 + 9 gibi tek yolu olanlar. Yatay ve dikey toplamın kesiştiği kutuyu bul.",
+    "kk-carpmaca": "Sayıyı iki çarpana ayır: 1-8 arasında tek ayrılışı olan satır ya da sütundan başla (örneğin 56 = 7 × 8). Her sırada tam iki sayı olduğunu unutma.",
+    "kk-pentomino-kk": "Önce en dar köşeyi doldur: oraya hangi parça sığar? Parçaları döndürüp ters çevirerek dene; her parça bir kez kullanılır.",
+    "kk-colours-kk": "Önce ✓ olan kesin yerleri yaz, sonra ✗ ile elenen kutuları çiz. Kesik çizgili küçük parçayı en son, kalan boşluklara yerleştir.",
+    "kk-numbers-kk": "★ ile kesin yerleri yaz. ★+★ toplamında olası ikilileri sırala ve ✗ ile ele. Her sayı tabloda bir kez; kalan sayılar kalan kutulara.",
+    "kk-metaforms-kk": "Baklava dilimi yalnız rengi, içi boş şekil yalnız şekli söyler. Önce tam bilinen parçaları yaz, sonra satır ve sütunlarda kalanları ele.",
+  };
+  function kkAnimHTML(o) {
+    const L = PLAN.etkL(o) || [], K0 = L[0]; if (!K0) return "";
+    const S = K0.sorular.filter((q) => q.tahta); const q = S[S.length - 1]; if (!q) return "";
+    const tahta = (t) => `<div class="an-tahtasi">${CIZIM.tahta(t, "100%", true)}</div>`, ad = o.ad.replace(" (kâğıt)", "");
+    const K = [{ sure: 5, h: `<div class="an-yazi"><div class="an-etiket">${esc(ad)} · nasıl çözülür?</div><h3>Kural</h3><p>${esc(K0.yonerge || "")}</p></div>${tahta(q.tahta)}` },
+      { sure: 6, h: `<div class="an-yazi"><div class="an-etiket">Örnek bulmaca · düşün</div><p class="an-soru">${esc(q.metin)}</p></div>${tahta(q.tahta)}` }];
+    const C = q.tahtaC, h0 = q.tahta.h, fark = [];
+    if (C && C.h && h0 && C.h.length === h0.length) h0.forEach((r, i) => r.forEach((x, j) => { if (C.h[i] && x !== C.h[i][j]) fark.push([i, j]); }));
+    if (fark.length >= 3) { const n = 3, P = Math.ceil(fark.length / n);
+      for (let a = 1; a <= n; a++) { const ac = fark.slice(0, a * P), h = h0.map((r) => r.slice()); ac.forEach(([i, j]) => { h[i][j] = C.h[i][j]; });
+        K.push({ sure: 4, h: `<div class="an-yazi"><div class="an-etiket">Çözüm · adım ${a}/${n}</div><p>${a === n ? "Bütün kutular doldu; kuralı her satırda bir kez daha kontrol et." : a === 1 ? "Kesin olan kutulardan başlanır; her yazılan rakam başka kutuları da belirler." : "Yazılan rakamlar yeni kutuları kesinleştirir."}</p></div>${tahta(a === n ? C : Object.assign({}, q.tahta, { h, mavi: undefined }))}` }); }
+    } else if (C) K.push({ sure: 6, h: `<div class="an-yazi"><div class="an-etiket">Çözüm</div><p>Kurala uyan tek yerleşim böyle.</p></div><div class="an-tahtasi an-coz">${CIZIM.tahta(C, "100%", true)}</div>` });
+    K.push({ sure: 5, h: `<div class="an-yazi an-genis"><div class="an-etiket">Cevap</div><p class="an-cevap">${esc(q.cevap)}</p></div>` });
+    if (KK_IPUCU[o.id]) K.push({ sure: 7, h: `<div class="an-yazi an-genis"><div class="an-etiket">Nereden başlanır?</div><p class="an-ipucu">${esc(KK_IPUCU[o.id])}</p></div>` });
+    return `<div class="anim" data-anim data-k="0" aria-label="${esc(ad)} animasyonlu anlatım">${K.map((k, i) => `<div class="an-kare${i ? "" : " etkin"}" data-sure="${k.sure}">${k.h}</div>`).join("")}
+      <div class="an-alt"><button type="button" data-an="geri" aria-label="Önceki">${OK_GERI}</button><button type="button" data-an="dur" aria-label="Durdur">❚❚</button><button type="button" data-an="ileri" aria-label="Sonraki">${OK_ILERI}</button>
+      <span class="an-nokta">${K.map((_, i) => `<i${i ? "" : ' class="etkin"'}></i>`).join("")}</span><span class="an-not">Animasyonlu anlatım</span></div></div>`;
+  }
+  // details açılınca animasyon üretilir (sayfa yükü hafif kalır)
+  document.addEventListener("toggle", (e) => { const d = e.target; if (!d.open || !d.dataset || !d.dataset.kkanim || d.dataset.dolu) return; const o = oyun(d.dataset.kkanim); const y = d.querySelector(".kk-anim-ic"); if (!o || !y) return; d.dataset.dolu = "1"; y.innerHTML = '<p class="not">Yükleniyor…</p>';
+    PLAN.etkYukle([PLAN.etkAnahtar(o)]).then(() => { y.innerHTML = kkAnimHTML(o) || '<p class="not">Anlatım hazırlanamadı.</p>'; const a = y.querySelector("[data-anim]"); if (a) a.dataset.t = Date.now(); }, () => { delete d.dataset.dolu; y.innerHTML = '<p class="not">Bulmacalar yüklenemedi; bağlantıyı denetleyip yeniden açın.</p>'; }); }, true);
   // bütün sayfalardaki animasyonları tek saat ilerletir (sayfa değişince eski öğeler zaten kalkar)
   const animGit = (el, k) => { const L = $$(".an-kare", el); k = (k + L.length) % L.length; el.dataset.k = k; el.dataset.t = Date.now(); L.forEach((x, i) => x.classList.toggle("etkin", i === k)); $$(".an-nokta i", el).forEach((x, i) => x.classList.toggle("etkin", i === k)); };
   setInterval(() => { $$("[data-anim]").forEach((el) => { if (el.dataset.dur === "1" || !el.offsetParent) return; const k = +el.dataset.k || 0, kare = $$(".an-kare", el)[k], sure = (+(kare && kare.dataset.sure) || 4) * 1000;
@@ -926,11 +969,11 @@
     const P = plan(), bu = P && P.plan.length ? buHafta(P) : null, secili = sinif() ? sinif().ayar.secili : [];
     const turler = PLAN.KK_SIRA.map(oyun).filter(Boolean);
     sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">Oyuncu Beyinler türleri · ${turler.length} tür</div><h1>Kâğıt-kalem bulmacaları</h1>
-      <p>Her türde ilkokul, ortaokul 5-6 ve ortaokul 7-8 seviyesi var. Bulmacalar özgündür; her birinin tek çözümü bağımsız bir çözücüyle doğrulandı. Derslerde 5-10 dakikalık ısınma olarak kullanılır. Her hafta tek sayfa (10 bulmaca); bir türden yıl boyunca en çok 3 sayfa verilir.</p></div>
+      <p>Her türde ilkokul, ortaokul 5-6 ve ortaokul 7-8 seviyesi var. Bulmacalar özgündür; her birinin tek çözümü bağımsız bir çözücüyle doğrulandı. Derslerde 5-10 dakikalık ısınma olarak kullanılır. Her hafta tek sayfa (10 bulmaca); bir türden yıl boyunca en çok 3 sayfa verilir. Her türün kartındaki "Nasıl çözülür?" animasyonu kuralı ve örnek çözümü adım adım gösterir.</p></div>
       ${bu && bu.kkKagit && bu.kkKagit.length ? `<div class="dugmeler"><a class="dugme ana" href="#kk/${bu.no}">Bu haftanın sayfası</a><a class="dugme" href="#kk/${bu.no}/cevap">Cevaplar</a></div>` : ""}</div>
       ${zkKart()}<div class="izgara">${turler.map((o) => { const L = PLAN.etkL(o) || []; return `<div class="kart kk-tur"><div class="dugmeler" style="gap:6px;justify-content:space-between"><h3 style="margin:0">${esc(o.ad.replace(" (kâğıt)", ""))}</h3>${secili.includes(o.id) ? '<span class="rozet tam">planda</span>' : '<span class="rozet">planda yok</span>'}</div>
         <p class="not">${esc(o.amac)}</p><div class="dugmeler">${L.map((k) => `<a class="dugme kucuk" href="#kagitlar/${o.id}/${k.id}">${esc(k.ad.split(" · ")[1] || k.ad)} <span class="rozet">${Math.min(PLAN.KK_EN_COK, Math.ceil(PLAN.soruN(k) / PLAN.kkSB(o.id)))} sayfa</span></a>`).join("")}</div>
-        ${L.length ? `<p style="margin:8px 0 0"><a href="#dokun/k/${o.id}/${L[0].id}">▣ Slaytla etkinlik</a></p>` : ""}</div>`; }).join("")}</div>`);
+        ${L.length ? `<p style="margin:8px 0 0"><a href="#dokun/k/${o.id}/${L[0].id}">▣ Slaytla etkinlik</a></p><details class="kk-anim" data-kkanim="${o.id}"><summary>▶ Nasıl çözülür? (animasyonlu anlatım)</summary><div class="kk-anim-ic"></div></details>` : ""}</div>`; }).join("")}</div>`);
   };
 
   // ---------- turnuva oyunlarının kâğıtları (7 oyun, konu başına 2 test) ----------
@@ -1636,7 +1679,7 @@
     const V = window.VIDEOLAR || { bolumler: [], animasyon: [] };
     const anim = (V.animasyon || []).length ? `<section class="vid-bolum"><h2>Bizim animasyon serimiz</h2><p class="not">Turnuva oyunlarının kurallarını ve taktiklerini anlatan kısa animasyonlar.</p>${[...new Set(V.animasyon.map((v) => v.oyun))].map((id) => `<h3 class="vid-oyun">${esc((oyun(id) || { ad: id }).ad)}</h3><div class="vid-izgara">${V.animasyon.filter((v) => v.oyun === id).map(vidKart).join("")}</div>`).join("")}</section>` : "";
     const KM = V.kanalimiz || {}, kanalB = (KM.kisa || []).length ? `<section class="vid-bolum"><h2>Kanalımızdaki kısa videolar</h2><p class="not">Akıl ve Zeka Oyunları Sınıfı kanalındaki bulmaca, çözüm ve oyun tanıtım videoları. Dokununca YouTube'da açılır.</p>${[...new Set(KM.kisa.map((v) => v[1]))].map((id) => `<h3 class="vid-oyun">${esc((oyun(id) || { ad: id }).ad)}</h3><div class="vid-izgara">${KM.kisa.filter((v) => v[1] === id).map((v) => vidKart({ yt: v[0], ad: v[2], oyun: id })).join("")}</div>`).join("")}</section>` : "";
-    const TV = Object.values(V.taktik || {}); const tvB = TV.length ? `<section class="vid-bolum"><h2>Taktik serisi</h2><p class="not">Her turnuva taktiği için bir video: soru, motorla çözülmüş örnekler, adım adım düşünme ve usta ipucu. Ders anlatımından sonra, 2 testten önce izletin.</p>${[...new Set(TV.map((v) => v.oyun))].map((id) => `<h3 class="vid-oyun">${esc((oyun(id) || { ad: id }).ad)}</h3><div class="vid-izgara">${TV.filter((v) => v.oyun === id).map(vidKart).join("")}</div>`).join("")}</section>` : "";
+    const TV = Object.values(V.taktik || {}); const tvB = TV.length ? `<section class="vid-bolum"><h2>Kural ve taktik serisi</h2><p class="not">Her kural dersi ve her turnuva taktiği için bir animasyon: soru, motorla çözülmüş örnekler, adım adım düşünme ve usta ipucu. Ders anlatımından sonra, testlerden önce izletin.</p>${[...new Set(TV.map((v) => v.oyun))].map((id) => `<h3 class="vid-oyun">${esc((oyun(id) || { ad: id }).ad)}</h3><div class="vid-izgara">${TV.filter((v) => v.oyun === id).map(vidKart).join("")}</div>`).join("")}</section>` : "";
     sahne(`<div class="sayfa-ust"><div><h1>Videolar</h1><p>Turnuva oyunlarının kural videoları, Türkiye turnuvalarından görüntüler ve bizim animasyon serimiz. Bizim animasyonlarımız sayfada oynar; YouTube videoları kapağa dokununca YouTube'da açılır.</p></div><div class="dugmeler"><a class="dugme ana" href="${esc((V.kanalimiz || {}).youtube || "#")}" target="_blank" rel="noopener">Kanalımız: YouTube ↗</a><a class="dugme" href="${esc((V.kanalimiz || {}).instagram || "#")}" target="_blank" rel="noopener">Instagram ↗</a><a class="dugme" href="${esc(V.kanal || "#")}" target="_blank" rel="noopener">TAZOF kanalı ↗</a></div></div>
       ${kanalB}
       ${tvB}${anim}${V.bolumler.map((b) => `<section class="vid-bolum"><h2>${esc(b.ad)}</h2>${b.aciklama ? `<p class="not">${esc(b.aciklama)}</p>` : ""}<div class="vid-izgara">${b.liste.map(vidKart).join("")}</div></section>`).join("")}`);
