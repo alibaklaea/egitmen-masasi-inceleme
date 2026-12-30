@@ -1437,3 +1437,6 @@ body:has(#slayt:not([hidden])) #dz { bottom: 78px }
 .izgara > .kk-tur:has(details.kk-anim[open]) { grid-column: 1 / -1 }
 .kk-anim .anim { max-width: 900px; margin: 0 auto }
 .k-iki { display: flex; align-items: center; justify-content: center; gap: 4mm } .k-ok { font-size: 9mm; font-weight: 700; color: #b33 }
+.kk-taktik { margin-top: 8px } .kk-taktik summary { cursor: pointer; font-weight: 600 } .kk-taktik ol { padding-left: 1.3em; margin: 8px 0 } .kk-taktik li { margin: 0 0 8px; line-height: 1.45 }
+.kk-sv { font-size: .75em; padding: 1px 6px; border-radius: 8px; background: #e6efe9; color: #24563c; white-space: nowrap } .kk-sv-o56 { background: #fff1d6; color: #7a5310 } .kk-sv-o78 { background: #f6dede; color: #7c2626 }
+.kk-kaynak { font-size: .8em; opacity: .8 } .izgara > .kk-tur:has(details.kk-taktik[open]) { grid-column: 1 / -1 }
