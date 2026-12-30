@@ -2,7 +2,7 @@
 // Açma kodu platforma özeldir: tahta kodu telefonda, telefon kodu tahtada çalışmaz.
 window.URUN = {
   ad: "Akıl ve Zeka Oyunları Masası",
-  surum: "0.11.7",
+  surum: "0.11.8",
   platform: "web",
   // Satış ve destek iletişimi (satışı yapacak kişi/şirket bilgisi buraya yazılır; boşsa gösterilmez)
   satis: { ad: "", telefon: "", eposta: "", web: "", fiyatNotu: "" },

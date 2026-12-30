@@ -46,7 +46,7 @@
   // ---------- sınıflar ve ayarlar ----------
   const VARSAYILAN_SECIM = ["kure", "mangala", "pentago", "equilibrio", "motif", "kulami", "abluka", "reversi", "qbitz", "qbitz-extreme", "qbitz-junior", "qwirkle", "triangle-game", "skippity", "dizios", "look-look", "iq-puzzler-pro", "iq-fit",
     "kk-sudoku", "kk-apartmanlar", "kk-yildiz", "kk-karalama", "kk-futoshiki", "kk-bolgesel", "kk-kendoku", "kk-islem", "kk-amiral",
-    "kk-cit", "kk-abc", "kk-piramit", "kk-patika", "kk-kakuro", "kk-carpmaca", "kk-pentomino-kk", "kk-colours-kk", "kk-numbers-kk", "kk-metaforms-kk"];
+    "kk-cit", "kk-abc", "kk-piramit", "kk-patika", "kk-kakuro", "kk-carpmaca", "kk-pentomino-kk"];
   const yeniAyar = () => ({ sinifSeviye: "5", mevcut: 24, saat: 2, dk: 40, bicim: "istasyon", model: "ikili", secili: VARSAYILAN_SECIM.slice(), setler: {} });
   let siniflar = oku("siniflar", []).filter((s) => s && typeof s === "object" && s.id).map((s) => ({ ...s, ad: s.ad || "Sınıfım", ayar: { ...yeniAyar(), ...(s.ayar && typeof s.ayar === "object" ? s.ayar : {}) } }));
   siniflar.forEach((s) => { if (!Array.isArray(s.ayar.secili)) s.ayar.secili = VARSAYILAN_SECIM.slice(); if (!s.ayar.setler || typeof s.ayar.setler !== "object") s.ayar.setler = {}; if (!Array.isArray(s.veliler)) s.veliler = []; });
@@ -119,7 +119,7 @@
   function kkTaktikHTML(id) {
     const T = (window.KK_TAKTIK || {})[id]; if (!T) return "";
     const kay = [...new Set(T.taktikler.flatMap((x) => x.kaynak || []))];
-    return `<details class="kk-taktik"><summary>💡 Çözüm taktikleri (${T.taktikler.length}) · kolaydan zora</summary><ol>${T.taktikler.map((x) => `<li><b>${esc(x.ad)}</b> <span class="kk-sv kk-sv-${x.seviye}">${KK_SV_AD[x.seviye] || ""}</span><br>${esc(x.aciklama)}</li>`).join("")}</ol>
+    return `<details class="kk-taktik"><summary>💡 Çözüm taktikleri (${T.taktikler.length}) · kolaydan zora</summary><ol>${T.taktikler.map((x) => `<li class="${x.gorsel ? "kk-tg" : ""}"><div><b>${esc(x.ad)}</b> <span class="kk-sv kk-sv-${x.seviye}">${KK_SV_AD[x.seviye] || ""}</span><br>${esc(x.aciklama)}</div>${x.gorsel && window.kkGorsel ? kkGorsel(x.gorsel) : ""}</li>`).join("")}</ol>
       ${T.hata ? `<p><b>Sık yapılan hata:</b> ${esc(T.hata)}</p>` : ""}${T.sure ? `<p><b>Süre ipucu:</b> ${esc(T.sure)}</p>` : ""}
       <p class="kk-kaynak">Kaynaklar (yurt dışı teknik sayfaları, metinler bizim): ${kay.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(alanAdi(u))}</a>`).join(" · ")}</p></details>`;
   }
@@ -139,10 +139,7 @@
     "kk-patika": "Köşeye sıkışan kutudan başla: iki çıkışı varsa yol oradan kesin geçer. Yol kendini kesmez ve kapalı olmalı; erken kapanan halkaya izin verme.",
     "kk-kakuro": "İki kutulu küçük toplamlardan başla: 3 = 1 + 2, 4 = 1 + 3, 17 = 8 + 9 gibi tek yolu olanlar. Yatay ve dikey toplamın kesiştiği kutuyu bul.",
     "kk-carpmaca": "Sayıyı iki çarpana ayır: 1-8 arasında tek ayrılışı olan satır ya da sütundan başla (örneğin 56 = 7 × 8). Her sırada tam iki sayı olduğunu unutma.",
-    "kk-pentomino-kk": "Önce en dar köşeyi doldur: oraya hangi parça sığar? Parçaları döndürüp ters çevirerek dene; her parça bir kez kullanılır.",
-    "kk-colours-kk": "Önce ✓ olan kesin yerleri yaz, sonra ✗ ile elenen kutuları çiz. Kesik çizgili küçük parçayı en son, kalan boşluklara yerleştir.",
-    "kk-numbers-kk": "★ ile kesin yerleri yaz. ★+★ toplamında olası ikilileri sırala ve ✗ ile ele. Her sayı tabloda bir kez; kalan sayılar kalan kutulara.",
-    "kk-metaforms-kk": "Baklava dilimi yalnız rengi, içi boş şekil yalnız şekli söyler. Önce tam bilinen parçaları yaz, sonra satır ve sütunlarda kalanları ele.",
+    "kk-pentomino-kk": "Önce en dar köşeyi doldur: oraya hangi parça sığar? Parçaları döndürüp ters çevirerek dene; her parça bir kez kullanılır.",
   };
   function kkAnimHTML(o) {
     const L = PLAN.etkL(o) || [], K0 = L[0]; if (!K0) return "";
@@ -159,7 +156,7 @@
     K.push({ sure: 5, h: `<div class="an-yazi an-genis"><div class="an-etiket">Cevap</div><p class="an-cevap">${esc(q.cevap)}</p></div>` });
     if (KK_IPUCU[o.id]) K.push({ sure: 7, h: `<div class="an-yazi an-genis"><div class="an-etiket">Nereden başlanır?</div><p class="an-ipucu">${esc(KK_IPUCU[o.id])}</p></div>` });
     const TT = kkTaktikler(o.id, "o78"), sec = [...TT.filter((x) => x.seviye === "i").slice(0, 2), ...TT.filter((x) => x.seviye !== "i").slice(0, 1)];
-    sec.forEach((x, i) => K.push({ sure: 8, h: `<div class="an-yazi an-genis"><div class="an-etiket">Taktik ${i + 1} · ${KK_SV_AD[x.seviye] || ""}</div><h3>${esc(x.ad)}</h3><p class="an-ipucu">${esc(x.aciklama)}</p></div>` }));
+    sec.forEach((x, i) => K.push({ sure: 8, h: `<div class="an-yazi an-genis"><div class="an-etiket">Taktik ${i + 1} · ${KK_SV_AD[x.seviye] || ""}</div><h3>${esc(x.ad)}</h3><p class="an-ipucu">${esc(x.aciklama)}</p></div>${x.gorsel && window.kkGorsel ? `<div class="an-tahtasi">${kkGorsel(x.gorsel)}</div>` : ""}` }));
     return `<div class="anim" data-anim data-k="0" aria-label="${esc(ad)} animasyonlu anlatım">${K.map((k, i) => `<div class="an-kare${i ? "" : " etkin"}" data-sure="${k.sure}">${k.h}</div>`).join("")}
       <div class="an-alt"><button type="button" data-an="geri" aria-label="Önceki">${OK_GERI}</button><button type="button" data-an="dur" aria-label="Durdur">❚❚</button><button type="button" data-an="ileri" aria-label="Sonraki">${OK_ILERI}</button>
       <span class="an-nokta">${K.map((_, i) => `<i${i ? "" : ' class="etkin"'}></i>`).join("")}</span><span class="an-not">Animasyonlu anlatım</span></div></div>`;
@@ -542,11 +539,11 @@
   // Her oyun bir temaya bağlanır; dersin türü (tanışma/kurallar, uygulama, taktik, turnuva) o temanın hangi çıktılarının işlendiğini belirler.
   // Tasarım çıktıları (2.x.5-6 gibi) ile Sözel ve Zekâ Soruları temaları derslerde değil performans görevlerinde karşılanır.
   const OYUN_TEMA = { 1: ["qbitz", "qbitz-extreme", "qbitz-junior", "iq-puzzler-pro", "iq-fit", "iq-focus", "pentomino", "tangramlar", "tangramino", "block-buddies", "pattern-play", "legolino", "becerikli-yapilar", "zeka-kupu", "kk-pentomino-kk", "triangle-game", "match-madness", "rondo-vario", "shapy", "zig-zag", "pomela", "dizios"],
-    3: ["colours", "numbers", "metaforms", "mastermind", "suf-suf-tren"], 4: ["kure", "mangala", "pentago", "equilibrio", "motif", "kulami", "abluka", "reversi", "six", "qwirkle", "skippity"], 5: ["look-look", "whatzizz"] };
+    3: ["mastermind", "suf-suf-tren"], 4: ["kure", "mangala", "pentago", "equilibrio", "motif", "kulami", "abluka", "reversi", "six", "qwirkle", "skippity"], 5: ["look-look", "whatzizz"] };
   const oyunTema = (o) => { if (!o) return 0; for (const t in OYUN_TEMA) if (OYUN_TEMA[t].includes(o.id)) return +t;
     return o.kat === "kagit" ? 3 : o.kat === "turnuva" || o.kat === "strateji" ? 4 : (o.beceri || []).includes("GA") ? 1 : 3; };
   const UC_BOYUT = ["qbitz", "qbitz-extreme", "qbitz-junior", "zeka-kupu", "becerikli-yapilar", "block-buddies", "legolino", "iq-focus"];
-  const ISLEMLI = ["numbers", "kk-kendoku", "kk-kakuro", "kk-islem", "kk-carpmaca", "kk-piramit", "kk-numbers-kk"];
+  const ISLEMLI = ["kk-kendoku", "kk-kakuro", "kk-islem", "kk-carpmaca", "kk-piramit"];
   // [düzey][tema] -> ders türüne göre çıktı sıra numaraları
   const OOEZO_KURAL = {
     1: { 1: { kural: [1, 2], uyg: [3], taktik: [3, 4, 5] }, 3: { kural: [1], uyg: [2, 3], taktik: [3, 4] }, 4: { kural: [1], uyg: [2], taktik: [3, 4], turnuva: [4] }, 5: { kural: [1], uyg: [2, 3], taktik: [2, 3] } },
@@ -1593,7 +1590,7 @@
       sl(`<div><div class="etiket">${etk}</div><h1>${esc(h.kk.ad)}</h1><p>${esc(h.kk.kural)}</p>${q ? `<p class="sl-not">Örnek: ${esc(q.metin)}</p>` : ""}</div>${tb}`, { tur: "soru", iki: !!tb, sn: 12 });
       if (ip) sl(`<div><div class="etiket">${etk} · nereden başlanır?</div><h2>${esc(ip)}</h2><p class="sl-not">Öğrenciler ilk adımı söylesin, sonra 2 dakika birlikte çözün.</p></div>${tb}`, { tur: "ipucu", iki: !!tb, sn: 12 });
       { const dz = (k0 && k0.konu || "").split("-").pop(), TT = kkTaktikler(h.kk.oyun, dz), x = TT.length && TT[Math.floor(((k0 && k0.bas) || 0) / 10) % TT.length];
-        if (x) sl(`<div><div class="etiket">${etk} · bugünün taktiği</div><h2>${esc(x.ad)}</h2><p>${esc(x.aciklama)}</p>${(window.KK_TAKTIK[h.kk.oyun] || {}).hata ? `<p class="sl-not">Sık hata: ${esc(window.KK_TAKTIK[h.kk.oyun].hata)}</p>` : ""}</div>${tb}`, { tur: "ipucu", iki: !!tb, sn: 14 }); }
+        if (x) sl(`<div><div class="etiket">${etk} · bugünün taktiği</div><h2>${esc(x.ad)}</h2><p>${esc(x.aciklama)}</p>${(window.KK_TAKTIK[h.kk.oyun] || {}).hata ? `<p class="sl-not">Sık hata: ${esc(window.KK_TAKTIK[h.kk.oyun].hata)}</p>` : ""}</div>${x.gorsel && window.kkGorsel ? `<div class="tahta-kutu sl-tg">${kkGorsel(x.gorsel)}</div>` : tb}`, { tur: "ipucu", iki: !!(x.gorsel || tb), sn: 14 }); }
       if (q) sl(`<div><div class="etiket">${etk} · çözüm</div><h2>Cevap</h2><p class="sl-cevap">${esc(q.cevap)}</p><p class="sl-not">Kâğıtta bu hafta 10 bulmaca var; kolaydan zora gidiyor.</p></div>${q.tahta ? `<div class="tahta-kutu">${CIZIM.tahta(q.tahtaC || q.tahta, "100%", true)}</div>` : ""}`, { tur: "soru", iki: !!q.tahta, sn: 10 }); }
     if (u.soru) sl(`<div><div class="etiket">Düşünelim</div><h1>${esc(u.soru)}</h1><p class="sl-not">Bir dakika düşünün, sonra birkaç öğrenciden tahmin alın.</p></div>${foto()}`, { tur: "dusun", iki: true, sn: 8 });
     if (o && u.tur === "kural" && u === (PLAN.akis(o)[0] || {})) sl(`<div><div class="etiket">Oyunun amacı</div><h1>${esc(o.amac)}</h1><div class="sl-cip"><span>👥 ${esc(o.oyuncu)} oyuncu</span><span>🎂 ${esc(o.yas)} yaş</span>${o.sure ? `<span>⏱ ${o.sure} dk</span>` : ""}</div>${o.malzeme ? `<p class="sl-not"><b>Malzeme:</b> ${esc(o.malzeme)}</p>` : ""}</div>${foto()}`, { iki: G.length > 0, sn: sure(o.amac, 8) });
