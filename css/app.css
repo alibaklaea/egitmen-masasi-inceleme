@@ -1440,3 +1440,10 @@ body:has(#slayt:not([hidden])) #dz { bottom: 78px }
 .kk-taktik { margin-top: 8px } .kk-taktik summary { cursor: pointer; font-weight: 600 } .kk-taktik ol { padding-left: 1.3em; margin: 8px 0 } .kk-taktik li { margin: 0 0 8px; line-height: 1.45 }
 .kk-sv { font-size: .75em; padding: 1px 6px; border-radius: 8px; background: #e6efe9; color: #24563c; white-space: nowrap } .kk-sv-o56 { background: #fff1d6; color: #7a5310 } .kk-sv-o78 { background: #f6dede; color: #7c2626 }
 .kk-kaynak { font-size: .8em; opacity: .8 } .izgara > .kk-tur:has(details.kk-taktik[open]) { grid-column: 1 / -1 }
+.kk-gorsel-3b { perspective: 900px; display: flex; justify-content: center; padding: 6px 0 10px }
+.kk-gorsel-3b svg { max-width: 100%; height: auto; transform: rotateX(14deg) rotateZ(-1.5deg); transform-origin: 50% 70%; filter: drop-shadow(0 14px 14px rgba(0,0,0,.22)) }
+@media print { .kk-gorsel-3b svg { transform: none } }
+.kk-taktik li.kk-tg { display: grid; grid-template-columns: 1fr minmax(180px, 280px); gap: 14px; align-items: center } @media (max-width: 700px) { .kk-taktik li.kk-tg { grid-template-columns: 1fr } }
+.sl-tg { background: transparent !important; box-shadow: none !important } .sl-tg .kk-gorsel-3b svg { width: 100%; max-height: 62vh }
+#slayt .kg-ip, #slayt .kg-yz, .anim .kg-ip, .anim .kg-yz { fill: #eef5f1 } #slayt .kg-yz { font-size: 15px }
+.kk-taktik li.kk-tg { grid-template-columns: 1fr minmax(160px, 240px) } .kk-taktik .kk-gorsel-3b svg { max-height: 230px }
