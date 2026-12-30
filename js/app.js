@@ -112,6 +112,17 @@
       <span class="an-nokta">${K.map((_, i) => `<i${i ? "" : ' class="etkin"'}></i>`).join("")}</span><span class="an-not">Animasyonlu anlatım</span></div></div>`;
   }
   // Kâğıt-kalem "nasıl çözülür?" animasyonu: kural → boş bulmaca → hücreler sırayla dolar → cevap → nereden başlanır
+  // Kâğıt-kalem taktikleri (veri/kk_taktikler.js): seviye i < o56 < o78; düzey seçilince o düzeye kadar olanlar
+  const KK_SV = { i: 0, o56: 1, o78: 2 }, KK_SV_AD = { i: "İlkokul", o56: "5-6", o78: "7-8" };
+  const kkTaktikler = (id, dz) => { const T = (window.KK_TAKTIK || {})[id]; if (!T) return []; const n = dz in KK_SV ? KK_SV[dz] : 2; return T.taktikler.filter((x) => (KK_SV[x.seviye] ?? 0) <= n); };
+  const alanAdi = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
+  function kkTaktikHTML(id) {
+    const T = (window.KK_TAKTIK || {})[id]; if (!T) return "";
+    const kay = [...new Set(T.taktikler.flatMap((x) => x.kaynak || []))];
+    return `<details class="kk-taktik"><summary>💡 Çözüm taktikleri (${T.taktikler.length}) · kolaydan zora</summary><ol>${T.taktikler.map((x) => `<li><b>${esc(x.ad)}</b> <span class="kk-sv kk-sv-${x.seviye}">${KK_SV_AD[x.seviye] || ""}</span><br>${esc(x.aciklama)}</li>`).join("")}</ol>
+      ${T.hata ? `<p><b>Sık yapılan hata:</b> ${esc(T.hata)}</p>` : ""}${T.sure ? `<p><b>Süre ipucu:</b> ${esc(T.sure)}</p>` : ""}
+      <p class="kk-kaynak">Kaynaklar (yurt dışı teknik sayfaları, metinler bizim): ${kay.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(alanAdi(u))}</a>`).join(" · ")}</p></details>`;
+  }
   const KK_IPUCU = {
     "kk-sudoku": "En dolu satır, sütun ya da bölgeden başla: tek eksik rakam hemen bulunur. Sonra her boş hücre için 'buraya hangi rakamlar gelemez?' diye sor.",
     "kk-apartmanlar": "Kenarda 1 yazıyorsa hemen yanındaki hücre en yüksek apartmandır. En büyük sayı (satır uzunluğu) yazıyorsa o sıra küçükten büyüğe dizilir.",
@@ -147,6 +158,8 @@
     } else if (C) K.push({ sure: 6, h: `<div class="an-yazi"><div class="an-etiket">Çözüm</div><p>Kurala uyan tek yerleşim böyle.</p></div><div class="an-tahtasi an-coz">${CIZIM.tahta(C, "100%", true)}</div>` });
     K.push({ sure: 5, h: `<div class="an-yazi an-genis"><div class="an-etiket">Cevap</div><p class="an-cevap">${esc(q.cevap)}</p></div>` });
     if (KK_IPUCU[o.id]) K.push({ sure: 7, h: `<div class="an-yazi an-genis"><div class="an-etiket">Nereden başlanır?</div><p class="an-ipucu">${esc(KK_IPUCU[o.id])}</p></div>` });
+    const TT = kkTaktikler(o.id, "o78"), sec = [...TT.filter((x) => x.seviye === "i").slice(0, 2), ...TT.filter((x) => x.seviye !== "i").slice(0, 1)];
+    sec.forEach((x, i) => K.push({ sure: 8, h: `<div class="an-yazi an-genis"><div class="an-etiket">Taktik ${i + 1} · ${KK_SV_AD[x.seviye] || ""}</div><h3>${esc(x.ad)}</h3><p class="an-ipucu">${esc(x.aciklama)}</p></div>` }));
     return `<div class="anim" data-anim data-k="0" aria-label="${esc(ad)} animasyonlu anlatım">${K.map((k, i) => `<div class="an-kare${i ? "" : " etkin"}" data-sure="${k.sure}">${k.h}</div>`).join("")}
       <div class="an-alt"><button type="button" data-an="geri" aria-label="Önceki">${OK_GERI}</button><button type="button" data-an="dur" aria-label="Durdur">❚❚</button><button type="button" data-an="ileri" aria-label="Sonraki">${OK_ILERI}</button>
       <span class="an-nokta">${K.map((_, i) => `<i${i ? "" : ' class="etkin"'}></i>`).join("")}</span><span class="an-not">Animasyonlu anlatım</span></div></div>`;
@@ -984,7 +997,7 @@
       ${bu && bu.kkKagit && bu.kkKagit.length ? `<div class="dugmeler"><a class="dugme ana" href="#kk/${bu.no}">Bu haftanın sayfası</a><a class="dugme" href="#kk/${bu.no}/cevap">Cevaplar</a></div>` : ""}</div>
       ${zkKart()}<div class="izgara">${turler.map((o) => { const L = PLAN.etkL(o) || []; return `<div class="kart kk-tur"><div class="dugmeler" style="gap:6px;justify-content:space-between"><h3 style="margin:0">${esc(o.ad.replace(" (kâğıt)", ""))}</h3>${secili.includes(o.id) ? '<span class="rozet tam">planda</span>' : '<span class="rozet">planda yok</span>'}</div>
         <p class="not">${esc(o.amac)}</p><div class="dugmeler">${L.map((k) => `<a class="dugme kucuk" href="#kagitlar/${o.id}/${k.id}">${esc(k.ad.split(" · ")[1] || k.ad)} <span class="rozet">${Math.min(PLAN.KK_EN_COK, Math.ceil(PLAN.soruN(k) / PLAN.kkSB(o.id)))} sayfa</span></a>`).join("")}</div>
-        ${L.length ? `<p style="margin:8px 0 0"><a href="#dokun/k/${o.id}/${L[0].id}">▣ Slaytla etkinlik</a></p><details class="kk-anim" data-kkanim="${o.id}"><summary>▶ Nasıl çözülür? (animasyonlu anlatım)</summary><div class="kk-anim-ic"></div></details>` : ""}</div>`; }).join("")}</div>`);
+        ${L.length ? `<p style="margin:8px 0 0"><a href="#dokun/k/${o.id}/${L[0].id}">▣ Slaytla etkinlik</a></p><details class="kk-anim" data-kkanim="${o.id}"><summary>▶ Nasıl çözülür? (animasyonlu anlatım)</summary><div class="kk-anim-ic"></div></details>` : ""}${kkTaktikHTML(o.id)}</div>`; }).join("")}</div>`);
   };
 
   // ---------- turnuva oyunlarının kâğıtları (7 oyun, konu başına 2 test) ----------
@@ -1579,6 +1592,8 @@
       const etk = `Isınma · kâğıt-kalem${h.kk.yeni ? " · yeni tür" : ""}`, tb = q && q.tahta ? tahtaK(q) : "", ip = KK_IPUCU[h.kk.oyun];
       sl(`<div><div class="etiket">${etk}</div><h1>${esc(h.kk.ad)}</h1><p>${esc(h.kk.kural)}</p>${q ? `<p class="sl-not">Örnek: ${esc(q.metin)}</p>` : ""}</div>${tb}`, { tur: "soru", iki: !!tb, sn: 12 });
       if (ip) sl(`<div><div class="etiket">${etk} · nereden başlanır?</div><h2>${esc(ip)}</h2><p class="sl-not">Öğrenciler ilk adımı söylesin, sonra 2 dakika birlikte çözün.</p></div>${tb}`, { tur: "ipucu", iki: !!tb, sn: 12 });
+      { const dz = (k0 && k0.konu || "").split("-").pop(), TT = kkTaktikler(h.kk.oyun, dz), x = TT.length && TT[Math.floor(((k0 && k0.bas) || 0) / 10) % TT.length];
+        if (x) sl(`<div><div class="etiket">${etk} · bugünün taktiği</div><h2>${esc(x.ad)}</h2><p>${esc(x.aciklama)}</p>${(window.KK_TAKTIK[h.kk.oyun] || {}).hata ? `<p class="sl-not">Sık hata: ${esc(window.KK_TAKTIK[h.kk.oyun].hata)}</p>` : ""}</div>${tb}`, { tur: "ipucu", iki: !!tb, sn: 14 }); }
       if (q) sl(`<div><div class="etiket">${etk} · çözüm</div><h2>Cevap</h2><p class="sl-cevap">${esc(q.cevap)}</p><p class="sl-not">Kâğıtta bu hafta 10 bulmaca var; kolaydan zora gidiyor.</p></div>${q.tahta ? `<div class="tahta-kutu">${CIZIM.tahta(q.tahtaC || q.tahta, "100%", true)}</div>` : ""}`, { tur: "soru", iki: !!q.tahta, sn: 10 }); }
     if (u.soru) sl(`<div><div class="etiket">Düşünelim</div><h1>${esc(u.soru)}</h1><p class="sl-not">Bir dakika düşünün, sonra birkaç öğrenciden tahmin alın.</p></div>${foto()}`, { tur: "dusun", iki: true, sn: 8 });
     if (o && u.tur === "kural" && u === (PLAN.akis(o)[0] || {})) sl(`<div><div class="etiket">Oyunun amacı</div><h1>${esc(o.amac)}</h1><div class="sl-cip"><span>👥 ${esc(o.oyuncu)} oyuncu</span><span>🎂 ${esc(o.yas)} yaş</span>${o.sure ? `<span>⏱ ${o.sure} dk</span>` : ""}</div>${o.malzeme ? `<p class="sl-not"><b>Malzeme:</b> ${esc(o.malzeme)}</p>` : ""}</div>${foto()}`, { iki: G.length > 0, sn: sure(o.amac, 8) });
