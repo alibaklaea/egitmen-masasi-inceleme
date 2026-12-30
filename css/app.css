@@ -1436,3 +1436,4 @@ body:has(#slayt:not([hidden])) #dz { bottom: 78px }
 .kk-anim .anim { font-size: 14px }
 .izgara > .kk-tur:has(details.kk-anim[open]) { grid-column: 1 / -1 }
 .kk-anim .anim { max-width: 900px; margin: 0 auto }
+.k-iki { display: flex; align-items: center; justify-content: center; gap: 4mm } .k-ok { font-size: 9mm; font-weight: 700; color: #b33 }
