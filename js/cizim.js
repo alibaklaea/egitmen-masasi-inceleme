@@ -398,7 +398,15 @@
     return `<svg viewBox="0 0 ${gen} ${yuk}" style="width:${boy};display:block;margin:auto" role="img" aria-label="Six taşları">${renk ? TAS_DEFS : ""}${h}</svg>`;
   }
 
-  function tahta(t, boy, renk) {
+  // Her çizimin renk tanımlarına (gradyan, desen, gölge) ayrı kimlik verilir: aynı kimlikler gizli bir slayttaki
+  // SVG'de kalınca tarayıcı rengi çizemiyor (taşlar gri görünüyordu).
+  let SAYAC = 0;
+  const tekil = (s) => { if (!s || s.indexOf('id="') < 0) return s; const n = "_" + (++SAYAC).toString(36);
+    const ids = new Set(); s.replace(/\bid="([^"]+)"/g, (_, i) => ids.add(i));
+    return s.replace(/\bid="([^"]+)"/g, (m, i) => `id="${i}${n}"`).replace(/url\(#([^)]+)\)/g, (m, i) => (ids.has(i) ? `url(#${i}${n})` : m)).replace(/href="#([^"]+)"/g, (m, i) => (ids.has(i) ? `href="#${i}${n}"` : m));
+  };
+  function tahta(t, boy, renk) { return tekil(tahta0(t, boy, renk)); }
+  function tahta0(t, boy, renk) {
     if (!t) return "";
     if (t.tur === "mm") return mastermind(t, boy, renk);
     if (t.tur === "qw") return qwirkle(t, boy, renk);
