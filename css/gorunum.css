@@ -382,3 +382,28 @@ body.sinif-modu #sinifCikis small { color: var(--g-soluk) }
   @media (prefers-reduced-motion: reduce) { #slayt .sl-zaman i { transition: none !important } }
 }
 @media screen { #slayt .sl-iki > .tahta-kutu { justify-self: center; width: min(100%, 66vh) } #slayt .sl-iki > .tahta-kutu svg { width: 100%; height: auto; max-height: 62vh } }
+
+/* ---------- Slaytlar: profesyonel düzen (oyun rengi, başlık şeridi, sade fotoğraf) ---------- */
+@media screen {
+  #slayt .sl { --oy: #f0b23e; position: relative; padding: 11vh 6vw 6vh }
+  #slayt .sl[data-oyun="kure"] { --oy: #a77bf0 } #slayt .sl[data-oyun="mangala"] { --oy: #e0a35a } #slayt .sl[data-oyun="pentago"] { --oy: #ef5a5a }
+  #slayt .sl[data-oyun="equilibrio"] { --oy: #f39a3d } #slayt .sl[data-oyun="motif"] { --oy: #e9e4d4 } #slayt .sl[data-oyun="kulami"] { --oy: #d8b27a } #slayt .sl[data-oyun="abluka"] { --oy: #9fb3c8 }
+  #slayt .sl-bas { position: absolute; left: 6vw; right: 6vw; top: 3.2vh; display: flex; justify-content: space-between; gap: 2vw; padding-bottom: 1.4vh; border-bottom: 1px solid rgba(255, 255, 255, .14); font-size: clamp(.85rem, 1.15vw, 1.05rem); color: #b9cbc4; letter-spacing: .01em }
+  #slayt .sl-bas b { color: var(--oy); font-weight: 800 } #slayt .sl-bas span:last-child { opacity: .75 }
+  #slayt .sl::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--oy) }
+  #slayt .etiket { background: none; padding: 0; border-radius: 0; color: var(--oy); font-size: clamp(.85rem, 1.2vw, 1.1rem); letter-spacing: .08em; margin-bottom: 1.6vh }
+  #slayt .etiket::before { content: ""; display: inline-block; width: 28px; height: 3px; margin-right: 10px; vertical-align: middle; background: var(--oy); border-radius: 2px }
+  #slayt .sl h1 { font-weight: 800; letter-spacing: -.02em }
+  #slayt .sl-foto { transform: none; border: 0; border-radius: 20px; background: #f7f5ef; padding: 2.2vh; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .06) }
+  #slayt .sl-foto img { border-radius: 10px }
+  #slayt .tahta-kutu { border-radius: 20px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7) }
+  #slayt .sl-adim i.simdi { background: var(--oy) } #slayt .sl-madde b { background: var(--oy) }
+  #slayt .sl-cip span { background: transparent; border-color: rgba(255, 255, 255, .28); font-weight: 600 }
+  #slayt .sl-madde li { background: rgba(255, 255, 255, .05); border-left: 4px solid var(--oy) }
+  #slayt .sl > div:not(.tahta-kutu), #slayt .sl > figure, #slayt .sl > .tahta-kutu { animation: sl-gir .45s ease both }
+  #slayt .sl > figure, #slayt .sl > .tahta-kutu { animation-delay: .12s }
+  @keyframes sl-gir { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+  @media (prefers-reduced-motion: reduce) { #slayt .sl > * { animation: none !important } }
+  @media (max-width: 800px) { #slayt .sl-bas span:last-child { display: none } }
+}
+@media screen { #slayt .sl-video { align-content: center; justify-items: center } #slayt .sl-video > div { width: min(100%, 150vh) } #slayt .sl-video .video video { max-height: 56vh; width: 100%; background: #000; border-radius: 16px } }
