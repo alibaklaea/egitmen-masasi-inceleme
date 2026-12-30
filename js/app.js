@@ -1560,14 +1560,15 @@
   }
   function sunumHazirla(h) {
     // Slayt: { html, tür, süre (sn, "video gibi oynat" için) }. Yazı slaytlarında gerçek oyun fotoğrafı, adımlarda tahta.
-    const u = h.ana, o = birimOyun(u), S = [], G = o ? gorseller(o) : [];
+    const u = h.ana, o = birimOyun(u), S = [], G0 = o ? gorseller(o) : [], G = G0.length ? [G0[0], ...G0.slice(1).reverse()] : []; // kapakta kutu, sonra en yeni (gerçek oyun) fotoğrafları
     // her gerçek fotoğraf bir kez; bitince konunun çözümlü tahtalarından biri (aynı görsel slayt slayt tekrar etmesin)
     let fi = 0, ti = 0; const yanilt = (q) => /doğru (yerde )?mi|yanlış|hatalı|hata (var|yap)|kural dışı|geçerli mi|olabilir mi/i.test(q.metin);
     const adimT = []; (u.konular || []).forEach((kid) => { const K = konuBul(u.oyun, kid); if (K) adimT.push(...K.sorular.slice(-9).filter((q) => q.tahta && !yanilt(q))); });
     const tahtaG = () => { if (!adimT.length) return ""; const q = adimT[ti++ % adimT.length]; return `<div class="tahta-kutu">${CIZIM.tahta(q.tahtaC || q.tahta, "100%", true)}</div>`; };
     const foto = () => fi < G.length ? `<figure class="sl-foto"><img src="${esc(G[fi++])}" alt="${esc(o.ad)} oyunu"></figure>` : tahtaG();
     const sure = (m, en = 6) => Math.max(en, Math.min(16, Math.round(String(m || "").length / 14) + 4));
-    const sl = (html, { tur = "yazi", iki = false, sn = 6 } = {}) => (iki = iki || /<(figure class="sl-foto"|div class="tahta-kutu")/.test(html), S.push(`<div class="sl sl-${tur}${iki ? " sl-iki" : ""}" data-sure="${sn}">${html}</div>`));
+    const bas = `<header class="sl-bas"><span>${o ? `<b>${esc(o.ad)}</b> · ` : ""}${esc(u.ad)}</span><span>Ankara Bilim ve Zeka Oyunları</span></header>`;
+    const sl = (html, { tur = "yazi", iki = false, sn = 6 } = {}) => (iki = iki || /<(figure class="sl-foto"|div class="tahta-kutu")/.test(html), S.push(`<div class="sl sl-${tur}${iki ? " sl-iki" : ""}" data-sure="${sn}"${o ? ` data-oyun="${esc(o.id)}"` : ""}>${bas}${html}</div>`));
     const tahtaK = (q, cevapli) => `<div class="tahta-kutu"${cevapli ? ` data-cevap="${q.tahtaC ? 1 : 0}"` : ""}>${CIZIM.tahta(q.tahta, "100%", true)}</div>`;
     const ornek = birlikteSorular(u, 3), adimN = (u.adimlar || []).length;
     const etiketUst = o ? `${esc(KAT[o.kat].ad)} · ${h.no ? h.no + ". hafta" : u.tur === "taktik" ? "Taktik dersi" : "Kural dersi"}` : `${h.no}. hafta`;
@@ -1576,7 +1577,7 @@
     if (u.tur === "turnuva" || u.tur === "kapanis") { sl(`<div><div class="etiket">Turnuva</div><h1>${esc(u.ad)}</h1><ul class="sl-liste">${["Kurallar TAZOF kurallarıdır.", "Her masada bir öğrenci hakem.", "Kazanan 1, berabere 0,5, kaybeden 0 puan.", "Centilmenlik: tokalaş, rakibine teşekkür et."].map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>${foto()}`, { iki: G.length > 0, sn: 10 }); return S; }
     if (h.kk) { const k0 = (h.kkKagit || [])[0], K = k0 && konuBul(k0.oyun, k0.konu), q = K && K.sorular[K.sorular.length - 1];
       sl(`<div><div class="etiket">Isınma · kâğıt-kalem${h.kk.yeni ? " · yeni tür" : ""}</div><h1>${esc(h.kk.ad)}</h1><p>${esc(h.kk.kural)}</p>${q ? `<details><summary>Cevabı göster</summary><p class="sl-cevap">${esc(q.cevap)}</p></details>` : ""}</div>${q && q.tahta ? tahtaK(q, true) : ""}`, { tur: "soru", iki: !!(q && q.tahta), sn: 14 }); }
-    if (u.soru) sl(`<div><div class="etiket">Düşünelim</div><div class="sl-ikon">🤔</div><h1>${esc(u.soru)}</h1><p class="sl-not">Bir dakika düşünün, sonra birkaç öğrenciden tahmin alın.</p></div>${foto()}`, { tur: "dusun", iki: true, sn: 8 });
+    if (u.soru) sl(`<div><div class="etiket">Düşünelim</div><h1>${esc(u.soru)}</h1><p class="sl-not">Bir dakika düşünün, sonra birkaç öğrenciden tahmin alın.</p></div>${foto()}`, { tur: "dusun", iki: true, sn: 8 });
     if (o && u.tur === "kural" && u === (PLAN.akis(o)[0] || {})) sl(`<div><div class="etiket">Oyunun amacı</div><h1>${esc(o.amac)}</h1><div class="sl-cip"><span>👥 ${esc(o.oyuncu)} oyuncu</span><span>🎂 ${esc(o.yas)} yaş</span>${o.sure ? `<span>⏱ ${o.sure} dk</span>` : ""}</div>${o.malzeme ? `<p class="sl-not"><b>Malzeme:</b> ${esc(o.malzeme)}</p>` : ""}</div>${foto()}`, { iki: G.length > 0, sn: sure(o.amac, 8) });
     // adım görselleri: bilerek yanlış kurulmuş ("doğru mu?") tahtalar adım anlatımında yanıltır; çözümlü tahta ya da gerçek fotoğraf
     (u.adimlar || []).forEach((a, i) => { const gor = i % 2 === 0 ? tahtaG() || foto() : foto();
@@ -1585,10 +1586,10 @@
       const kisa = (s) => { const c = s.split(/(?<=\.)\s+/)[0]; return c.length > 150 ? c.slice(0, 148).replace(/\s+\S*$/, "") + "…" : c; };
       sl(`<div><div class="etiket">TAZOF ${esc(o.tazof)} kuralları · en önemlileri</div><ol class="sl-madde">${M.map(([n, s]) => `<li><b>${n}</b><span>${esc(kisa(s))}</span></li>`).join("")}</ol><p class="sl-not">Bütün maddeler oyun sayfasındaki "TAZOF kuralları" bölümünde.</p></div>`, { tur: "tazof", sn: 16 }); }
     ornek.forEach((x, i) => sl(`<div><div class="etiket">Birlikte yapalım · ${i + 1}/${ornek.length}</div><h2>${esc(x.q.metin)}</h2><details><summary>Cevabı göster</summary><p class="sl-cevap">${esc(x.q.cevap)}</p></details></div>${x.q.tahta ? tahtaK(x.q, true) : ""}`, { tur: "soru", iki: !!x.q.tahta, sn: 14 }));
-    { const vh = videoHTML(u.id || u.oyun, u.ad); if (USTA_VIDEO || VAR_ICERIK(vh)) sl(`<div><div class="etiket">${USTA_VIDEO ? "Ustasından dinle" : "Animasyonlu anlatım"}</div><h2>${esc(u.ad)}</h2>${vh}</div>`, { tur: "video", sn: 60 }); }
-    if (u.ipucu) sl(`<div><div class="etiket">Usta ipucu</div><div class="sl-ikon">🎓</div><h1>${esc(u.ipucu)}</h1></div>${foto()}`, { tur: "ipucu", iki: G.length > 0, sn: sure(u.ipucu, 7) });
+    { const vh = videoHTML(u.id || u.oyun, u.ad); if (USTA_VIDEO || VAR_ICERIK(vh)) sl(`<div><div class="etiket">${USTA_VIDEO ? "Ustasından dinle" : "Animasyonlu anlatım"}</div>${vh}</div>`, { tur: "video", sn: 60 }); }
+    if (u.ipucu) sl(`<div><div class="etiket">Usta ipucu</div><h1>${esc(u.ipucu)}</h1></div>${foto()}`, { tur: "ipucu", iki: G.length > 0, sn: sure(u.ipucu, 7) });
     if (h.ikinci && h.ikinci.asama !== "Ek saat taktiği") { const g = birimOyun(h.ikinci); sl(`<div><div class="etiket">Haftanın grup oyunu</div><h1>${esc(h.ikinci.ad)}</h1><p>${esc(g ? g.amac : "")}</p>${g ? `<ol class="sl-liste">${(g.oynanis || []).slice(0, 4).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}</div>${g && gorseller(g).length ? `<figure class="sl-foto"><img src="${esc(gorseller(g)[0])}" alt=""></figure>` : ""}`, { iki: true, sn: 12 }); }
-    sl(`<div><div class="etiket">Şimdi sıra sende</div><div class="sl-ikon">${u.tur === "taktik" ? "🎯" : "♟️"}</div><h1>${u.tur === "taktik" ? "Maçlarda bu taktiği kullan; fırsatı görünce elini kaldır!" : "Eşleş ve oyna!"}</h1>${h.kagitlar.length ? `<p class="sl-not">Ders sonunda 2 test: ${[...new Set(h.kagitlar.map((k) => k.ad))].slice(0, 2).map((x) => esc(x)).join(", ")}</p>` : ""}</div>${foto()}`, { tur: "son", iki: G.length > 0, sn: 6 });
+    sl(`<div><div class="etiket">Şimdi sıra sende</div><h1>${u.tur === "taktik" ? "Maçlarda bu taktiği kullan; fırsatı görünce elini kaldır!" : "Eşleş ve oyna!"}</h1>${h.kagitlar.length ? `<p class="sl-not">Ders sonunda 2 test: ${[...new Set(h.kagitlar.map((k) => k.ad))].slice(0, 2).map((x) => esc(x)).join(", ")}</p>` : ""}</div>${foto()}`, { tur: "son", iki: G.length > 0, sn: 6 });
     return S;
   }
   // tek dersin (akış birimi) slaytları: oyun sayfasından "Slaytla anlat"
