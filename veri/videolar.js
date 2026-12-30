@@ -250,14 +250,14 @@ window.VIDEOLAR = {
     "ad": "Kulami taktik 5/5 · Oyun sonu: kilitle ya da uzat"
    },
    "abluka-t1": {
-    "mp4": "video/seri/abluka-taktik-1.mp4",
-    "kapak": "video/seri/abluka-taktik-1.jpg",
+    "mp4": "video/seri/taktik-abluka-t1.mp4",
+    "kapak": "video/seri/taktik-abluka-t1.jpg",
     "oyun": "abluka",
-    "ad": "Abluka taktik 1/4 · Tek hamlede abluka: yaklaş ve kapat"
+    "ad": "Abluka taktik 1/4 · Tek hamlede abluka: say ve kapat"
    },
    "abluka-t2": {
-    "mp4": "video/seri/abluka-taktik-2.mp4",
-    "kapak": "video/seri/abluka-taktik-2.jpg",
+    "mp4": "video/seri/taktik-abluka-t2.mp4",
+    "kapak": "video/seri/taktik-abluka-t2.jpg",
     "oyun": "abluka",
     "ad": "Abluka taktik 2/4 · Tuzağa düşme: köşe ve kenar"
    },
@@ -268,10 +268,99 @@ window.VIDEOLAR = {
     "ad": "Abluka taktik 3/4 · İki hamlede abluka"
    },
    "abluka-t4": {
-    "mp4": "video/seri/abluka-taktik-3.mp4",
-    "kapak": "video/seri/abluka-taktik-3.jpg",
+    "mp4": "video/seri/taktik-abluka-t4.mp4",
+    "kapak": "video/seri/taktik-abluka-t4.jpg",
     "oyun": "abluka",
     "ad": "Abluka taktik 4/4 · Engel nereye? Rakibin yanına, senin yanına değil"
    }
   },
 };
+// Bizim kanallarımız (31.12.2026 tarandı): YouTube kısa videoları uygulamada bağlantı olarak açılır
+window.VIDEOLAR.kanalimiz = {"youtube": "https://www.youtube.com/@akilvezekaoyunlarisinifi", "instagram": "https://www.instagram.com/akilvezekaoyunlari.06/", "kisa": [["Dfa-iVispUc", "motif", "Motif Kart 51-55 Çözümleri"], ["2OK12bDEWLI", "motif", "Motif Kart 46-50 Çözümleri"], ["-1oe0aMfRV4", "motif", "Motif Kart 41-45 Çözümleri"], ["VHm9juUkoxs", "motif", "Motif Kart 36-40 Çözümleri"], ["bHgCLmFy9GI", "motif", "Motif Kart 31-35 Çözümleri"], ["R_rIJr61_og", "motif", "Motif Kart 26-30 Çözümleri"], ["0d-4pqCKVyw", "motif", "Motif Kart 21-25 Çözümleri"], ["k5F8iWbogaM", "motif", "Motif Kart 16-20 Çözümleri"], ["OillZPA5iCI", "motif", "Motif Kart 11-15 Çözümleri"], ["LW9m0MIvMZo", "motif", "Motif Nasıl Oynanır?"], ["AEQPoKQvKyc", "mangala", "Mangala Bulmacası 1: En Çok Taşı Kazan"], ["8SKdpf4b9PU", "mangala", "Mangala Nasıl Oynanır?"], ["LNXs6aR35hA", "kure", "Küre Bulmacası 6: Tuzağa Düşme! (Zor)"], ["zOK28asGiC8", "kure", "Küre Bulmacası 3: Tuzağa Düşme! (Zor)"], ["YX12YfoJ3eA", "kure", "Küre Bulmacası 1: En Çok Taşı Al"], ["TRY24j6gFEc", "kure", "Küre Bulmacası 2: En İyi Hamle (Zor)"], ["Mkcg6KdBwV4", "kure", "Küre Bulmacası 5: En İyi Hamle (Zor)"], ["ECf5xjiTUmQ", "kure", "Küre Bulmacası 4: En İyi Hamle (Orta)"], ["ll6aRnbVvcI", "kure", "Küre'de Kazandıran 5 Taktik"], ["0C6OvmBVqug", "kure", "Küre Nasıl Oynanır?"], ["h_41g8wYXEo", "abluka", "Abluka Bulmacası 1: 2 Hamlede Abluka (Orta)"], ["O-fkXP84kms", "abluka", "Abluka Bulmacası 2: 2 Hamlede Abluka (Orta)"], ["FWq9hdnQ6Wc", "abluka", "Abluka Bulmacası 3: 2 Hamlede Abluka (Zor)"], ["pA2OeJ2JY8o", "abluka", "Abluka Bulmacası 5: 2 Hamlede Abluka (Zor)"], ["s_hx46VxdBU", "abluka", "Abluka Bulmacası 4: 2 Hamlede Abluka (Zor)"], ["6MDrwvZZjx8", "pentago", "Pentago Nasıl Oynanır?"], ["qBUgs0q1oIc", "pentago", "Pentago Bulmacası 2: 2 Hamlede Kazan (Zor)"], ["bZdNH2RdyE0", "pentago", "Pentago Bulmacası 4: Tuzağa Düşme! (Zor)"], ["KLAf6G84Qz8", "pentago", "Pentago Taktiği: Çift Tehdit ile Kazan"], ["E8P4Y3ZaxsI", "pentago", "Pentago Bulmacası 1: Tek Hamlede Kazan"], ["8yFiFRUeQzg", "pentago", "Pentago Bulmacası 5: 2 Hamlede Kazan (Zor)"], ["Poy7eQ8qqm0", "pentago", "Pentago Bulmacası 3: 2 Hamlede Kazan (Zor)"]]};
+// Kural dersi animasyonları (31.12.2026): taktik serisiyle aynı hat, başlık "KURAL DERSİ"
+Object.assign(window.VIDEOLAR.taktik, {
+ "kure-u1": {
+  "mp4": "video/seri/taktik-kure-u1.mp4",
+  "kapak": "video/seri/taktik-kure-u1.jpg",
+  "oyun": "kure",
+  "ad": "Küre kural 1/2 · Küre ile tanışma: diziliş ve ajan taş"
+ },
+ "kure-u2": {
+  "mp4": "video/seri/taktik-kure-u2.mp4",
+  "kapak": "video/seri/taktik-kure-u2.jpg",
+  "oyun": "kure",
+  "ad": "Küre kural 2/2 · Taşların hareketi ve dörtlü yasağı"
+ },
+ "mangala-u1": {
+  "mp4": "video/seri/taktik-mangala-u1.mp4",
+  "kapak": "video/seri/taktik-mangala-u1.jpg",
+  "oyun": "mangala",
+  "ad": "Mangala kural 1/2 · Mangala ile tanışma: kuyular, hazine, dağıtma"
+ },
+ "mangala-u2": {
+  "mp4": "video/seri/taktik-mangala-u2.mp4",
+  "kapak": "video/seri/taktik-mangala-u2.jpg",
+  "oyun": "mangala",
+  "ad": "Mangala kural 2/2 · Tekrar oyna, çift al, boş kuyu"
+ },
+ "pentago-u1": {
+  "mp4": "video/seri/taktik-pentago-u1.mp4",
+  "kapak": "video/seri/taktik-pentago-u1.jpg",
+  "oyun": "pentago",
+  "ad": "Pentago kural 1/2 · Pentago ile tanışma: tablalar, çukurlar, çevirme"
+ },
+ "pentago-u2": {
+  "mp4": "video/seri/taktik-pentago-u2.mp4",
+  "kapak": "video/seri/taktik-pentago-u2.jpg",
+  "oyun": "pentago",
+  "ad": "Pentago kural 2/2 · Beşli, tek bilye, oyun sonu"
+ },
+ "equilibrio-u1": {
+  "mp4": "video/seri/taktik-equilibrio-u1.mp4",
+  "kapak": "video/seri/taktik-equilibrio-u1.jpg",
+  "oyun": "equilibrio",
+  "ad": "Equilibrio kural 1/2 · Equilibrio ile tanışma: 18 parça"
+ },
+ "equilibrio-u2": {
+  "mp4": "video/seri/taktik-equilibrio-u2.mp4",
+  "kapak": "video/seri/taktik-equilibrio-u2.jpg",
+  "oyun": "equilibrio",
+  "ad": "Equilibrio kural 2/2 · Parçaları say, kutuyu kontrol et"
+ },
+ "motif-u1": {
+  "mp4": "video/seri/taktik-motif-u1.mp4",
+  "kapak": "video/seri/taktik-motif-u1.jpg",
+  "oyun": "motif",
+  "ad": "Motif kural 1/2 · Motif ile tanışma: 16 parça ve kart"
+ },
+ "motif-u2": {
+  "mp4": "video/seri/taktik-motif-u2.mp4",
+  "kapak": "video/seri/taktik-motif-u2.jpg",
+  "oyun": "motif",
+  "ad": "Motif kural 2/2 · Kartı okumak ve turnuva kuralları"
+ },
+ "kulami-u1": {
+  "mp4": "video/seri/taktik-kulami-u1.mp4",
+  "kapak": "video/seri/taktik-kulami-u1.jpg",
+  "oyun": "kulami",
+  "ad": "Kulami kural 1/2 · Kulami ile tanışma: tablalar, hiza ve şapka"
+ },
+ "kulami-u2": {
+  "mp4": "video/seri/taktik-kulami-u2.mp4",
+  "kapak": "video/seri/taktik-kulami-u2.jpg",
+  "oyun": "kulami",
+  "ad": "Kulami kural 2/2 · TAZOF puanlaması: tabla + sıra + alan"
+ },
+ "abluka-u1": {
+  "mp4": "video/seri/taktik-abluka-u1.mp4",
+  "kapak": "video/seri/taktik-abluka-u1.jpg",
+  "oyun": "abluka",
+  "ad": "Abluka kural 1/2 · Abluka ile tanışma: önce taş, sonra engel"
+ },
+ "abluka-u2": {
+  "mp4": "video/seri/taktik-abluka-u2.mp4",
+  "kapak": "video/seri/taktik-abluka-u2.jpg",
+  "oyun": "abluka",
+  "ad": "Abluka kural 2/2 · Abluka oldu mu?"
+ }
+});
