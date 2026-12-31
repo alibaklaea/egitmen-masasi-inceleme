@@ -113,6 +113,7 @@
   }
   // Kâğıt-kalem "nasıl çözülür?" animasyonu: kural → boş bulmaca → hücreler sırayla dolar → cevap → nereden başlanır
   // Kâğıt-kalem taktikleri (veri/kk_taktikler.js): seviye i < o56 < o78; düzey seçilince o düzeye kadar olanlar
+  function IG_KAYNAK_F() { return `<p class="not ig-kaynak">Yararlanılan kaynaklar: Instagram <a href="https://www.instagram.com/akilvezekaoyunlari.06/" target="_blank" rel="noopener">@akilvezekaoyunlari.06</a> (taktik, ipucu ve kural paylaşımları) ve <a href="https://www.instagram.com/akilvezeka_oyunlari_emineyahsi/" target="_blank" rel="noopener">@akilvezeka_oyunlari_emineyahsi</a> (kural ve oyun tanıtım paylaşımları). Animasyonlar bu paylaşımlardaki fikirlerle kendi sistemimizle yeniden çizildi.</p>`; }
   const KK_SV = { i: 0, o56: 1, o78: 2 }, KK_SV_AD = { i: "İlkokul", o56: "5-6", o78: "7-8" };
   const kkTaktikler = (id, dz) => { const T = (window.KK_TAKTIK || {})[id]; if (!T) return []; const n = dz in KK_SV ? KK_SV[dz] : 2; return T.taktikler.filter((x) => (KK_SV[x.seviye] ?? 0) <= n); };
   const alanAdi = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
@@ -139,7 +140,9 @@
     "kk-patika": "Köşeye sıkışan kutudan başla: iki çıkışı varsa yol oradan kesin geçer. Yol kendini kesmez ve kapalı olmalı; erken kapanan halkaya izin verme.",
     "kk-kakuro": "İki kutulu küçük toplamlardan başla: 3 = 1 + 2, 4 = 1 + 3, 17 = 8 + 9 gibi tek yolu olanlar. Yatay ve dikey toplamın kesiştiği kutuyu bul.",
     "kk-carpmaca": "Sayıyı iki çarpana ayır: 1-8 arasında tek ayrılışı olan satır ya da sütundan başla (örneğin 56 = 7 × 8). Her sırada tam iki sayı olduğunu unutma.",
-    "kk-pentomino-kk": "Önce en dar köşeyi doldur: oraya hangi parça sığar? Parçaları döndürüp ters çevirerek dene; her parça bir kez kullanılır.",
+    "kk-pentomino-kk": "Önce en dar köşeyi doldur: oraya hangi parça sığar? Parçaları döndürüp ters çevirerek dene; her parça bir kez kullanılır.",
+
+
   };
   function kkAnimHTML(o) {
     const L = PLAN.etkL(o) || [], K0 = L[0]; if (!K0) return "";
@@ -1726,8 +1729,9 @@
   sayfalar.videolar = (oid) => {
     const V = window.VIDEOLAR || { bolumler: [], animasyon: [] };
     const anim = (V.animasyon || []).length ? `<section class="vid-bolum"><h2>Bizim animasyon serimiz</h2><p class="not">Turnuva oyunlarının kurallarını ve taktiklerini anlatan kısa animasyonlar.</p>${[...new Set(V.animasyon.map((v) => v.oyun))].map((id) => `<h3 class="vid-oyun">${esc((oyun(id) || { ad: id }).ad)}</h3><div class="vid-izgara">${V.animasyon.filter((v) => v.oyun === id).map(vidKart).join("")}</div>`).join("")}</section>` : "";
+const IG_KAYNAK = IG_KAYNAK_F();
     const KM = V.kanalimiz || {}, kanalB = (KM.kisa || []).length ? `<section class="vid-bolum"><h2>Kanalımızdaki kısa videolar</h2><p class="not">Akıl ve Zeka Oyunları Sınıfı kanalındaki bulmaca, çözüm ve oyun tanıtım videoları. Dokununca YouTube'da açılır.</p>${[...new Set(KM.kisa.map((v) => v[1]))].map((id) => `<h3 class="vid-oyun">${esc((oyun(id) || { ad: id }).ad)}</h3><div class="vid-izgara">${KM.kisa.filter((v) => v[1] === id).map((v) => vidKart({ yt: v[0], ad: v[2], oyun: id })).join("")}</div>`).join("")}</section>` : "";
-    const TV = Object.values(V.taktik || {}).sort((a, b) => /-u\d/.test(b.mp4) - /-u\d/.test(a.mp4)); const tvB = TV.length ? `<section class="vid-bolum"><h2>Kural ve taktik serisi</h2><p class="not">Her kural dersi ve her turnuva taktiği için bir animasyon: soru, motorla çözülmüş örnekler, adım adım düşünme ve usta ipucu. Ders anlatımından sonra, testlerden önce izletin.</p>${[...new Set(TV.map((v) => v.oyun))].map((id) => `<h3 class="vid-oyun" id="vt-${id}">${esc((oyun(id) || { ad: id }).ad)}</h3><div class="vid-izgara">${TV.filter((v) => v.oyun === id).map(vidKart).join("")}</div>`).join("")}</section>` : "";
+    const TV = Object.values(V.taktik || {}).sort((a, b) => /-u\d/.test(b.mp4) - /-u\d/.test(a.mp4)); const tvB = TV.length ? `<section class="vid-bolum"><h2>Kural ve taktik serisi</h2><p class="not">Her kural dersi ve her turnuva taktiği için bir animasyon: soru, motorla çözülmüş örnekler, adım adım düşünme ve usta ipucu. Ders anlatımından sonra, testlerden önce izletin.</p>${IG_KAYNAK}${[...new Set(TV.map((v) => v.oyun))].map((id) => `<h3 class="vid-oyun" id="vt-${id}">${esc((oyun(id) || { ad: id }).ad)}</h3><div class="vid-izgara">${TV.filter((v) => v.oyun === id).map(vidKart).join("")}</div>`).join("")}</section>` : "";
     sahne(`<div class="sayfa-ust"><div><h1>Videolar</h1><p>Turnuva oyunlarının kural videoları, Türkiye turnuvalarından görüntüler ve bizim animasyon serimiz. Bizim animasyonlarımız sayfada oynar; YouTube videoları kapağa dokununca YouTube'da açılır.</p></div><div class="dugmeler"><a class="dugme ana" href="${esc((V.kanalimiz || {}).youtube || "#")}" target="_blank" rel="noopener">Kanalımız: YouTube ↗</a><a class="dugme" href="${esc((V.kanalimiz || {}).instagram || "#")}" target="_blank" rel="noopener">Instagram ↗</a><a class="dugme" href="${esc(V.kanal || "#")}" target="_blank" rel="noopener">TAZOF kanalı ↗</a></div></div>
       ${kanalB}
       ${tvB}${anim}${V.bolumler.map((b) => `<section class="vid-bolum"><h2>${esc(b.ad)}</h2>${b.aciklama ? `<p class="not">${esc(b.aciklama)}</p>` : ""}<div class="vid-izgara">${b.liste.map(vidKart).join("")}</div></section>`).join("")}`);
@@ -1753,7 +1757,7 @@
           return `<details class="oy-birim"><summary><span class="rozet${u.tur === "taktik" ? "" : " grup"}">${u.tur === "taktik" ? "Taktik" : "Kural"} ${i + 1}</span><b>${esc(u.ad)}</b><span class="oy-ozet">${esc(u.ozet)}</span></summary>
             <div class="oy-birim-ic"><div><ol class="adimlar">${(u.adimlar || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>${u.ipucu ? `<p><b>Usta ipucu:</b> ${esc(u.ipucu)}</p>` : ""}${((window.VIDEOLAR || {}).taktik || {})[u.id] ? `<details class="oy-tv"><summary>▶ Taktik videosu</summary>${vidKart(window.VIDEOLAR.taktik[u.id])}</details>` : ""}${u.soru ? `<p><b>Soru:</b> ${esc(u.soru)}</p>` : ""}
             <div class="dugmeler"><a class="dugme kucuk ana" href="#ders/${o.id}/${esc(u.id)}">▶ Slaytla anlat</a>${ornek.map((k) => `<a class="dugme kucuk" href="#dokun/k/${o.id}/${k.id}">▣ Slaytla etkinlik</a><a class="dugme kucuk" href="#kagitlar/${o.id}/${k.id}">✎ 2 test</a>`).join("")}${USTA_VIDEO ? `<a class="dugme kucuk" href="#ustasindan/${esc(u.id)}">▶ Video ${videolar()[u.id] ? "✓" : "ekle"}</a>` : ""}</div></div>
-            ${q ? `<div class="oy-ornek">${CIZIM.tahta(q.tahta, "100%", true)}<p class="not">${esc(q.metin)}<br><b>${esc(q.cevap)}</b></p></div>` : ""}</div></details>`; }).join("") || `<p class="not">Bu oyun için ders akışı yok.</p>`}</div>`,
+            ${q ? `<div class="oy-ornek">${CIZIM.tahta(q.tahta, "100%", true)}<p class="not">${esc(q.metin)}<br><b>${esc(q.cevap)}</b></p></div>` : ""}</div></details>`; }).join("") || `<p class="not">Bu oyun için ders akışı yok.</p>`}${tur && ((window.VIDEOLAR || {}).taktik || {})[(A[0] || {}).id] ? IG_KAYNAK_F() : ""}</div>`,
       etkinlik: () => E ? `<p class="not">${soruTop} soru; cevaplar oyun motoruyla hesaplandı. Konuya dokunarak tahtada çözün ya da kâğıdını yazdırın.</p>
         <div class="oy-konular">${E.map((k) => `<div class="oy-konu"><span><b>${esc(k.ad)}</b><small>${PLAN.soruN(k)} soru</small></span><a class="dugme kucuk" href="#dokun/k/${o.id}/${k.id}">☝ Dokunarak çöz</a><a class="dugme kucuk" href="#kagitlar/${o.id}/${k.id}">✎ Kâğıt</a></div>`).join("")}</div>`
         : o.kat === "turnuva" ? `<div class="uyari">Bu oyun için etkinlik kâğıdı henüz hazırlanamadı. Bilgi gelince eklenecek; plan bu haftalarda öteki turnuva oyunlarının taktikleriyle devam eder.</div>` : `<p class="not">Bu oyun için etkinlik kâğıdı yok.</p>`,
