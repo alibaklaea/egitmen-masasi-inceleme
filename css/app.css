@@ -1447,3 +1447,4 @@ body:has(#slayt:not([hidden])) #dz { bottom: 78px }
 .sl-tg { background: transparent !important; box-shadow: none !important } .sl-tg .kk-gorsel-3b svg { width: 100%; max-height: 62vh }
 #slayt .kg-ip, #slayt .kg-yz, .anim .kg-ip, .anim .kg-yz { fill: #eef5f1 } #slayt .kg-yz { font-size: 15px }
 .kk-taktik li.kk-tg { grid-template-columns: 1fr minmax(160px, 240px) } .kk-taktik .kk-gorsel-3b svg { max-height: 230px }
+.ig-kaynak { margin-top: 14px; font-size: .88rem } .ig-kaynak a { color: inherit; text-decoration: underline }
