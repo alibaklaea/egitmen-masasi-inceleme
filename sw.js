@@ -2,7 +2,7 @@
 // Önce ağ denenir (güncel sürüm gelsin), olmazsa önbellekteki kopya verilir.
 // Kurulumda index.html ve onun yüklediği bütün dosyalar önbelleğe alınır; sonradan açılan
 // sayfaların dosyaları (görseller, oyun verileri, 3B paketleri) açıldıkça eklenir.
-const ONBELLEK = "egitmen-masasi-v12";
+const ONBELLEK = "egitmen-masasi-v13";
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
