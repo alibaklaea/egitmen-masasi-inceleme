@@ -221,18 +221,18 @@ window.AKIS = {
       ozet: "Karttaki 4 × 4 deseni 16 küple herkesten önce kur. Küpü çevirerek doğru yüzü üste getirirsin.",
       adimlar: ["Bir küpü elden ele dolaştır: altı yüzünü tek tek göster ve adlandır.", "Aynı yüzün tepside dört yöne dönebildiğini göster: yüzdeki şekil dört ayrı yöne bakabilir.", "Kartı aç: 4 × 4 deseni 16 kareye böl, her kare bir küp.", "Hızlı kur turunu oynat: doğru ilk kuran kartı alır; turların sonunda en çok kart toplayan kazanır."],
       ipucu: "İlk derste hız değil doğruluk isteyin: bitiren el kaldırır, sıra arkadaşı deseni kartla kare kare karşılaştırır.", soru: "Bir yüzün tepside kaç farklı duruşu olabilir? Hangi yüzlerde dönmek fark etmez?" },
-    { id: "qbitz-u2", tur: "kural", ad: "Zar at ve hafıza turları", konular: [],
-      ozet: "Zar turunda küpleri atar, doğru yüzü gelenleri yerleştirirsin. Hafıza turunda kartı 10 saniye inceler, akıldan kurarsın.",
-      adimlar: ["Zar at turu: bütün küpler zar gibi atılır.", "Doğru yüzü üstte gelen küp, yönü bozulmadan yerine konur; kalanlar yeniden atılır.", "Hafıza turu: kart 10 saniye gösterilir, sonra kapatılır; desen akıldan kurulur.", "Hafızada ilk doğru kuran ya da en çok küpü doğru yerde olan kartı alır."],
-      ipucu: "Zar turunda öğrenciler küpü elle çevirmeye kayar; kuralı oyundan önce tek cümleyle tekrar ettirin: 'Zar turunda küpü elinle çevirmek yok.'", soru: "Zar turunda doğru yüzü gelen küpü nereye koyacağına nasıl karar verirsin?" },
+    { id: "qbitz-u2", tur: "kural", ad: "Hafıza turu", konular: [],
+      ozet: "Hafıza turunda kartı 10 saniye inceler, kart kapanınca deseni akıldan kurarsın.",
+      adimlar: ["Hızlı kur turunu bir kez hatırlat: kart açık, küpler istediğin gibi çevrilir.", "Hafıza turunda kart herkes hazır olunca açılır; küplere dokunmak yok.", "Hafıza turu: kart 10 saniye gösterilir, sonra kapatılır; desen akıldan kurulur.", "Hafızada ilk doğru kuran ya da en çok küpü doğru yerde olan kartı alır."],
+      ipucu: "İlk haftalarda süreyi 20 saniyeyle başlatın; kart kapanınca kimse karta bakmasın, doğruluğu kartı yeniden açarak birlikte kontrol edin.", soru: "Kart kapandıktan sonra deseni kurarken ilk hangi küpü koydun? Neden?" },
     { id: "qbitz-t1", tur: "taktik", ad: "Deseni böl: satır satır, köşeden kenara", konular: [],
       ozet: "Deseni bir bütün olarak değil parça parça kur. Bir sıra seç, o sırayı bitirmeden ötekine geçme.",
       adimlar: ["Kartı tahtaya 4 × 4 ızgara olarak çiz; satırları 1-4 diye numarala.", "Önce dört köşe küpünü kur: tepside yerlerini bulmak kolaydır.", "Sonra kenarlar, en son ortadaki dört küp; ya da soldan sağa satır satır ilerle.", "Büyük şekilleri küplere ayır: büyük bir daire ya da uzun bir çizgi, birkaç küpün yüzleri yan yana gelince oluşur."],
       ipucu: "İki öğrenciye aynı kartı farklı sırayla (biri satır satır, biri gelişigüzel) kurdurun; sınıf süreyi tutsun ve karşılaştırsın.", soru: "Satır satır mı, dıştan içe mi kurmak sana daha hızlı geldi? Neden?" },
-    { id: "qbitz-t2", tur: "taktik", ad: "Zar turunda akıllı yerleştirme", konular: [],
-      ozet: "Zar turunda şans kadar düzen de önemli. Doğru gelen küpü hemen yerine koy, kalanları birlikte yeniden at.",
-      adimlar: ["Atıştan sonra üstteki yüzlere bak: desende hangi yüzden kaç tane var?", "Doğru yüzü gelen küpü desende o yüzün geçtiği karelerden birine, yönünü bozmadan koy.", "Yön tutmuyorsa küpü çevirmek yok: tepsiyi değil kartı düşün, aynı yüzün doğru yöne baktığı başka kare var mı?", "Kalan küpleri bir avuçta topla, birlikte at; tek tek atmak zaman kaybettirir."],
-      ipucu: "Tahtada 'yüz sayımı' yaptırın: desende her yüzden kaç tane var? Sayıyı bilen öğrenci gelen küpü nereye koyacağını daha hızlı bulur.", soru: "Desende en çok tekrar eden yüz hangisi? Bu bilgi zar turunda ne işe yarar?" },
+    { id: "qbitz-t2", tur: "taktik", ad: "Yüz sayımı: aynı yüzleri birlikte kur", konular: [],
+      ozet: "Desende hangi yüzden kaç tane olduğunu bir bakışta say. Aynı yüzü gösteren kareleri art arda kurmak küp çevirme süresini kısaltır.",
+      adimlar: ["Kartı aç ve sor: desende tamamen dolu kare kaç tane? Tamamen boş kare kaç tane?", "Önce en kolay yüzleri (tam dolu, tam boş) yerleştir: bunlarda yön fark etmez.", "Sonra aynı şekli taşıyan kareleri art arda kur: küpü bir kez doğru yüze getirip yalnız yönünü çevirirsin.", "En sona yönü önemli olan yüzleri bırak; her birinde karttaki yönle tepsideki yönü karşılaştır."],
+      ipucu: "Tahtada 'yüz sayımı' yaptırın: desende her yüzden kaç tane var? Sayıyı bilen öğrenci hangi küpü hangi yüze çevireceğini daha hızlı bulur.", soru: "Desende en çok tekrar eden yüz hangisi? Onu önce mi sonra mı kurdun?" },
     { id: "qbitz-t3", tur: "taktik", ad: "Hafıza turu: 10 saniyede deseni kodla", konular: [],
       ozet: "10 saniyede 16 kareyi tek tek ezberleyemezsin. Deseni büyük şekillere ve kısa sözcüklere çevirerek aklında tut.",
       adimlar: ["Kartı göster ve sor: desende hangi büyük şekiller var? Daire mi, çizgi mi, kare mi?", "Simetriye bak: desenin iki yarısı aynıysa yalnız bir yarıyı ezberle.", "Satırları sözle kodla: 'dolu, boş, boş, dolu' gibi kısa söyle.", "Kart kapanınca önce en emin olduğun parçayı kur; puan en çok doğru küpe de verildiği için boş yer bırakma."],
@@ -241,7 +241,7 @@ window.AKIS = {
   "qbitz-extreme": [
     { id: "qbitz-extreme-u1", tur: "kural", ad: "Q-bitz Extreme ile tanışma: kıvrımlı desenler ve Ters turu", konular: [],
       ozet: "Extreme, Q-bitz'in zor kardeşi. Küplerde kıvrımlı şekiller var ve dördüncü turda deseni ayna görüntüsü olarak kurarsın.",
-      adimlar: ["Küpleri göster: iki küpte klasik geometrik desen, ötekilerde kıvrımlı şekiller var.", "Q-bitz'in üç turunu hatırlat: Hızlı kur, Zar at, Hafıza (10 saniye).", "4. tur Ters: karttaki görüntünün aynadaki hâli kurulur.", "Her turda küpler tepsi dışından başlar; anlaşılan tur sayısı sonunda en çok kartı olan kazanır."],
+      adimlar: ["Küpleri göster: iki küpte klasik geometrik desen, ötekilerde kıvrımlı şekiller var.", "Q-bitz'in iki turunu hatırlat: Hızlı kur ve Hafıza (10 saniye).", "3. tur Ters: karttaki görüntünün aynadaki hâli kurulur.", "Her turda küpler tepsi dışından başlar; anlaşılan tur sayısı sonunda en çok kartı olan kazanır."],
       ipucu: "Bu oyuna Q-bitz'i rahat oynayan öğrencilerle geçin; ilk derste yalnız Hızlı kur turunu oynatıp kıvrımlı yüzlere alışmalarını bekleyin.", soru: "Q-bitz'e göre Extreme'i zorlaştıran ne? Küp mü, desen mi?" },
     { id: "qbitz-extreme-t1", tur: "taktik", ad: "Çizgiyi takip et: komşu küpler birbirine bağlanır", konular: [],
       ozet: "Kıvrımlı bir çizgi bir küpün kenarından çıkıyorsa yandaki küpte aynı yerden devam eder. Çizgiyi takip ederek doğru yüzü ve yönü bulursun.",
@@ -261,10 +261,10 @@ window.AKIS = {
       ozet: "Desene bir bütün olarak bakma. Dört kareyi tek tek gör, her birini sırayla kur.",
       adimlar: ["Kartı tahtaya 2 × 2 çiz ve kareleri parmakla göster: üst sol, üst sağ, alt sol, alt sağ.", "Hep aynı yerden başla: üst sol kare ilk küp.", "Her küpten sonra karta bak: bu kare kartla aynı mı?", "Büyük şekli parçalara ayır: kartta büyük görünen şekil 4 küpün birleşimidir."],
       ipucu: "Küçük öğrenciler sağ-sol karıştırır; kartı tepsinin hemen üstüne, aynı yöne koydurun.", soru: "Hangi kareden başlamak sana kolay geldi?" },
-    { id: "qbitz-junior-t2", tur: "taktik", ad: "Zarla kur: gelen yüzü kullan, kalanı yeniden at", konular: [],
-      ozet: "Küpleri zar gibi at. Üstte uyan yüz gelenleri yerine koy, kalanları deseni tamamlayana kadar yeniden at.",
-      adimlar: ["4 küpü at; üstte hangi yüzler geldi, birlikte söyleyin.", "Karta bak: gelen yüzlerden hangisi desende var?", "Doğru gelen küpü desendeki yerine koy.", "Uymayan küpleri yeniden at; deseni ilk tamamlayan 'Q-bitz!' der ve kartı alır."],
-      ipucu: "Sayma çalışmasıyla birleştirin: her atıştan sonra öğrenci 'ben 3 kare kurdum, 1 küp kaldı' diye söylesin.", soru: "Aynı yüz iki kez geldiyse ikisini de kullanabilir misin?" },
+    { id: "qbitz-junior-t2", tur: "taktik", ad: "Doğru yüzü bul: küpü düzenli çevir", konular: [],
+      ozet: "Aradığın yüzü bulmak için küpü gelişigüzel döndürme. Küpü hep aynı yöne çevirerek altı yüzü sırayla gör, doğru yüzde dur.",
+      adimlar: ["Karttaki ilk kareye bak: hangi yüzü arıyoruz, birlikte söyleyin.", "Küpü öne doğru çevir: dört yüz sırayla üste gelir.", "Aradığın yüz gelmediyse küpü yana bir kez çevir, kalan iki yüzü gör.", "Doğru yüz üstteyken küpü tepside döndürerek karttaki yöne getir, sonra yerine koy."],
+      ipucu: "Sayma çalışmasıyla birleştirin: öğrenci küpü her çevirişte 'bir, iki, üç' diye saysın; altıdan önce bulmayı hedeflesin.", soru: "Aradığın yüzü bulmak için küpü en çok kaç kez çevirmen gerekir?" },
   ],
   six: [
     { id: "six-u1", tur: "kural", ad: "Six ile tanışma: altıgen taşlar ve üç şekil", konular: [],
@@ -573,7 +573,9 @@ window.AKIS = {
       ozet: "Bir blok yerine uymuyorsa başka yüzü üstte olacak biçimde koy. Aynı blok farklı şekiller verebilir.",
       adimlar: ["Uymayan bir bloğu göster.", "Bloğu yatır ya da dik koy; üstten görünüşü değiştir.", "Hangi duruşun şekildeki parçayla eşleştiğini bul.", "Tamamlayınca şekle yukarıdan bak ve kitapçıkla karşılaştır."],
       ipucu: "Öğrenciye kitapçığa göz hizasında değil, şekle tam yukarıdan baktırın; görünüşler ancak böyle eşleşir.", soru: "Hangi blok en çok farklı görünüş veriyor?" },
-  ],
+  ],
+
+
   "block-buddies": [
     { id: "block-buddies-u1", tur: "kural", ad: "Block Buddies ile tanışma: parçaları tanı", konular: [],
       ozet: "Ahşap parçalarla serbestçe oyna, sonra kartlardaki şekilleri parçalarla yap.",
@@ -854,7 +856,9 @@ window.AKIS = {
       ozet: "Bir parçayı koyunca ayrı kalan boş alan 5'in katı değilse o yerleştirme yanlıştır.",
       adimlar: ["Bir parça yerleştir ve kalan boş alanlara bak.", "Ayrı kalan bir boş alan var mı? Karelerini say.", "Sayı 5, 10, 15 gibi 5'in katı değilse parçayı başka yere koy.", "5'in katıysa o alana hangi parçaların sığacağını düşün."],
       ipucu: "Bu kontrol yanlış denemeleri erkenden yakalar; öğrenciler her yerleştirmeden sonra 'kalan alanı say' diye kendilerine sorsun.", soru: "4 karelik kapalı bir boşluk kaldıysa ne anlarsın?" }
-  ],
+  ],
+
+
   // @@YENI_AKIS — araclar/yeni-oyun.mjs yeni ders akışlarını bu satırın üstüne ekler
 };
 // Akışı olmayan oyunlar için tek ders: kurallar ve uygulama
