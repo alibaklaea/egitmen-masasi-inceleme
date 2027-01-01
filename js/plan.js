@@ -137,7 +137,7 @@
     });
     const saatBilgi = { ihtiyac: ihtiyacBirim + ozelSay, konu: ihtiyacBirim, ozel: ozelSay, kapasite: kapasite + ozelSay, konuYeri: kapasite, hafta: H.length, haftaKonu: ekTaktik ? 2 : 1, birlesen, sikistir: sk };
     kagitDagit(plan, Tn);
-    kagitKalemDagit(plan, sec.filter((o) => o.kat === "kagit"), ayar); // her hafta tek kâğıt-kalem sayfası (10 bulmaca)
+    kagitKalemDagit(plan, sec.filter((o) => o.kat === "kagit"), ayar); // her türe bir kez 6 soruluk test
     return { plan, sigmayan, saat: saatBilgi, ozet: { turnuva: Tn.length, strateji: S.length, grup: Gr.length, tek: I.length, hafta: H.length } };
   }
 
@@ -174,10 +174,10 @@
   }
 
   // ---------- kâğıt-kalem (Oyuncu Beyinler) ----------
-  // Kolaydan zora tanıtım sırası; her ders 10 dk ısınma; haftada tek etkinlik kâğıdı (10 bulmaca, ön-arka).
+  // Kolaydan zora tanıtım sırası; her ders 10 dk ısınma; her türe tek test (6 soru).
   const KK_SIRA = ["kk-sudoku", "kk-apartmanlar", "kk-yildiz", "kk-karalama", "kk-piramit", "kk-abc", "kk-futoshiki", "kk-patika", "kk-bolgesel", "kk-kendoku", "kk-islem", "kk-cit", "kk-amiral", "kk-pentomino-kk", "kk-colours-kk", "kk-numbers-kk", "kk-metaforms-kk", "kk-kakuro", "kk-carpmaca"];
   const kkDuzey = (sv) => { const n = parseInt(sv, 10); return !n || n <= 4 ? "i" : n <= 6 ? "o56" : "o78"; };
-  const KK_SAYFA = 10, KK_EN_COK = 3; // sayfada 10 bulmaca; bir türden yılda en çok 3 sayfa
+  const KK_SAYFA = 6, KK_EN_COK = 1; // 01.01 kararı: her türde her seviyeye tek test, 6 soru (60 bulmacadan kolaydan zora seçilir)
   const KK_KART = ["kk-colours-kk", "kk-numbers-kk", "kk-metaforms-kk"]; // geniş ipucu kartlı türler: sayfada 2 bulmaca
   const kkSB = (id) => (KK_KART.includes(id) ? 2 : KK_SAYFA); // kartlı türlerde tek A4 = 2 bulmaca
   function kagitKalemDagit(plan, KK, ayar) {
@@ -200,7 +200,7 @@
       haftaSay++;
       say[o.id] = (say[o.id] || 0) + 1;
       h.kk = { oyun: o.id, ad: o.ad, yeni, etkinlik: true, kural: o.amac };
-      h.kkKagit = [sayfa(o)].filter(Boolean); // tek kâğıt: 10 bulmaca, tek A4
+      h.kkKagit = [sayfa(o)].filter(Boolean); // tek test: 6 soru, tek A4
     }
   }
 
@@ -211,7 +211,7 @@
     if (kk && saatNo === 1 && hafta.ana.tur !== "turnuva" && hafta.ana.tur !== "kapanis" && !hafta.ana.sikistirilmis) { // sıkıştırılmış derste ısınma yok: süre iki konuya kalsın
       const isinma = Math.max(5, Math.min(10, Math.round(dk0 * 0.22))), g = gunlukPlanIc(hafta, saatNo, { ...ayar, dk: dk0 - isinma });
       g.bolumler.unshift({ ad: `Kâğıt-kalem ısınması · ${kk.ad}`, dk: isinma, maddeler: kk.yeni
-        ? [`Yeni tür: ${kk.ad}. Kural tahtada bir örnekle anlatılır: ${kk.kural}`, "Örnek bulmaca birlikte çözülür; turnuvada çözümün kendisi değil, çözümden çıkan bilgi sorulur (örneğin ? işaretli hücrelerin toplamı).", kk.etkinlik ? "Haftanın kâğıt-kalem etkinlik kâğıdı (10 bulmaca) dağıtılır; bitiremeyen evde sürdürür." : "Bu türün etkinlik sayfası hazırlanıyor; kural ve örnek tahtada çalışılır."]
+        ? [`Yeni tür: ${kk.ad}. Kural tahtada bir örnekle anlatılır: ${kk.kural}`, "Örnek bulmaca birlikte çözülür; turnuvada çözümün kendisi değil, çözümden çıkan bilgi sorulur (örneğin ? işaretli hücrelerin toplamı).", kk.etkinlik ? "Türün 6 soruluk kâğıt-kalem testi dağıtılır; bitiremeyen evde sürdürür." : "Bu türün etkinlik sayfası hazırlanıyor; kural ve örnek tahtada çalışılır."]
         : [`Tekrar: ${kk.ad}. İki bulmaca süre tutularak çözülür (turnuva temposu).`, "Cevaplar birlikte kontrol edilir; hızlı bitirenler telefon uygulamasındaki ek bulmacalara geçer."] });
       g.kk = kk; return g;
     }

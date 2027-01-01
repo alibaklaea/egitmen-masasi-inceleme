@@ -1414,11 +1414,11 @@ body:has(#slayt:not([hidden])) #dz { bottom: 78px }
 /* turnuva kâğıtları: konular kartın üstünden başlasın */
 .kk-tur > .dugmeler:not(:first-child) { margin-top: 6px }
 /* kâğıt-kalem haftalık sayfası: 10 bulmaca tek A4 (3 sütun × 4 sıra) */
-.k-sorular.kk10 { grid-template-columns: repeat(3, 1fr); gap: 2mm 3mm }
+.k-sorular.kk10 { grid-template-columns: repeat(2, 1fr); gap: 3mm 4mm }
 .kk10 .k-soru { padding: 1.6mm 2mm; gap: 1mm; justify-items: center }
-.kk10 .k-soru .m { font-size: 8.4pt; line-height: 1.22; justify-self: stretch }
-.kk10 .k-soru .c { font-size: 7.8pt; justify-self: stretch }
-.a4 .kk10 .k-soru svg, .a4 .kk10 .k-soru svg[aria-label="bulmaca"], .a4 .kk10 .k-soru svg[aria-label="İşlem karesi"] { max-height: 41mm; width: auto; max-width: 100% }
+.kk10 .k-soru .m { font-size: 9.6pt; line-height: 1.22; justify-self: stretch }
+.kk10 .k-soru .c { font-size: 8.8pt; justify-self: stretch }
+.a4 .kk10 .k-soru svg, .a4 .kk10 .k-soru svg[aria-label="bulmaca"], .a4 .kk10 .k-soru svg[aria-label="İşlem karesi"] { max-height: 56mm; width: auto; max-width: 100% }
 .a4:has(.kk10) .kk-bant p { font-size: 9pt } .a4:has(.kk10) .kk-ornek svg { height: 18mm }
 /* Zekâ Kutusu önerisi (yalnız ekranda) */
 .zk-kart { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 14px 0 18px; padding: 14px 18px; border-radius: 16px; background: #fff8e6; border: 1.5px solid #f2c94c }

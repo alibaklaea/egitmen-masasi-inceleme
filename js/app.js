@@ -255,7 +255,7 @@
     ["haftalar", "Günlük Planlar", "Günlük ders planlarına hızlı erişim.", "mavi", '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11l1.5 1.5L13 10M9 16h6"/>'],
     ["kagitlar", "Etkinlik Kâğıtları", "Hazır etkinlik ve çalışma yaprakları.", "pembe", '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>'],
     ["oyunlar", "Oyunlar ve Taktikler", "Sınıfta uygulanabilir oyunlar ve taktikler.", "camgobegi", '<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8"/>'],
-    ["kagitkalem", "Kâğıt-Kalem", "Her hafta tek sayfa: 10 bulmaca.", "sari", '<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>']];
+    ["kagitkalem", "Kâğıt-Kalem", "Her türe 6 soruluk tek test.", "sari", '<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>']];
   // "Bugün Ne Yapsak?": [görsel, başlık, açıklama, bağlantı, renk, süzgeç]
   const ONERI = [["pegboard", "Düşünme Becerisi Oyunları", "#oyunlar/b-DB", "mavi"],
     ["tangram", "Mantık ve Strateji Oyunları", "#oyunlar/strateji", "pembe"],
@@ -867,7 +867,8 @@
   // turnuva oyunu: k.test (0|1) → konunun o testinin soruları (veri: K.test = [10, 10]); kağıt-kalem: k.bas'tan sayfaBasi kadar
   function kagitSorulari(k) { const K = konuBul(k.oyun, k.konu), L = K.sorular, R = [];
     if (k.test !== undefined && Array.isArray(K.test)) { const bas = K.test.slice(0, k.test).reduce((a, b) => a + b, 0); return { K, R: L.slice(bas, bas + K.test[k.test]) }; }
-    for (let i = 0; i < Math.min(sayfaBasi(k.oyun), L.length); i++) R.push(L[((k.bas || 0) + i) % L.length]); return { K, R }; }
+    const sb = Math.min(sayfaBasi(k.oyun), L.length), adim = kkMi(k.oyun) ? Math.max(1, Math.floor(L.length / sb)) : 1; // kâğıt-kalem testi: 60 bulmacaya eşit aralıkla yayılır (kolaydan zora)
+    for (let i = 0; i < sb; i++) R.push(L[((k.bas || 0) + i * adim) % L.length]); return { K, R }; }
   // bir kâğıdın sayfa sayfa soru kapasitesi (ön yüz başlık taşır): turnuva 6+6, kağıt-kalem 4+6, geniş kartlı 2+2
   const sayfaKap = (k, R) => { const kk = kkMi(k.oyun); if (!kk) return [6, 6, 6]; return R.some((q) => q.tahta && q.tahta.kart) ? [2, 2, 2, 2, 2] : [4, 6, 6]; };
   function karekodHTML() { // telefon uygulaması yönlendirmesi (kâğıt-kalem sayfaları)
@@ -923,7 +924,7 @@
     const P = plan(), h = P.plan.find((x) => x.no === +no) || buHafta(P), cevap = tur === "cevap";
     if (kilitli(h.no)) { sahne(kilitKart()); return; }
     if (!(h.kkKagit || []).length) { sahne(`<div class="kart"><h1>Bu hafta kâğıt-kalem sayfası yok</h1><a class="dugme" href="#hafta/${h.no}">Haftaya dön</a></div>`); return; }
-    onizle(h.kkKagit.map((k) => kagitHTML(k, cevap, `${h.no}. hafta · Kâğıt-kalem etkinliği`)).join(""), `#hafta/${h.no}`, `${h.no}. hafta kâğıt-kalem`, cevap ? `#kk/${h.no}` : `#kk/${h.no}/cevap`, cevap ? "Öğrenci sayfaları" : "Cevap anahtarı");
+    onizle(h.kkKagit.map((k) => kagitHTML(k, cevap, `${h.no}. hafta · Kâğıt-kalem testi`)).join(""), `#hafta/${h.no}`, `${h.no}. hafta kâğıt-kalem`, cevap ? `#kk/${h.no}` : `#kk/${h.no}/cevap`, cevap ? "Öğrenci sayfaları" : "Cevap anahtarı");
   };
   sayfalar.kagit = (no, tur, tek) => {
     const P = plan(), h = P.plan.find((x) => x.no === +no) || buHafta(P), cevap = tur === "cevap";
@@ -938,7 +939,7 @@
     if (oyunId && kid) { // banka: bir konunun bütün soruları kâğıt kâğıt
       const K = konuBul(oyunId, kid); if (!K) return sayfalar.kagitlar();
       const sb = sayfaBasi(oyunId), testli = !kkMi(oyunId) && Array.isArray(K.test), n0 = testli ? K.test.length : Math.min(Math.ceil(PLAN.soruN(K) / sb), kkMi(oyunId) ? PLAN.KK_EN_COK : 99), n = demo() ? Math.min(n0, DEMO.bankaKagit) : n0, cevap = location.hash.endsWith("/cevap");
-      onizle(Array.from({ length: n }, (_, i) => kagitHTML(testli ? { oyun: oyunId, konu: kid, test: i } : { oyun: oyunId, konu: kid, bas: i * sb }, cevap, testli ? `Test ${i + 1}/${n}` : `Kâğıt ${i + 1}/${n}`)).join(""), kkMi(oyunId) ? "#kagitkalem" : `#kagitlar/banka/${oyunId}`,`${oyun(oyunId).ad} · ${K.ad}`, cevap ? `#kagitlar/${oyunId}/${kid}` : `#kagitlar/${oyunId}/${kid}/cevap`, cevap ? "Öğrenci kâğıtları" : "Cevap anahtarı");
+      onizle(Array.from({ length: n }, (_, i) => kagitHTML(testli ? { oyun: oyunId, konu: kid, test: i } : { oyun: oyunId, konu: kid, bas: i * sb }, cevap, testli ? `Test ${i + 1}/${n}` : `Test · 6 soru`)).join(""), kkMi(oyunId) ? "#kagitkalem" : `#kagitlar/banka/${oyunId}`,`${oyun(oyunId).ad} · ${K.ad}`, cevap ? `#kagitlar/${oyunId}/${kid}` : `#kagitlar/${oyunId}/${kid}/cevap`, cevap ? "Öğrenci kâğıtları" : "Cevap anahtarı");
       return;
     }
     const P = plan() || { plan: [] }, bu = P.plan.length ? buHafta(P) : null, gor = ["gecen", "tumu"].includes(oyunId) ? oyunId : "yakin";
@@ -992,10 +993,10 @@
     const P = plan(), bu = P && P.plan.length ? buHafta(P) : null, secili = sinif() ? sinif().ayar.secili : [];
     const turler = PLAN.KK_SIRA.map(oyun).filter(Boolean);
     sahne(`<div class="sayfa-ust"><div><div class="ust-yazi">Oyuncu Beyinler türleri · ${turler.length} tür</div><h1>Kâğıt-kalem bulmacaları</h1>
-      <p>Her türde ilkokul, ortaokul 5-6 ve ortaokul 7-8 seviyesi var. Bulmacalar özgündür; her birinin tek çözümü bağımsız bir çözücüyle doğrulandı. Derslerde 5-10 dakikalık ısınma olarak kullanılır. Her hafta tek sayfa (10 bulmaca); bir türden yıl boyunca en çok 3 sayfa verilir. Her türün kartındaki "Nasıl çözülür?" animasyonu kuralı ve örnek çözümü adım adım gösterir.</p></div>
-      ${bu && bu.kkKagit && bu.kkKagit.length ? `<div class="dugmeler"><a class="dugme ana" href="#kk/${bu.no}">Bu haftanın sayfası</a><a class="dugme" href="#kk/${bu.no}/cevap">Cevaplar</a></div>` : ""}</div>
+      <p>Her türde ilkokul, ortaokul 5-6 ve ortaokul 7-8 seviyesi var. Bulmacalar özgündür; her birinin tek çözümü bağımsız bir çözücüyle doğrulandı. Derslerde 5-10 dakikalık ısınma olarak kullanılır. Her türün her seviyesinde 6 soruluk tek bir test var; plan her türü bir kez bu testle işler. Her türün kartındaki "Nasıl çözülür?" animasyonu kuralı ve örnek çözümü adım adım gösterir.</p></div>
+      ${bu && bu.kkKagit && bu.kkKagit.length ? `<div class="dugmeler"><a class="dugme ana" href="#kk/${bu.no}">Bu haftanın testi</a><a class="dugme" href="#kk/${bu.no}/cevap">Cevaplar</a></div>` : ""}</div>
       ${zkKart()}<div class="izgara">${turler.map((o) => { const L = PLAN.etkL(o) || []; return `<div class="kart kk-tur"><div class="dugmeler" style="gap:6px;justify-content:space-between"><h3 style="margin:0">${esc(o.ad.replace(" (kâğıt)", ""))}</h3>${secili.includes(o.id) ? '<span class="rozet tam">planda</span>' : '<span class="rozet">planda yok</span>'}</div>
-        <p class="not">${esc(o.amac)}</p><div class="dugmeler">${L.map((k) => `<a class="dugme kucuk" href="#kagitlar/${o.id}/${k.id}">${esc(k.ad.split(" · ")[1] || k.ad)} <span class="rozet">${Math.min(PLAN.KK_EN_COK, Math.ceil(PLAN.soruN(k) / PLAN.kkSB(o.id)))} sayfa</span></a>`).join("")}</div>
+        <p class="not">${esc(o.amac)}</p><div class="dugmeler">${L.map((k) => `<a class="dugme kucuk" href="#kagitlar/${o.id}/${k.id}">${esc(k.ad.split(" · ")[1] || k.ad)} <span class="rozet">${Math.min(PLAN.KK_EN_COK, Math.ceil(PLAN.soruN(k) / PLAN.kkSB(o.id)))} test · 6 soru</span></a>`).join("")}</div>
         ${L.length ? `<p style="margin:8px 0 0"><a href="#dokun/k/${o.id}/${L[0].id}">▣ Slaytla etkinlik</a></p><details class="kk-anim" data-kkanim="${o.id}"><summary>▶ Nasıl çözülür? (animasyonlu anlatım)</summary><div class="kk-anim-ic"></div></details>` : ""}${kkTaktikHTML(o.id)}</div>`; }).join("")}</div>`);
   };
 
@@ -1593,7 +1594,7 @@
       if (ip) sl(`<div><div class="etiket">${etk} · nereden başlanır?</div><h2>${esc(ip)}</h2><p class="sl-not">Öğrenciler ilk adımı söylesin, sonra 2 dakika birlikte çözün.</p></div>${tb}`, { tur: "ipucu", iki: !!tb, sn: 12 });
       { const dz = (k0 && k0.konu || "").split("-").pop(), TT = kkTaktikler(h.kk.oyun, dz), x = TT.length && TT[Math.floor(((k0 && k0.bas) || 0) / 10) % TT.length];
         if (x) sl(`<div><div class="etiket">${etk} · bugünün taktiği</div><h2>${esc(x.ad)}</h2><p>${esc(x.aciklama)}</p>${(window.KK_TAKTIK[h.kk.oyun] || {}).hata ? `<p class="sl-not">Sık hata: ${esc(window.KK_TAKTIK[h.kk.oyun].hata)}</p>` : ""}</div>${x.gorsel && window.kkGorsel ? `<div class="tahta-kutu sl-tg">${kkGorsel(x.gorsel)}</div>` : tb}`, { tur: "ipucu", iki: !!(x.gorsel || tb), sn: 14 }); }
-      if (q) sl(`<div><div class="etiket">${etk} · çözüm</div><h2>Cevap</h2><p class="sl-cevap">${esc(q.cevap)}</p><p class="sl-not">Kâğıtta bu hafta 10 bulmaca var; kolaydan zora gidiyor.</p></div>${q.tahta ? `<div class="tahta-kutu">${CIZIM.tahta(q.tahtaC || q.tahta, "100%", true)}</div>` : ""}`, { tur: "soru", iki: !!q.tahta, sn: 10 }); }
+      if (q) sl(`<div><div class="etiket">${etk} · çözüm</div><h2>Cevap</h2><p class="sl-cevap">${esc(q.cevap)}</p><p class="sl-not">Testte 6 soru var; kolaydan zora gidiyor.</p></div>${q.tahta ? `<div class="tahta-kutu">${CIZIM.tahta(q.tahtaC || q.tahta, "100%", true)}</div>` : ""}`, { tur: "soru", iki: !!q.tahta, sn: 10 }); }
     if (u.soru) sl(`<div><div class="etiket">Düşünelim</div><h1>${esc(u.soru)}</h1><p class="sl-not">Bir dakika düşünün, sonra birkaç öğrenciden tahmin alın.</p></div>${foto()}`, { tur: "dusun", iki: true, sn: 8 });
     if (o && u.tur === "kural" && u === (PLAN.akis(o)[0] || {})) sl(`<div><div class="etiket">Oyunun amacı</div><h1>${esc(o.amac)}</h1><div class="sl-cip"><span>👥 ${esc(o.oyuncu)} oyuncu</span><span>🎂 ${esc(o.yas)} yaş</span>${o.sure ? `<span>⏱ ${o.sure} dk</span>` : ""}</div>${o.malzeme ? `<p class="sl-not"><b>Malzeme:</b> ${esc(o.malzeme)}</p>` : ""}</div>${foto()}`, { iki: G.length > 0, sn: sure(o.amac, 8) });
     // adım görselleri: bilerek yanlış kurulmuş ("doğru mu?") tahtalar adım anlatımında yanıltır; çözümlü tahta ya da gerçek fotoğraf
