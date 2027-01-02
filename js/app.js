@@ -1632,7 +1632,7 @@
       zaman = setTimeout(ileri, sn * 1000); };
     const ileri = () => { if (el.hidden) { oto = false; durdurZ(); return; } if (si < slaytlar.length - 1) { si++; ciz(); } else { oto = false; ciz(); } };
     const ciz = () => { el.innerHTML = `<div class="sl-zaman"${oto ? "" : " hidden"}><i></i></div>` + slaytlar[si] + `<div class="sl-alt"><button class="dugme" data-sl="kapat">✕ Kapat</button><span>${si + 1} / ${slaytlar.length}</span><span class="dugmeler"><button class="dugme${oto ? " ana" : ""}" data-sl="oto" aria-pressed="${oto}">${oto ? "❚❚ Durdur" : "▶ Video gibi oynat"}</button><button class="dugme" data-sl="geri">${OK_GERI}Geri</button><button class="dugme ana" data-sl="ileri">İleri${OK_ILERI}</button></span></div>`;
-      otoKur();
+      slaytSigdir(el); otoKur();
       $$("details", el).forEach((d) => d.addEventListener("toggle", () => { const t = $(".tahta-kutu", el); const qs = slaytlar[si]; if (t && d.open && t.dataset.cevap === "1") { const x = birlikteSorular(h.ana, 3).find((y) => qs.includes(esc(y.q.metin))); if (x) t.innerHTML = CIZIM.tahta(x.q.tahtaC, "100%", true); } })); };
     const kapat = () => { oto = false; durdurZ(); el.hidden = true; document.removeEventListener("keydown", tus); history.length > 1 ? history.back() : (location.hash = geri); };
     const tus = (e) => { if (el.hidden) { document.removeEventListener("keydown", tus); return; } if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { if (si < slaytlar.length - 1) { si++; ciz(); } e.preventDefault(); } if (e.key === "ArrowLeft" || e.key === "PageUp") { if (si) { si--; ciz(); } } if (e.key === "Escape") kapat(); };
@@ -1641,6 +1641,13 @@
     document.addEventListener("keydown", tus); ciz();
   }
   let sunumTusu = null;
+  // uzun metinli slayt ekrana sığsın: uzun başlık "uzun" sınıfı alır, yine taşarsa yazı adım adım küçülür
+  function slaytSigdir(el) {
+    const s = $(".sl", el); if (!s) return;
+    $$("h1, h2", s).forEach((t) => { if (t.textContent.length > 110) t.classList.add("uzun"); });
+    const T = $$("h1, h2, .sl-liste li, .sl-madde li, .sl-not, p", s).filter((t) => !t.closest(".tahta-kutu, details:not([open])"));
+    for (let n = 0; n < 14 && s.scrollHeight > s.clientHeight + 2; n++) T.forEach((t) => { t.style.fontSize = parseFloat(getComputedStyle(t).fontSize) * 0.93 + "px"; });
+  }
   window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#sunum") && !location.hash.startsWith("#ders")) { $("#slayt").hidden = true; if (sunumTusu) { document.removeEventListener("keydown", sunumTusu); sunumTusu = null; } } });
 
   // ---------- dokunmatik etkinlik ----------
